@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vitrine de Campanhas e Cotas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+
+  <!-- Cabeçalho -->
+  <header class="bg-slate-800 border-b border-slate-700 p-4 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto flex justify-between items-center gap-3">
+      <div>
+        <h1 id="hdr-titulo" class="text-xl font-bold text-emerald-400">Campanha Premiada</h1>
+        <p id="hdr-subtitulo" class="text-[11px] text-slate-400">Toque em um produto em miniatura para abrir os números e reservar</p>
+      </div>
+      <span id="hdr-badge-slug" class="hidden text-[11px] bg-slate-900 border border-slate-700 text-slate-300 px-2.5 py-1 rounded-full"></span>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto p-4 pb-32 space-y-6">
+    <!-- Aviso caso contratante não exista ou esteja inativo -->
+    <div id="aviso-contratante" class="hidden bg-amber-500/15 border border-amber-500/40 text-amber-200 rounded-2xl p-5 text-sm">
+      <p id="aviso-contratante-texto" class="font-semibold">Selecione uma vitrine válida para visualizar os produtos.</p>
+    </div>
+
+    <!-- Vitrine em Miniatura -->
+    <section id="secao-vitrine">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Produtos Disponíveis</h2>
+        <span id="contador-campanhas" class="text-xs text-slate-400"></span>
+      </div>
+      <div id="lista-produtos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- Tela do Produto Selecionado -->
+    <section id="area-produto" class="hidden bg-slate-800 rounded-2xl overflow-hidden border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-3 bg-slate-900/70 border-b border-slate-700">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Detalhes e Números do Produto</span>
+        <button onclick="fecharTelaProduto()" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1 rounded-lg font-semibold">
+          Fechar Produto [X]
+        </button>
+      </div>
+
+      <div class="md:flex">
+        <!-- Galeria de Fotos -->
+        <div class="md:w-1/2 bg-slate-950 p-4 flex flex-col justify-between gap-3">
+          <div class="relative rounded-xl overflow-hidden bg-slate-900 h-64 md:h-72 flex items-center justify-center">
+            <img id="prod-img" src="" alt="Produto" class="w-full h-full object-cover">
+            <button id="btn-foto-ant" onclick="mudarFoto(-1)" type="button" class="hidden absolute left-2 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-black/90 text-white w-8 h-8 rounded-full text-sm font-bold">
+              ‹
+            </button>
+            <button id="btn-foto-prox" onclick="mudarFoto(1)" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-black/90 text-white w-8 h-8 rounded-full text-sm font-bold">
+              ›
+            </button>
+            <span id="contador-fotos" class="hidden absolute bottom-2 right-2 bg-black/75 text-white text-[10px] px-2 py-0.5 rounded-full font-semibold"></span>
+          </div>
+          <div id="galeria-miniaturas" class="flex gap-2 overflow-x-auto pb-1"></div>
+        </div>
+
+        <!-- Informações do Produto -->
+        <div class="p-6 flex flex-col justify-between md:w-1/2 space-y-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="prod-badge-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                CAMPANHA ATIVA
+              </span>
+              <span id="prod-total-info" class="text-xs text-slate-400"></span>
+            </div>
+            <h2 id="prod-titulo" class="text-2xl font-bold text-white mb-2"></h2>
+            <p id="prod-desc" class="text-slate-400 text-sm"></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-700">
+              <span class="text-[11px] text-slate-400 uppercase block">Valor da Cota</span>
+              <div id="prod-valor" class="text-xl font-extrabold text-emerald-400 mt-0.5"></div>
+            </div>
+            <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-700">
+              <span class="text-[11px] text-slate-400 uppercase block">Quantidade Restante</span>
+              <div id="prod-restantes" class="text-xl font-extrabold text-amber-400 mt-0.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade de Números -->
+      <div class="p-6 border-t border-slate-700">
+        <div class="flex flex-wrap gap-4 justify-between items-center mb-4">
+          <div class="flex flex-wrap gap-3 text-xs">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-700 inline-block"></span> Livre</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Selecionado</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> Reservado</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> Pago</span>
+          </div>
+          <button id="btn-aleatorio" onclick="selecionarAleatorio()" class="text-xs bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 rounded-lg font-semibold">
+            +1 Número Aleatório
+          </button>
+        </div>
+
+        <div id="aviso-concluida" class="hidden mb-4 p-3 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold">
+          Esta campanha foi concluída pelo operador. Novas reservas estão encerradas.
+        </div>
+
+        <div id="grade-numeros" class="grid grid-cols-5 sm:grid-cols-10 gap-2 max-h-96 overflow-y-auto p-1"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra Flutuante de Checkout -->
+  <div id="barra-checkout" class="hidden fixed bottom-0 left-0 right-0 bg-slate-800 border-t border-emerald-500/40 p-4 shadow-2xl z-30">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div>
+        <div class="text-sm text-slate-300">
+          Selecionados: <span id="qtd-selecionados" class="font-bold text-white">0</span> número(s)
+        </div>
+        <div class="text-lg font-bold text-emerald-400">
+          Total: <span id="valor-total">R$ 0,00</span>
+        </div>
+      </div>
+      <button onclick="abrirModalCheckout()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-6 py-3 rounded-lg transition">
+        Confirmar e Gerar Pix
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Dados do Cliente -->
+  <div id="modal-checkout" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-40">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-md w-full p-6">
+      <h3 class="text-lg font-bold mb-1">Finalizar Reserva</h3>
+      <p class="text-xs text-slate-400 mb-4">Preencha seus dados para reservar os números e gerar o QR Code Pix.</p>
+
+      <label class="block text-xs text-slate-300 mb-1">Seu Nome Completo</label>
+      <input id="cli-nome" type="text" placeholder="Ex: João Silva" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm mb-3">
+
+      <label class="block text-xs text-slate-300 mb-1">Seu WhatsApp (com DDD)</label>
+      <input id="cli-whats" type="tel" placeholder="Ex: 67999999999" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm mb-4">
+
+      <div class="flex gap-2 justify-end">
+        <button onclick="fecharModalCheckout()" class="px-4 py-2 text-sm text-slate-400 hover:text-white">Cancelar</button>
+        <button id="btn-confirmar-reserva" onclick="confirmarReserva()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-5 py-2 rounded text-sm">
+          Confirmar e Gerar QR Code
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal QR Code Pix -->
+  <div id="modal-pix" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-800 border border-emerald-500/40 rounded-2xl max-w-md w-full p-6 my-8 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-emerald-400">Pagamento via Pix</h3>
+          <p class="text-xs text-slate-400">Escaneie o QR Code ou use o Pix Copia e Cola</p>
+        </div>
+        <button onclick="fecharModalPix()" class="text-slate-400 hover:text-white text-sm">Fechar [X]</button>
+      </div>
+
+      <div class="bg-slate-900 rounded-xl p-3.5 border border-slate-700 text-xs space-y-1">
+        <div class="flex justify-between">
+          <span class="text-slate-400">Recebedor:</span>
+          <span id="pix-resumo-recebedor" class="font-bold text-white">—</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Campanha:</span>
+          <span id="pix-resumo-produto" class="font-bold text-white"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Números:</span>
+          <span id="pix-resumo-numeros" class="font-bold text-amber-300 text-right max-w-[65%]"></span>
+        </div>
+        <div class="flex justify-between pt-1 border-t border-slate-800 text-sm">
+          <span class="text-slate-300 font-semibold">Valor Total:</span>
+          <span id="pix-resumo-valor" class="font-extrabold text-emerald-400"></span>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center justify-center bg-white p-4 rounded-xl">
+        <div id="qrcode-container"></div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-1">Pix Copia e Cola</label>
+        <div class="flex gap-2">
+          <input id="pix-copia-cola" type="text" readonly class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">
+          <button onclick="copiarPix()" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded text-xs font-bold shrink-0">
+            Copiar
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button id="btn-enviar-whats-pix" onclick="enviarComprovanteWhatsApp()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm">
+          Enviar Resumo e Comprovante no WhatsApp
+        </button>
+        <p class="text-[11px] text-slate-400 text-center">
+          Após o pagamento, o operador confirmará o Pix no sistema.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://xeizajimdeecunpeqnhp.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_oDvab4vThZNLle5PLBsWhg_XHFDvFM-';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let contratanteAtual = null;
+    let produtos = [];
+    let produtoAtual = null;
+    let fotosProdutoAtual = [];
+    let indiceFotoAtual = 0;
+    let numerosCache = [];
+    let selecionados = new Set();
+    let ultimaReservaWhatsAppUrl = '';
+
+    function obterParametroContratante() {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('loja') || params.get('c') || params.get('slug') || '').trim();
+    }
+
+    window.onload = async () => {
+      await carregarContratanteEProdutos();
+    };
+
+    function exibirAviso(msg, esconderVitrine = true) {
+      const box = document.getElementById('aviso-contratante');
+      document.getElementById('aviso-contratante-texto').innerText = msg;
+      box.classList.remove('hidden');
+      if (esconderVitrine) {
+        document.getElementById('secao-vitrine').classList.add('hidden');
+        document.getElementById('area-produto').classList.add('hidden');
+      }
+    }
+
+    async function carregarContratanteEProdutos() {
+      const ref = obterParametroContratante();
+      document.getElementById('aviso-contratante').classList.add('hidden');
+      document.getElementById('secao-vitrine').classList.remove('hidden');
+
+      let query = sb.from('contratantes').select('*');
+      if (ref) {
+        query = query.or(`slug.eq.${ref},id.eq.${ref}`);
+      } else {
+        query = query.eq('ativo', true).order('criado_em', { ascending: true }).limit(1);
+      }
+
+      const { data: listaContr, error: errContr } = await query;
+      if (errContr) {
+        console.error(errContr);
+        exibirAviso('Erro ao carregar dados do contratante.');
+        return;
+      }
+
+      const contr = (listaContr && listaContr[0]) || null;
+      if (!contr) {
+        exibirAviso('Nenhuma vitrine encontrada. Verifique o link enviado pelo operador.');
+        return;
+      }
+
+      if (contr.ativo === false) {
+        exibirAviso('Esta vitrine está temporariamente desativada.');
+        return;
+      }
+
+      contratanteAtual = contr;
+      document.getElementById('hdr-titulo').innerText = contr.nome_operacao || 'Campanha Premiada';
+      document.getElementById('hdr-subtitulo').innerText = contr.subtitulo || 'Toque em um produto em miniatura para abrir os números e reservar';
+      document.title = contr.nome_operacao || 'Vitrine de Campanhas';
+
+      const badge = document.getElementById('hdr-badge-slug');
+      badge.innerText = contr.slug;
+      badge.classList.remove('hidden');
+
+      await carregarProdutos();
+    }
+
+    function formatarMoeda(valor) {
+      return `R$ ${Number(valor || 0).toFixed(2).replace('.', ',')}`;
+    }
+
+    function ehCampanhaAtiva(p) {
+      return (p.status || (p.ativo === false ? 'concluido' : 'ativo')) === 'ativo';
+    }
+
+    function obterFotosProduto(p) {
+      const lista = [];
+      if (Array.isArray(p?.imagens_url)) {
+        p.imagens_url.forEach(url => {
+          if (url && !lista.includes(url)) lista.push(url);
+        });
+      }
+      if (p?.imagem_url && !lista.includes(p.imagem_url)) {
+        lista.unshift(p.imagem_url);
+      }
+      return lista;
+    }
+
+    async function carregarProdutos() {
+      if (!contratanteAtual) return;
+
+      const { data, error } = await sb
+        .from('produtos')
+        .select('*')
+        .eq('contratante_id', contratanteAtual.id)
+        .order('criado_em', { ascending: false });
+
+      if (error) return console.error(error);
+      produtos = data || [];
+
+      const container = document.getElementById('lista-produtos');
+      const contador = document.getElementById('contador-campanhas');
+      container.innerHTML = '';
+
+      if (produtos.length === 0) {
+        contador.innerText = '0 campanhas';
+        container.innerHTML = '<p class="text-slate-400 text-sm col-span-full">Nenhum produto lançado no momento.</p>';
+        document.getElementById('area-produto').classList.add('hidden');
+        produtoAtual = null;
+        return;
+      }
+
+      const ativas = produtos.filter(ehCampanhaAtiva).length;
+      contador.innerText = `${ativas} ativa(s) de ${produtos.length} campanha(s)`;
+
+      const idsProdutos = produtos.map(p => p.id);
+      const { data: todosNumeros } = await sb
+        .from('numeros')
+        .select('produto_id, status')
+        .in('produto_id', idsProdutos);
+
+      const contagemPorProduto = {};
+      (todosNumeros || []).forEach(n => {
+        if (!contagemPorProduto[n.produto_id]) {
+          contagemPorProduto[n.produto_id] = { total: 0, disponiveis: 0 };
+        }
+        contagemPorProduto[n.produto_id].total += 1;
+        if (n.status === 'disponivel') {
+          contagemPorProduto[n.produto_id].disponiveis += 1;
+        }
+      });
+
+      produtos.forEach(p => {
+        const ativa = ehCampanhaAtiva(p);
+        const infoNum = contagemPorProduto[p.id] || { total: p.total_numeros, disponiveis: p.total_numeros };
+        const selecionado = produtoAtual && produtoAtual.id === p.id;
+        const fotos = obterFotosProduto(p);
+        const capa = fotos[0] || '';
+
+        const card = document.createElement('div');
+        card.className = `bg-slate-800 rounded-xl overflow-hidden border transition flex flex-col justify-between cursor-pointer ${
+          selecionado ? 'border-emerald-400 ring-2 ring-emerald-500/40' : 'border-slate-700 hover:border-emerald-400/70'
+        }`;
+        card.onclick = () => selecionarProduto(p, true, false);
+
+        card.innerHTML = `
+          <div>
+            <div class="relative h-28 bg-slate-950">
+              <img src="${capa}" alt="${p.titulo}" class="w-full h-full object-cover">
+              <span class="absolute top-1.5 right-1.5 text-[10px] font-bold px-2 py-0.5 rounded ${
+                ativa ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500 text-slate-950'
+              }">${ativa ? 'ATIVA' : 'CONCLUÍDA'}</span>
+              ${fotos.length > 1
+                ? `<span class="absolute bottom-1.5 left-1.5 bg-black/75 text-white text-[10px] px-1.5 py-0.5 rounded font-semibold">${fotos.length} fotos</span>`
+                : ''
+              }
+            </div>
+            <div class="p-2.5">
+              <h3 class="font-bold text-xs sm:text-sm text-white line-clamp-1">${p.titulo}</h3>
+              <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                <span class="font-extrabold text-emerald-400">${formatarMoeda(p.valor_numero)}</span>
+                <span class="font-bold text-amber-400">${infoNum.disponiveis} rest.</span>
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (produtoAtual) {
+        const atualizado = produtos.find(x => x.id === produtoAtual.id);
+        if (atualizado) {
+          await selecionarProduto(atualizado, false, false);
+        } else {
+          fecharTelaProduto();
+        }
+      }
+    }
+
+    function fecharTelaProduto() {
+      produtoAtual = null;
+      selecionados.clear();
+      atualizarBarraCheckout();
+      document.getElementById('area-produto').classList.add('hidden');
+      carregarProdutos();
+    }
+
+    async function selecionarProduto(produto, rolarParaDetalhes = false, recarregarCards = false) {
+      produtoAtual = produto;
+      selecionados.clear();
+      atualizarBarraCheckout();
+
+      fotosProdutoAtual = obterFotosProduto(produto);
+      indiceFotoAtual = 0;
+
+      const ativa = ehCampanhaAtiva(produto);
+      const secao = document.getElementById('area-produto');
+      secao.classList.remove('hidden');
+
+      document.getElementById('prod-titulo').innerText = produto.titulo;
+      document.getElementById('prod-desc').innerText = produto.descricao || '';
+      document.getElementById('prod-valor').innerText = formatarMoeda(produto.valor_numero);
+
+      const badge = document.getElementById('prod-badge-status');
+      badge.innerText = ativa ? 'CAMPANHA ATIVA' : 'CAMPANHA CONCLUÍDA';
+      badge.className = ativa
+        ? 'text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+        : 'text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+
+      document.getElementById('aviso-concluida').classList.toggle('hidden', ativa);
+      document.getElementById('btn-aleatorio').disabled = !ativa;
+      document.getElementById('btn-aleatorio').classList.toggle('opacity-40', !ativa);
+      document.getElementById('btn-aleatorio').classList.toggle('cursor-not-allowed', !ativa);
+
+      renderizarGaleriaProduto();
+      await carregarNumeros();
+
+      if (recarregarCards) {
+        await carregarProdutos();
+      }
+
+      if (rolarParaDetalhes) {
+        secao.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderizarGaleriaProduto() {
+      const imgPrincipal = document.getElementById('prod-img');
+      const btnAnt = document.getElementById('btn-foto-ant');
+      const btnProx = document.getElementById('btn-foto-prox');
+      const contador = document.getElementById('contador-fotos');
+      const miniaturas = document.getElementById('galeria-miniaturas');
+
+      imgPrincipal.src = fotosProdutoAtual[indiceFotoAtual] || '';
+      miniaturas.innerHTML = '';
+
+      const variasFotos = fotosProdutoAtual.length > 1;
+      btnAnt.classList.toggle('hidden', !variasFotos);
+      btnProx.classList.toggle('hidden', !variasFotos);
+      contador.classList.toggle('hidden', !variasFotos);
+
+      if (variasFotos) {
+        contador.innerText = `${indiceFotoAtual + 1}/${fotosProdutoAtual.length}`;
+        fotosProdutoAtual.forEach((url, idx) => {
+          const thumb = document.createElement('img');
+          thumb.src = url;
+          thumb.alt = `Foto ${idx + 1}`;
+          thumb.onclick = () => {
+            indiceFotoAtual = idx;
+            renderizarGaleriaProduto();
+          };
+          thumb.className = `w-14 h-14 rounded-lg object-cover cursor-pointer shrink-0 border-2 transition ${
+            idx === indiceFotoAtual ? 'border-emerald-400' : 'border-slate-700 opacity-65 hover:opacity-100'
+          }`;
+          miniaturas.appendChild(thumb);
+        });
+      }
+    }
+
+    function mudarFoto(delta) {
+      if (fotosProdutoAtual.length <= 1) return;
+      indiceFotoAtual = (indiceFotoAtual + delta + fotosProdutoAtual.length) % fotosProdutoAtual.length;
+      renderizarGaleriaProduto();
+    }
+
+    async function carregarNumeros() {
+      if (!produtoAtual) return;
+      const { data, error } = await sb
+        .from('numeros')
+        .select('*')
+        .eq('produto_id', produtoAtual.id)
+        .order('numero', { ascending: true });
+
+      if (error) return console.error(error);
+      numerosCache = data || [];
+
+      const restantes = numerosCache.filter(n => n.status === 'disponivel').length;
+      document.getElementById('prod-restantes').innerText = `${restantes} restante(s)`;
+      document.getElementById('prod-total-info').innerText = `Total de cotas: ${numerosCache.length}`;
+
+      renderizarGrade();
+    }
+
+    function formatarNumero(num) {
+      const padLength = Math.max(2, String((produtoAtual?.total_numeros || 100) - 1).length);
+      return String(num).padStart(padLength, '0');
+    }
+
+    function renderizarGrade() {
+      const grade = document.getElementById('grade-numeros');
+      grade.innerHTML = '';
+      const ativa = produtoAtual && ehCampanhaAtiva(produtoAtual);
+
+      numerosCache.forEach(item => {
+        const btn = document.createElement('button');
+        btn.innerText = formatarNumero(item.numero);
+        btn.className = 'py-2 rounded text-xs font-bold transition ';
+
+        if (item.status === 'pago') {
+          btn.className += 'bg-rose-600/80 text-white cursor-not-allowed opacity-75';
+          btn.disabled = true;
+          btn.title = `Pago - ${item.cliente_nome}`;
+        } else if (item.status === 'reservado') {
+          btn.className += 'bg-amber-500 text-slate-950 cursor-not-allowed';
+          btn.disabled = true;
+          btn.title = `Reservado - ${item.cliente_nome}`;
+        } else if (!ativa) {
+          btn.className += 'bg-slate-700/50 text-slate-400 cursor-not-allowed';
+          btn.disabled = true;
+        } else if (selecionados.has(item.numero)) {
+          btn.className += 'bg-emerald-500 text-slate-950 ring-2 ring-white';
+          btn.onclick = () => toggleNumero(item.numero);
+        } else {
+          btn.className += 'bg-slate-700 hover:bg-slate-600 text-slate-200';
+          btn.onclick = () => toggleNumero(item.numero);
+        }
+
+        grade.appendChild(btn);
+      });
+    }
+
+    function toggleNumero(num) {
+      if (!produtoAtual || !ehCampanhaAtiva(produtoAtual)) return;
+      if (selecionados.has(num)) {
+        selecionados.delete(num);
+      } else {
+        selecionados.add(num);
+      }
+      renderizarGrade();
+      atualizarBarraCheckout();
+    }
+
+    function selecionarAleatorio() {
+      if (!produtoAtual || !ehCampanhaAtiva(produtoAtual)) return;
+      const disponiveis = numerosCache.filter(n => n.status === 'disponivel' && !selecionados.has(n.numero));
+      if (disponiveis.length === 0) return alert('Não há mais números disponíveis.');
+      const sorteado = disponiveis[Math.floor(Math.random() * disponiveis.length)];
+      toggleNumero(sorteado.numero);
+    }
+
+    function atualizarBarraCheckout() {
+      const barra = document.getElementById('barra-checkout');
+      const qtd = selecionados.size;
+      if (qtd === 0 || !produtoAtual || !ehCampanhaAtiva(produtoAtual)) {
+        barra.classList.add('hidden');
+        return;
+      }
+      barra.classList.remove('hidden');
+      const total = qtd * Number(produtoAtual.valor_numero);
+      document.getElementById('qtd-selecionados').innerText = qtd;
+      document.getElementById('valor-total').innerText = formatarMoeda(total);
+    }
+
+    function abrirModalCheckout() {
+      document.getElementById('modal-checkout').classList.remove('hidden');
+    }
+
+    function fecharModalCheckout() {
+      document.getElementById('modal-checkout').classList.add('hidden');
+    }
+
+    function fecharModalPix() {
+      document.getElementById('modal-pix').classList.add('hidden');
+    }
+
+    function limparTextoPix(texto, maxLen) {
+      return (texto || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9 ]/g, '')
+        .trim()
+        .toUpperCase()
+        .slice(0, maxLen);
+    }
+
+    function emvField(id, value) {
+      const len = String(value.length).padStart(2, '0');
+      return `${id}${len}${value}`;
+    }
+
+    function crc16Ccitt(payload) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= payload.charCodeAt(i) << 8;
+        for (let bit = 0; bit < 8; bit++) {
+          if ((crc & 0x8000) !== 0) {
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          } else {
+            crc = (crc << 1) & 0xFFFF;
+          }
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function gerarPayloadPix(valorNumerico, txidBase) {
+      const chave = (contratanteAtual?.pix_chave || '').replace(/[^a-zA-Z0-9@.+_-]/g, '').trim();
+      const nome = limparTextoPix(contratanteAtual?.pix_recebedor, 25) || 'RECEBEDOR';
+      const cidade = limparTextoPix(contratanteAtual?.pix_cidade, 15) || 'CAMPO GRANDE';
+      const valorStr = Number(valorNumerico || 0).toFixed(2);
+      const txid = limparTextoPix(txidBase, 25) || 'RESERVA1';
+
+      const gui = emvField('00', 'br.gov.bcb.pix');
+      const keyField = emvField('01', chave);
+      const merchantAccountInfo = emvField('26', `${gui}${keyField}`);
+      const additionalData = emvField('05', txid);
+
+      const semCrc =
+        emvField('00', '01') +
+        emvField('01', '12') +
+        merchantAccountInfo +
+        emvField('52', '0000') +
+        emvField('53', '986') +
+        emvField('54', valorStr) +
+        emvField('58', 'BR') +
+        emvField('59', nome) +
+        emvField('60', cidade) +
+        emvField('62', additionalData) +
+        '6304';
+
+      return `${semCrc}${crc16Ccitt(semCrc)}`;
+    }
+
+    function exibirQrCodePix(valorNumerico, tituloProduto, numerosTexto, totalFormatado, txidBase) {
+      const payload = gerarPayloadPix(valorNumerico, txidBase);
+
+      document.getElementById('pix-resumo-recebedor').innerText = contratanteAtual?.pix_recebedor || 'Operador';
+      document.getElementById('pix-resumo-produto').innerText = tituloProduto;
+      document.getElementById('pix-resumo-numeros').innerText = numerosTexto;
+      document.getElementById('pix-resumo-valor').innerText = totalFormatado;
+      document.getElementById('pix-copia-cola').value = payload;
+
+      const qrContainer = document.getElementById('qrcode-container');
+      qrContainer.innerHTML = '';
+
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrContainer, {
+          text: payload,
+          width: 200,
+          height: 200,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+
+      document.getElementById('modal-pix').classList.remove('hidden');
+    }
+
+    function copiarPix() {
+      const input = document.getElementById('pix-copia-cola');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      navigator.clipboard?.writeText(input.value);
+      alert('Código Pix Copia e Cola copiado!');
+    }
+
+    function enviarComprovanteWhatsApp() {
+      if (!ultimaReservaWhatsAppUrl) {
+        return alert('WhatsApp do operador não configurado para esta campanha.');
+      }
+      window.open(ultimaReservaWhatsAppUrl, '_blank');
+    }
+
+    async function confirmarReserva() {
+      const nome = document.getElementById('cli-nome').value.trim();
+      const whats = document.getElementById('cli-whats').value.trim();
+
+      if (!nome || !whats) return alert('Informe seu nome e WhatsApp.');
+
+      const btn = document.getElementById('btn-confirmar-reserva');
+      btn.disabled = true;
+      btn.innerText = 'Processando...';
+
+      const listaNumeros = Array.from(selecionados).sort((a, b) => a - b);
+
+      const { data: sucesso, error } = await sb.rpc('reservar_numeros', {
+        p_produto_id: produtoAtual.id,
+        p_numeros: listaNumeros,
+        p_nome: nome,
+        p_whatsapp: whats
+      });
+
+      btn.disabled = false;
+      btn.innerText = 'Confirmar e Gerar QR Code';
+
+      if (error) {
+        alert('Erro ao reservar: ' + error.message);
+        return;
+      }
+
+      if (!sucesso) {
+        alert('Ops! Um ou mais números escolhidos acabaram de ser reservados por outro cliente. Atualizando grade...');
+        selecionados.clear();
+        atualizarBarraCheckout();
+        fecharModalCheckout();
+        await carregarProdutos();
+        return;
+      }
+
+      const valorNumerico = listaNumeros.length * Number(produtoAtual.valor_numero);
+      const totalFormatado = formatarMoeda(valorNumerico);
+      const numerosTexto = listaNumeros.map(n => formatarNumero(n)).join(', ');
+      const whatsOperador = (contratanteAtual?.whatsapp_operador || '').replace(/\D/g, '');
+
+      const mensagem = `Olá! Acabei de reservar números no sistema:%0A%0A` +
+        `*Produto:* ${produtoAtual.titulo}%0A` +
+        `*Cliente:* ${nome}%0A` +
+        `*WhatsApp:* ${whats}%0A` +
+        `*Quantidade:* ${listaNumeros.length} número(s)%0A` +
+        `*Números:* ${numerosTexto}%0A` +
+        `*Valor Total:* ${totalFormatado}%0A%0A` +
+        `Segue o comprovante do pagamento via Pix para baixa no sistema!`;
+
+      ultimaReservaWhatsAppUrl = whatsOperador
+        ? `https://wa.me/${whatsOperador}?text=${mensagem}`
+        : '';
+
+      selecionados.clear();
+      atualizarBarraCheckout();
+      fecharModalCheckout();
+      await carregarProdutos();
+
+      exibirQrCodePix(
+        valorNumerico,
+        produtoAtual.titulo,
+        numerosTexto,
+        totalFormatado,
+        `NUM${listaNumeros.join('')}`
+      );
+    }
+  </script>
+</body>
+</html>
