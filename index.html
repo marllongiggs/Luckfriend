@@ -3,31 +3,133 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CotaClick — Vitrine de Campanhas</title>
+  <title>CotaClick — Plataforma de Campanhas e Cotas Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col">
 
+  <!-- Cabeçalho -->
   <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 p-4 sticky top-0 z-20">
     <div class="max-w-5xl mx-auto flex justify-between items-center gap-3">
       <div>
         <div class="flex items-center gap-2">
-          <span class="text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded">
+          <a href="index.html" class="text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded hover:bg-emerald-500/25 transition">
             CotaClick
-          </span>
-          <h1 id="hdr-titulo" class="text-xl font-bold text-white tracking-tight">CotaClick</h1>
+          </a>
+          <h1 id="hdr-titulo" class="text-lg sm:text-xl font-bold text-white tracking-tight">CotaClick</h1>
         </div>
-        <p id="hdr-subtitulo" class="text-[11px] text-slate-400 mt-0.5">Escolha sua cota, gere o Pix na hora e participe</p>
+        <p id="hdr-subtitulo" class="text-[11px] text-slate-400 mt-0.5">Sua vitrine exclusiva de campanhas e cotas com Pix instantâneo</p>
       </div>
-      <span id="hdr-badge-slug" class="hidden text-[11px] font-semibold bg-slate-800 border border-slate-700 text-emerald-300 px-3 py-1 rounded-full"></span>
+      <div class="flex items-center gap-2">
+        <span id="hdr-badge-slug" class="hidden text-[11px] font-semibold bg-slate-800 border border-slate-700 text-emerald-300 px-3 py-1 rounded-full"></span>
+        <a id="hdr-btn-painel" href="operador.html" class="text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3.5 py-2 rounded-lg transition">
+          Área do Organizador
+        </a>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-5xl w-full mx-auto p-4 pb-32 space-y-6">
-    <div id="aviso-contratante" class="hidden bg-amber-500/10 border border-amber-500/35 text-amber-200 rounded-2xl p-5 text-sm">
+  <!-- LANDING PAGE INSTITUCIONAL (Exibida quando acessado sem ?loja=) -->
+  <div id="landing-cotaclick" class="hidden flex-1">
+    <section class="relative overflow-hidden border-b border-slate-800/80 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950">
+      <div class="max-w-5xl mx-auto px-4 py-14 sm:py-20 text-center space-y-6">
+        <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3.5 py-1 rounded-full">
+          Vitrine Exclusiva • Pix Direto na Sua Conta
+        </span>
+
+        <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight max-w-3xl mx-auto">
+          Organize suas campanhas e venda cotas em minutos com o <span class="text-emerald-400">CotaClick</span>
+        </h2>
+
+        <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          Tenha um link exclusivo só com os seus produtos, sem misturar com outras campanhas. Seus participantes escolhem os números pelo celular e pagam via QR Code Pix direto para você.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <a href="operador.html" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-7 py-3.5 rounded-xl text-sm shadow-lg shadow-emerald-500/10 transition">
+            Criar Minha Campanha Agora
+          </a>
+          <a href="#como-funciona" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold px-7 py-3.5 rounded-xl text-sm transition">
+            Como Funciona
+          </a>
+        </div>
+
+        <!-- Acesso rápido por código da vitrine -->
+        <div class="max-w-md mx-auto pt-4">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex items-center gap-2">
+            <input id="input-codigo-vitrine" type="text" placeholder="Digite o código da vitrine (ex: joao-a1b2c3)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+            <button onclick="abrirVitrinePorCodigo()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-4 py-2 rounded-xl text-xs shrink-0 transition">
+              Abrir Vitrine
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Como Funciona -->
+    <section id="como-funciona" class="max-w-5xl mx-auto px-4 py-14 space-y-8">
+      <div class="text-center space-y-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Simples e Rápido</span>
+        <h3 class="text-2xl sm:text-3xl font-bold text-white">Como funciona o CotaClick</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-extrabold flex items-center justify-center text-sm">1</div>
+          <h4 class="font-bold text-base text-white">Cadastre sua Conta</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Crie seu acesso no painel do organizador, configure sua chave Pix de recebimento e monte os rascunhos dos seus produtos com fotos e valores.
+          </p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-extrabold flex items-center justify-center text-sm">2</div>
+          <h4 class="font-bold text-base text-white">Compartilhe seu Link Único</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Com um clique, encaminhe a divulgação da sua campanha para grupos e contatos no WhatsApp com o link exclusivo da sua vitrine.
+          </p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-extrabold flex items-center justify-center text-sm">3</div>
+          <h4 class="font-bold text-base text-white">Receba via Pix e Gerencie</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            O participante escolhe os números, gera o QR Code Pix na hora e envia o comprovante no seu WhatsApp. Você dá baixa e exporta relatórios em PDF.
+          </p>
+        </div>
+      </div>
+
+      <!-- Diferenciais -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div>
+          <span class="text-emerald-400 font-bold text-sm block">Vitrine 100% Isolada</span>
+          <p class="text-xs text-slate-400 mt-1">Cada conta exibe apenas seus próprios produtos no seu endereço exclusivo.</p>
+        </div>
+        <div>
+          <span class="text-emerald-400 font-bold text-sm block">Pix Copia e Cola + QR</span>
+          <p class="text-xs text-slate-400 mt-1">Geração automática do código Pix com o valor exato das cotas escolhidas.</p>
+        </div>
+        <div>
+          <span class="text-emerald-400 font-bold text-sm block">Baixa em Lote</span>
+          <p class="text-xs text-slate-400 mt-1">Confirme todas as cotas de um comprador de uma vez só no painel.</p>
+        </div>
+        <div>
+          <span class="text-emerald-400 font-bold text-sm block">Relatório em PDF</span>
+          <p class="text-xs text-slate-400 mt-1">Acompanhe cotas pagas, reservadas e livres com exportação pronta.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- VITRINE EXCLUSIVA DA CONTA (Exibida quando acessado com ?loja=slug) -->
+  <main id="main-vitrine" class="hidden max-w-5xl w-full mx-auto p-4 pb-32 space-y-6 flex-1">
+    <div id="aviso-contratante" class="hidden bg-amber-500/10 border border-amber-500/35 text-amber-200 rounded-2xl p-5 text-sm space-y-3">
       <p id="aviso-contratante-texto" class="font-semibold">Esta vitrine ainda não foi autorizada para exibição pública.</p>
+      <a href="index.html" class="inline-block text-xs bg-slate-800 hover:bg-slate-700 text-white font-bold px-3.5 py-2 rounded-lg border border-slate-700">
+        Voltar para a Página Inicial do CotaClick
+      </a>
     </div>
 
     <section id="secao-vitrine">
@@ -100,6 +202,15 @@
     </section>
   </main>
 
+  <!-- Rodapé -->
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-5 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span><strong class="text-slate-300">CotaClick</strong> • Plataforma de Campanhas e Cotas Online</span>
+      <a href="operador.html" class="text-emerald-400 hover:underline font-semibold">Acessar Painel do Organizador</a>
+    </div>
+  </footer>
+
+  <!-- Barra Flutuante de Checkout -->
   <div id="barra-checkout" class="hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur border-t border-emerald-500/40 p-4 shadow-2xl z-30">
     <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
       <div>
@@ -116,6 +227,7 @@
     </div>
   </div>
 
+  <!-- Modal Checkout -->
   <div id="modal-checkout" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-40">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6">
       <h3 class="text-lg font-bold mb-1">Finalizar Reserva</h3>
@@ -136,6 +248,7 @@
     </div>
   </div>
 
+  <!-- Modal Pix -->
   <div id="modal-pix" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 overflow-y-auto">
     <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-md w-full p-6 my-8 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -208,6 +321,14 @@
       return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(valor || '');
     }
 
+    function abrirVitrinePorCodigo() {
+      const codigo = (document.getElementById('input-codigo-vitrine')?.value || '').trim();
+      if (!codigo) return alert('Informe o código da vitrine.');
+      const url = new URL(window.location.href.split('?')[0]);
+      url.searchParams.set('loja', codigo);
+      window.location.href = url.toString();
+    }
+
     window.onload = async () => {
       await carregarContratanteEProdutos();
     };
@@ -225,13 +346,18 @@
 
     async function carregarContratanteEProdutos() {
       const ref = obterParametroContratante();
-      document.getElementById('aviso-contratante').classList.add('hidden');
-      document.getElementById('secao-vitrine').classList.remove('hidden');
 
       if (!ref) {
-        exibirAviso('Cada conta possui uma vitrine exclusiva no CotaClick. Acesse pelo link da conta (ex.: https://cotaclick.vercel.app/?loja=codigo-da-conta).');
+        document.getElementById('landing-cotaclick').classList.remove('hidden');
+        document.getElementById('main-vitrine').classList.add('hidden');
         return;
       }
+
+      document.getElementById('landing-cotaclick').classList.add('hidden');
+      document.getElementById('main-vitrine').classList.remove('hidden');
+      document.getElementById('hdr-btn-painel').classList.add('hidden');
+      document.getElementById('aviso-contratante').classList.add('hidden');
+      document.getElementById('secao-vitrine').classList.remove('hidden');
 
       let query = sb
         .from('contratantes')
