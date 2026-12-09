@@ -804,11 +804,7 @@
       msg += `\n⚡ *Não deixe para a última hora — os melhores números saem rápido!*\n` +
         `👉 *Escolha sua cota e participe agora:*\n${linkVitrine}`;
 
-      const whatsDestino = (contratanteAtual?.whatsapp_operador || '').replace(/\D/g, '');
-      const urlWhats = whatsDestino
-        ? `https://wa.me/${whatsDestino}?text=${encodeURIComponent(msg)}`
-        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-
+      const urlWhats = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
       window.open(urlWhats, '_blank');
     }
 
