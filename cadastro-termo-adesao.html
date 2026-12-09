@@ -1,0 +1,996 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro do Contratante — Termo de Adesão</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Animações suaves para feedback visual e abertura do modal */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    /* Estilização discreta da barra de rolagem dentro do modal do termo */
+    .termo-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .termo-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .termo-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .termo-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-3xl mx-auto space-y-6">
+    <!-- Cabeçalho da aplicação -->
+    <header class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100">
+          Adesão Eletrônica Automática • v1.0
+        </span>
+        <span class="text-xs text-slate-500">Prestador: Marllon Carmo Costa Evangelista</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+        Cadastro para Organização de Cotas
+      </h1>
+      <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+        Preencha seus dados, leia o Termo de Adesão e confirme o aceite para ativar o cadastro automaticamente.
+        O serviço restringe-se à organização/registro de cotas — sem sorteios, sem premiação e sem intermediação financeira de cotas.
+      </p>
+    </header>
+
+    <!-- Aviso de feedback não bloqueante (substitui alert/confirm) -->
+    <div id="feedbackBanner" role="alert" aria-live="polite" class="hidden rounded-2xl border p-4 text-sm font-medium animate-fade-in"></div>
+
+    <!-- Formulário principal de cadastro -->
+    <main class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
+      <form id="cadastroForm" novalidate class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <!-- Nome ou Razão Social -->
+          <div class="sm:col-span-2">
+            <label for="nomeRazao" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Nome completo ou Razão Social <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="nomeRazao"
+              name="nomeRazao"
+              required
+              placeholder="Ex.: João da Silva ou Comercial Exemplo Ltda"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 shadow-2xs focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 transition"
+            />
+            <p id="err-nomeRazao" class="mt-1 text-xs text-red-600 hidden"></p>
+          </div>
+
+          <!-- CPF ou CNPJ -->
+          <div>
+            <label for="cpfCnpj" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              CPF ou CNPJ <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="cpfCnpj"
+              name="cpfCnpj"
+              required
+              inputmode="numeric"
+              maxlength="18"
+              placeholder="000.000.000-00 ou 00.000.000/0001-00"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 shadow-2xs focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 transition"
+            />
+            <p id="err-cpfCnpj" class="mt-1 text-xs text-red-600 hidden"></p>
+          </div>
+
+          <!-- Telefone -->
+          <div>
+            <label for="telefone" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Telefone / WhatsApp <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="tel"
+              id="telefone"
+              name="telefone"
+              required
+              inputmode="tel"
+              maxlength="15"
+              placeholder="(67) 99999-9999"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 shadow-2xs focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 transition"
+            />
+            <p id="err-telefone" class="mt-1 text-xs text-red-600 hidden"></p>
+          </div>
+
+          <!-- E-mail -->
+          <div>
+            <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              E-mail <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              placeholder="contratante@exemplo.com.br"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 shadow-2xs focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 transition"
+            />
+            <p id="err-email" class="mt-1 text-xs text-red-600 hidden"></p>
+          </div>
+
+          <!-- Nome da Ação / Campanha -->
+          <div>
+            <label for="nomeCampanha" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Nome da Ação / Campanha <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="nomeCampanha"
+              name="nomeCampanha"
+              required
+              placeholder="Ex.: Organização de Cotas — Edição Dezembro"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 shadow-2xs focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 transition"
+            />
+            <p id="err-nomeCampanha" class="mt-1 text-xs text-red-600 hidden"></p>
+          </div>
+        </div>
+
+        <!-- Bloco de leitura prévia e confirmação obrigatória -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Leitura Obrigatória do Termo de Adesão</h2>
+              <p id="statusLeituraTexto" class="text-xs text-slate-600 mt-0.5">
+                Abra o termo completo e clique em "Confirmar leitura do termo" para liberar o aceite.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="btnAbrirTermo"
+              class="inline-flex items-center justify-center gap-2 rounded-xl border border-brand-600 bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-50 active:scale-[0.99] transition cursor-pointer shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+              </svg>
+              Ler Termo de Adesão
+            </button>
+          </div>
+
+          <!-- Checkbox de confirmação de leitura e aceite -->
+          <div class="pt-2 border-t border-slate-200/80">
+            <label id="labelAceite" for="aceiteTermo" class="flex items-start gap-3 cursor-not-allowed opacity-65 select-none">
+              <input
+                type="checkbox"
+                id="aceiteTermo"
+                name="aceiteTermo"
+                disabled
+                class="mt-1 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600 disabled:cursor-not-allowed cursor-pointer"
+              />
+              <span class="text-sm text-slate-700 leading-snug">
+                <strong>Li e aceito os termos:</strong> declaro que realizei a leitura integral do Termo de Adesão e Prestação de Serviços de Organização de Cotas e estou ciente de que o prestador não realiza sorteios, não entrega prêmios e não recebe ou intermedeia valores das cotas, sendo tudo de responsabilidade exclusiva do contratante.
+              </span>
+            </label>
+            <p id="err-aceiteTermo" class="mt-2 text-xs text-red-600 hidden"></p>
+          </div>
+        </div>
+
+        <!-- Botão principal de confirmação e ativação automática -->
+        <div class="pt-2">
+          <button
+            type="submit"
+            id="btnConfirmarCadastro"
+            class="w-full rounded-xl bg-brand-600 px-6 py-3.5 text-sm sm:text-base font-semibold text-white shadow-sm hover:bg-brand-700 active:scale-[0.99] transition cursor-pointer"
+          >
+            Confirmar e Ativar Cadastro Automaticamente
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <!-- Painel exibido após confirmação e ativação automática do cadastro -->
+    <section id="resultadoCadastro" aria-live="polite" class="hidden bg-white border border-emerald-200 rounded-2xl shadow-sm p-6 sm:p-8 space-y-6 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+            </svg>
+          </span>
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+              Cadastro Ativado Automaticamente
+            </span>
+            <h2 class="text-xl font-bold text-slate-900 mt-1">Comprovante de Adesão Eletrônica</h2>
+            <p id="comprovanteSubtitulo" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="btnNovoCadastro"
+          class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer shrink-0"
+        >
+          Novo Cadastro
+        </button>
+      </div>
+
+      <!-- Resumo legível do aceite -->
+      <div id="resumoComprovante" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-slate-50 rounded-xl p-4 border border-slate-200/80"></div>
+
+      <!-- Payload JSON pronto para integração (ex.: Supabase) -->
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="jsonOutput" class="text-sm font-semibold text-slate-800">
+            Payload JSON para Integração (ex.: Supabase)
+          </label>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="btnCopiarJson"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2Z" />
+              </svg>
+              Copiar JSON
+            </button>
+            <button
+              type="button"
+              id="btnBaixarJson"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+            >
+              Baixar .json
+            </button>
+          </div>
+        </div>
+        <textarea
+          id="jsonOutput"
+          readonly
+          rows="14"
+          class="w-full rounded-xl border border-slate-300 bg-slate-950 text-emerald-300 font-mono text-xs p-4 leading-relaxed focus:outline-none"
+        ></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal de leitura integral do Termo de Adesão -->
+  <div
+    id="modalTermo"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTermoTitulo"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 sm:p-6"
+  >
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+      <!-- Cabeçalho do modal -->
+      <div class="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+        <div>
+          <h2 id="modalTermoTitulo" class="text-base sm:text-lg font-bold text-slate-900">
+            Termo de Adesão e Prestação de Serviços
+          </h2>
+          <p class="text-xs text-slate-500">Versão 1.0 • Role até o final ou confirme a leitura integral</p>
+        </div>
+        <button
+          type="button"
+          id="btnFecharModalX"
+          aria-label="Fechar modal do termo"
+          class="rounded-xl p-2 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 transition cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Conteúdo rolável integral do termo -->
+      <div id="termoScrollBox" class="termo-scroll overflow-y-auto px-5 sm:px-7 py-5 space-y-4 text-sm text-slate-700 leading-relaxed flex-1">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs sm:text-sm">
+          <p class="font-bold text-slate-900 uppercase tracking-wide">
+            TERMO DE ADESÃO E PRESTAÇÃO DE SERVIÇOS DE ORGANIZAÇÃO DE COTAS (LEITURA PRÉVIA E ACEITE ELETRÔNICO)
+          </p>
+          <p>
+            <strong>PRESTADOR:</strong> Marllon Carmo Costa Evangelista, pessoa física, inscrito no CPF sob o nº <strong>019.437.650-81</strong>, residente e domiciliado na <strong>Rua Ponta das Pedras, 792, Aero Rancho, CEP 79083-830, Campo Grande/MS</strong>.
+          </p>
+          <p>
+            <strong>CONTRATANTE:</strong> Pessoa física ou jurídica identificada nos dados informados no cadastro eletrônico (nome/razão social, CPF/CNPJ, e-mail, telefone, nome da ação/campanha e demais dados registrados na plataforma).
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">Cláusula 1ª — Do Objeto</h3>
+          <p>
+            O presente termo tem por objeto a prestação de serviço técnico/administrativo de organização e registro de cotas referente à campanha/ação de responsabilidade exclusiva do CONTRATANTE, informada no cadastro como "<span id="termoCampanhaPreview" class="font-semibold text-slate-900">[Nome da Ação/Campanha]</span>".
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">Cláusula 2ª — Da Ausência de Sorteio, Premiação e Intermediação Financeira</h3>
+          <p class="mb-1.5">Fica expressamente acordado que o PRESTADOR:</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>Não realiza, não promove e não executa sorteios</strong>, cabendo exclusivamente ao CONTRATANTE definir, conduzir e apurar qualquer sorteio ou critério de definição;</li>
+            <li><strong>Não oferta, não custeia e não entrega prêmios</strong>, sendo de responsabilidade integral e exclusiva do CONTRATANTE a existência, a entrega e a regularidade de qualquer bem, vantagem ou premiação prometida;</li>
+            <li><strong>Não recebe, não administra e não intermedeia valores pagos pelas cotas</strong>, sendo a cobrança, o recebimento e a gestão financeira das cotas de responsabilidade exclusiva do CONTRATANTE (ou de meio de pagamento por ele diretamente indicado/operado).</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">Cláusula 3ª — Da Responsabilidade do Contratante</h3>
+          <p>
+            O CONTRATANTE declara ser o único responsável pela legalidade da campanha, pela veracidade das informações divulgadas aos participantes, pela realização do sorteio, pela entrega dos prêmios e pelo atendimento a eventuais participantes ou autoridades. O CONTRATANTE compromete-se a manter o PRESTADOR indene de quaisquer reclamações, demandas judiciais, administrativas ou multas decorrentes da ação promovida pelo CONTRATANTE.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">Cláusula 4ª — Da Remuneração pelo Serviço e Rescisão</h3>
+          <p>
+            A contratação restringe-se ao serviço descrito na Cláusula 1ª, conforme valor, plano ou condição ajustada para a utilização do serviço/ferramenta de organização de cotas, não se confundindo com participação nos valores das cotas nem com sociedade ou responsabilidade solidária sobre a campanha. O descumprimento das regras deste termo ou o uso do serviço para fins ilícitos autoriza a suspensão ou rescisão imediata pelo PRESTADOR.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">Cláusula 5ª — Opção de Leitura Prévia, Confirmação e Adesão Automática</h3>
+          <p>
+            Antes da confirmação definitiva do cadastro, é disponibilizada ao CONTRATANTE a opção de leitura integral deste Termo de Adesão. A adesão ocorre de forma eletrônica, livre e inequívoca no ato do cadastro na plataforma, mediante confirmação expressa de que <strong>leu e aceitou</strong> integralmente as cláusulas aqui dispostas. Após essa confirmação, o cadastro é concluído e ativado automaticamente, vinculando o CONTRATANTE às regras deste termo com plena validade entre as partes, dispensando assinatura física ou envio de via impressa. O registro eletrônico da leitura/aceite (contendo identificação do usuário, versão do termo, data e hora e demais evidências técnicas disponíveis no sistema) servirá como comprovante da contratação.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">Cláusula 6ª — Confidencialidade</h3>
+          <p>
+            As partes obrigam-se a manter sob sigilo e confidencialidade todas as informações não públicas, credenciais, dados operacionais, estratégias, listas, comunicações e informações técnicas ou comerciais a que tiverem acesso em razão deste termo, abstendo-se de utilizá-las para fins estranhos à execução do objeto aqui previsto ou divulgá-las a terceiros sem autorização prévia, salvo quando a divulgação for exigida por lei, ordem judicial ou autoridade competente. A obrigação de confidencialidade subsistirá mesmo após o encerramento da relação entre as partes.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">Cláusula 7ª — Proteção de Dados Pessoais (LGPD)</h3>
+          <p>
+            As partes comprometem-se a cumprir a Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais — LGPD) no tratamento dos dados pessoais relacionados a este termo e às operações realizadas na plataforma. Cada parte responsabiliza-se pelos dados pessoais que inserir, coletar, acessar ou administrar no âmbito de sua atuação, devendo adotar medidas de segurança técnicas e administrativas aptas a proteger os dados contra acessos não autorizados e situações ilícitas de destruição, perda, alteração ou comunicação. O CONTRATANTE declara ser o único responsável pela base legal e pela transparência perante os titulares dos dados dos participantes da sua campanha.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">Cláusula 8ª — Foro</h3>
+          <p>
+            Fica eleito o foro da comarca de Campo Grande, Estado de Mato Grosso do Sul, para dirimir quaisquer dúvidas ou controvérsias oriundas deste termo, com renúncia a qualquer outro, por mais privilegiado que seja.
+          </p>
+        </div>
+
+        <div id="indicadorFimTermo" class="rounded-xl bg-brand-50 border border-brand-100 p-3 text-xs text-brand-800 font-medium">
+          Fim do texto integral do Termo de Adesão (Versão 1.0).
+        </div>
+      </div>
+
+      <!-- Rodapé do modal com botão de confirmar leitura -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 sm:px-6 py-4 border-t border-slate-200 bg-slate-50">
+        <span id="dicaRolagemModal" class="text-xs text-slate-500">
+          Role o texto para ler todas as cláusulas ou confirme a leitura abaixo.
+        </span>
+        <div class="flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            id="btnCancelarModal"
+            class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+          >
+            Fechar
+          </button>
+          <button
+            type="button"
+            id="btnConfirmarLeitura"
+            class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 active:scale-[0.99] transition cursor-pointer"
+          >
+            Confirmar leitura do termo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Configuração central do Termo de Adesão e do Prestador.
+     */
+    const TERMO_CONFIG = {
+      versao: '1.0.0',
+      titulo: 'Termo de Adesão e Prestação de Serviços de Organização de Cotas',
+      foro: 'Comarca de Campo Grande/MS',
+      prestador: {
+        nome: 'Marllon Carmo Costa Evangelista',
+        tipoPessoa: 'Pessoa Física',
+        cpf: '019.437.650-81',
+        endereco: {
+          logradouro: 'Rua Ponta das Pedras',
+          numero: '792',
+          bairro: 'Aero Rancho',
+          cep: '79083-830',
+          cidade: 'Campo Grande',
+          uf: 'MS',
+          completo: 'Rua Ponta das Pedras, 792, Aero Rancho, CEP 79083-830, Campo Grande/MS',
+        },
+      },
+    };
+
+    // Estado da sessão atual do formulário e leitura
+    const estadoSessao = {
+      modalAbertoEm: null,
+      leituraConfirmada: false,
+      leituraConfirmadaEm: null,
+      rolouAteOFim: false,
+      ultimoPayload: null,
+    };
+
+    // Referências do DOM
+    const el = {
+      form: document.getElementById('cadastroForm'),
+      nomeRazao: document.getElementById('nomeRazao'),
+      cpfCnpj: document.getElementById('cpfCnpj'),
+      telefone: document.getElementById('telefone'),
+      email: document.getElementById('email'),
+      nomeCampanha: document.getElementById('nomeCampanha'),
+      termoCampanhaPreview: document.getElementById('termoCampanhaPreview'),
+      btnAbrirTermo: document.getElementById('btnAbrirTermo'),
+      statusLeituraTexto: document.getElementById('statusLeituraTexto'),
+      labelAceite: document.getElementById('labelAceite'),
+      aceiteTermo: document.getElementById('aceiteTermo'),
+      btnConfirmarCadastro: document.getElementById('btnConfirmarCadastro'),
+      feedbackBanner: document.getElementById('feedbackBanner'),
+      modalTermo: document.getElementById('modalTermo'),
+      termoScrollBox: document.getElementById('termoScrollBox'),
+      dicaRolagemModal: document.getElementById('dicaRolagemModal'),
+      btnFecharModalX: document.getElementById('btnFecharModalX'),
+      btnCancelarModal: document.getElementById('btnCancelarModal'),
+      btnConfirmarLeitura: document.getElementById('btnConfirmarLeitura'),
+      resultadoCadastro: document.getElementById('resultadoCadastro'),
+      comprovanteSubtitulo: document.getElementById('comprovanteSubtitulo'),
+      resumoComprovante: document.getElementById('resumoComprovante'),
+      jsonOutput: document.getElementById('jsonOutput'),
+      btnCopiarJson: document.getElementById('btnCopiarJson'),
+      btnBaixarJson: document.getElementById('btnBaixarJson'),
+      btnNovoCadastro: document.getElementById('btnNovoCadastro'),
+    };
+
+    /**
+     * Exibe mensagem não bloqueante no topo do formulário.
+     * @param {'info'|'success'|'error'} tipo
+     * @param {string} mensagem
+     */
+    function mostrarFeedback(tipo, mensagem) {
+      const estilos = {
+        info: 'bg-brand-50 border-brand-200 text-brand-800',
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+        error: 'bg-red-50 border-red-200 text-red-800',
+      };
+      el.feedbackBanner.className = `rounded-2xl border p-4 text-sm font-medium animate-fade-in ${estilos[tipo] || estilos.info}`;
+      el.feedbackBanner.textContent = mensagem;
+      el.feedbackBanner.classList.remove('hidden');
+    }
+
+    function ocultarFeedback() {
+      el.feedbackBanner.classList.add('hidden');
+      el.feedbackBanner.textContent = '';
+    }
+
+    /**
+     * Exibe ou limpa mensagem de erro de um campo específico.
+     */
+    function setErroCampo(campoId, mensagem) {
+      const errEl = document.getElementById(`err-${campoId}`);
+      const inputEl = document.getElementById(campoId);
+      if (!errEl) return;
+
+      if (mensagem) {
+        errEl.textContent = mensagem;
+        errEl.classList.remove('hidden');
+        if (inputEl && inputEl.type !== 'checkbox') {
+          inputEl.classList.add('border-red-500');
+        }
+      } else {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+        if (inputEl && inputEl.type !== 'checkbox') {
+          inputEl.classList.remove('border-red-500');
+        }
+      }
+    }
+
+    /**
+     * Remove caracteres não numéricos.
+     */
+    function apenasDigitos(valor) {
+      return (valor || '').replace(/\D+/g, '');
+    }
+
+    /**
+     * Aplica máscara dinâmica de CPF (11 dígitos) ou CNPJ (14 dígitos).
+     */
+    function formatarCpfCnpj(valor) {
+      const digitos = apenasDigitos(valor).slice(0, 14);
+      if (digitos.length <= 11) {
+        return digitos
+          .replace(/^(\d{3})(\d)/, '$1.$2')
+          .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
+          .replace(/\.(\d{3})(\d)/, '.$1-$2');
+      }
+      return digitos
+        .replace(/^(\d{2})(\d)/, '$1.$2')
+        .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+        .replace(/\.(\d{3})(\d)/, '.$1/$2')
+        .replace(/(\d{4})(\d)/, '$1-$2');
+    }
+
+    /**
+     * Aplica máscara de telefone brasileiro (fixo 10 dígitos ou celular 11 dígitos).
+     */
+    function formatarTelefone(valor) {
+      const digitos = apenasDigitos(valor).slice(0, 11);
+      if (digitos.length <= 10) {
+        return digitos
+          .replace(/^(\d{2})(\d)/, '($1) $2')
+          .replace(/(\d{4})(\d)/, '$1-$2');
+      }
+      return digitos
+        .replace(/^(\d{2})(\d)/, '($1) $2')
+        .replace(/(\d{5})(\d)/, '$1-$2');
+    }
+
+    /**
+     * Validação matemática de CPF.
+     */
+    function validarCPF(cpf) {
+      const d = apenasDigitos(cpf);
+      if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+
+      let soma = 0;
+      for (let i = 0; i < 9; i++) soma += parseInt(d.charAt(i), 10) * (10 - i);
+      let resto = (soma * 10) % 11;
+      if (resto === 10 || resto === 11) resto = 0;
+      if (resto !== parseInt(d.charAt(9), 10)) return false;
+
+      soma = 0;
+      for (let i = 0; i < 10; i++) soma += parseInt(d.charAt(i), 10) * (11 - i);
+      resto = (soma * 10) % 11;
+      if (resto === 10 || resto === 11) resto = 0;
+      return resto === parseInt(d.charAt(10), 10);
+    }
+
+    /**
+     * Validação matemática de CNPJ.
+     */
+    function validarCNPJ(cnpj) {
+      const d = apenasDigitos(cnpj);
+      if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
+
+      const calcDigito = (base, pesos) => {
+        const soma = pesos.reduce((acc, peso, idx) => acc + parseInt(base.charAt(idx), 10) * peso, 0);
+        const mod = soma % 11;
+        return mod < 2 ? 0 : 11 - mod;
+      };
+
+      const pesos1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+      const pesos2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+      const dig1 = calcDigito(d.slice(0, 12), pesos1);
+      if (dig1 !== parseInt(d.charAt(12), 10)) return false;
+
+      const dig2 = calcDigito(d.slice(0, 13), pesos2);
+      return dig2 === parseInt(d.charAt(13), 10);
+    }
+
+    function validarCpfOuCnpj(valor) {
+      const digitos = apenasDigitos(valor);
+      if (digitos.length === 11) return validarCPF(digitos);
+      if (digitos.length === 14) return validarCNPJ(digitos);
+      return false;
+    }
+
+    /**
+     * Atualiza a visualização da campanha dentro do modal do termo.
+     */
+    function sincronizarCampanhaNoTermo() {
+      const valor = el.nomeCampanha.value.trim();
+      el.termoCampanhaPreview.textContent = valor || '[Nome da Ação/Campanha]';
+    }
+
+    /**
+     * Verifica se o usuário rolou até próximo ao fim do modal.
+     */
+    function verificarRolagemModal() {
+      const box = el.termoScrollBox;
+      if (!box) return;
+      const semRolagemNecessaria = box.scrollHeight <= box.clientHeight + 8;
+      const chegouAoFim = box.scrollTop + box.clientHeight >= box.scrollHeight - 24;
+
+      if (semRolagemNecessaria || chegouAoFim) {
+        estadoSessao.rolouAteOFim = true;
+        el.dicaRolagemModal.textContent = 'Leitura percorrida até o final. Clique em "Confirmar leitura do termo".';
+        el.dicaRolagemModal.className = 'text-xs font-medium text-emerald-700';
+      }
+    }
+
+    /**
+     * Abre o modal de leitura integral do termo.
+     */
+    function abrirModalTermo() {
+      sincizarCampanhaNoTermo();
+      estadoSessao.modalAbertoEm = new Date().toISOString();
+      el.modalTermo.classList.remove('hidden');
+      el.modalTermo.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+
+      requestAnimationFrame(() => {
+        verificarRolagemModal();
+        el.btnConfirmarLeitura.focus();
+      });
+    }
+
+    /**
+     * Fecha o modal sem necessariamente confirmar a leitura.
+     */
+    function fecharModalTermo() {
+      el.modalTermo.classList.add('hidden');
+      el.modalTermo.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+      el.btnAbrirTermo.focus();
+    }
+
+    /**
+     * Confirma que o contratante leu o termo e habilita o checkbox de aceite.
+     */
+    function confirmarLeituraTermo() {
+      estadoSessao.leituraConfirmada = true;
+      estadoSessao.leituraConfirmadaEm = new Date().toISOString();
+
+      el.aceiteTermo.disabled = false;
+      el.labelAceite.classList.remove('cursor-not-allowed', 'opacity-65');
+      el.labelAceite.classList.add('cursor-pointer');
+
+      el.statusLeituraTexto.innerHTML =
+        '<span class="text-emerald-700 font-semibold">Leitura do termo confirmada.</span> Agora marque a caixa "Li e aceito os termos" para concluir.';
+
+      setErroCampo('aceiteTermo', '');
+      ocultarFeedback();
+      fecharModalTermo();
+      el.aceiteTermo.focus();
+    }
+
+    /**
+     * Valida todos os campos do formulário.
+     */
+    function validarFormulario() {
+      let valido = true;
+
+      const nome = el.nomeRazao.value.trim();
+      if (nome.length < 3) {
+        setErroCampo('nomeRazao', 'Informe o nome completo ou razão social (mínimo de 3 caracteres).');
+        valido = false;
+      } else {
+        setErroCampo('nomeRazao', '');
+      }
+
+      const doc = el.cpfCnpj.value.trim();
+      if (!validarCpfOuCnpj(doc)) {
+        setErroCampo('cpfCnpj', 'Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido.');
+        valido = false;
+      } else {
+        setErroCampo('cpfCnpj', '');
+      }
+
+      const foneDigitos = apenasDigitos(el.telefone.value);
+      if (foneDigitos.length < 10 || foneDigitos.length > 11) {
+        setErroCampo('telefone', 'Informe um telefone válido com DDD (10 ou 11 dígitos).');
+        valido = false;
+      } else {
+        setErroCampo('telefone', '');
+      }
+
+      const emailVal = el.email.value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      if (!emailRegex.test(emailVal)) {
+        setErroCampo('email', 'Informe um endereço de e-mail válido.');
+        valido = false;
+      } else {
+        setErroCampo('email', '');
+      }
+
+      const campanha = el.nomeCampanha.value.trim();
+      if (campanha.length < 2) {
+        setErroCampo('nomeCampanha', 'Informe o nome da ação ou campanha.');
+        valido = false;
+      } else {
+        setErroCampo('nomeCampanha', '');
+      }
+
+      if (!estadoSessao.leituraConfirmada) {
+        setErroCampo('aceiteTermo', 'É obrigatório abrir e confirmar a leitura do Termo de Adesão antes do aceite.');
+        valido = false;
+      } else if (!el.aceiteTermo.checked) {
+        setErroCampo('aceiteTermo', 'Marque a confirmação "Li e aceito os termos" para ativar o cadastro.');
+        valido = false;
+      } else {
+        setErroCampo('aceiteTermo', '');
+      }
+
+      return valido;
+    }
+
+    /**
+     * Gera um identificador legível para o comprovante/adesão.
+     */
+    function gerarIdAdesao() {
+      const randomPart = Math.random().toString(36).substring(2, 8).toUpperCase();
+      const timePart = Date.now().toString(36).toUpperCase();
+      return `ADE-${timePart}-${randomPart}`;
+    }
+
+    /**
+     * Monta o payload JSON estruturado para persistência (ex.: tabela no Supabase).
+     */
+    function construirPayloadIntegracao() {
+      const agoraIso = new Date().toISOString();
+      const docDigitos = apenasDigitos(el.cpfCnpj.value);
+      const tipoDocumento = docDigitos.length === 14 ? 'CNPJ' : 'CPF';
+
+      return {
+        id_adesao: gerarIdAdesao(),
+        status_cadastro: 'ATIVO_AUTOMATICAMENTE',
+        aceite_eletronico: true,
+        data_hora_aceite_iso: agoraIso,
+        data_hora_aceite_local: new Date(agoraIso).toLocaleString('pt-BR', {
+          dateStyle: 'short',
+          timeStyle: 'medium',
+        }),
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Campo_Grande',
+        termo: {
+          titulo: TERMO_CONFIG.titulo,
+          versao: TERMO_CONFIG.versao,
+          foro: TERMO_CONFIG.foro,
+          leitura_confirmada: estadoSessao.leituraConfirmada,
+          modal_aberto_em_iso: estadoSessao.modalAbertoEm,
+          leitura_confirmada_em_iso: estadoSessao.leituraConfirmadaEm,
+          rolou_ate_fim: estadoSessao.rolouAteOFim,
+          declaracao_aceite: 'Li e aceito os termos',
+          escopo_limitado: {
+            realiza_sorteio: false,
+            entrega_premio: false,
+            intermedia_valores_cotas: false,
+            foco: 'organizacao_e_registro_de_cotas',
+          },
+        },
+        prestador: TERMO_CONFIG.prestador,
+        contratante: {
+          nome_razao_social: el.nomeRazao.value.trim(),
+          tipo_documento: tipoDocumento,
+          cpf_cnpj_formatado: formatarCpfCnpj(docDigitos),
+          cpf_cnpj_digitos: docDigitos,
+          email: el.email.value.trim().toLowerCase(),
+          telefone_formatado: formatarTelefone(el.telefone.value),
+          telefone_digitos: apenasDigitos(el.telefone.value),
+          nome_acao_campanha: el.nomeCampanha.value.trim(),
+        },
+        evidencia_tecnica: {
+          user_agent: navigator.userAgent,
+          idioma: navigator.language,
+          plataforma: navigator.platform || 'web',
+        },
+      };
+    }
+
+    /**
+     * Renderiza o comprovante visual e o JSON formatado na tela.
+     */
+    function exibirComprovante(payload) {
+      estadoSessao.ultimoPayload = payload;
+      el.comprovanteSubtitulo.textContent = `Código ${payload.id_adesao} • Registrado em ${payload.data_hora_aceite_local}`;
+
+      const itensResumo = [
+        ['Contratante', payload.contratante.nome_razao_social],
+        [payload.contratante.tipo_documento, payload.contratante.cpf_cnpj_formatado],
+        ['E-mail', payload.contratante.email],
+        ['Telefone', payload.contratante.telefone_formatado],
+        ['Ação / Campanha', payload.contratante.nome_acao_campanha],
+        ['Versão do Termo', `v${payload.termo.versao} (${payload.termo.foro})`],
+        ['Confirmação de Leitura', payload.termo.leitura_confirmada ? 'Confirmada' : 'Pendente'],
+        ['Status', 'Ativado Automaticamente'],
+      ];
+
+      el.resumoComprovante.innerHTML = itensResumo
+        .map(
+          ([rotulo, valor]) => `
+          <div class="bg-white rounded-lg p-3 border border-slate-200/70">
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">${rotulo}</span>
+            <span class="block text-sm font-medium text-slate-900 mt-0.5 break-words">${valor}</span>
+          </div>`
+        )
+        .join('');
+
+      el.jsonOutput.value = JSON.stringify(payload, null, 2);
+      el.resultadoCadastro.classList.remove('hidden');
+      el.resultadoCadastro.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /**
+     * Copia o conteúdo do JSON para a área de transferência usando fallback compatível com iframes.
+     */
+    function copiarJsonParaClipboard() {
+      try {
+        const texto = el.jsonOutput.value;
+        if (!texto) {
+          mostrarFeedback('error', 'Nenhum payload JSON disponível para copiar.');
+          return;
+        }
+
+        el.jsonOutput.select();
+        el.jsonOutput.setSelectionRange(0, texto.length);
+        const copiou = document.execCommand('copy');
+        window.getSelection()?.removeAllRanges();
+
+        if (copiou) {
+          mostrarFeedback('success', 'Payload JSON copiado para a área de transferência.');
+        } else {
+          mostrarFeedback('info', 'Selecione o texto no campo JSON para copiar manualmente.');
+        }
+      } catch (err) {
+        mostrarFeedback('error', 'Não foi possível copiar automaticamente. Selecione o JSON e copie.');
+      }
+    }
+
+    /**
+     * Faz o download do comprovante em arquivo .json.
+     */
+    function baixarJsonArquivo() {
+      try {
+        if (!estadoSessao.ultimoPayload) {
+          mostrarFeedback('error', 'Confirme o cadastro primeiro para gerar o arquivo JSON.');
+          return;
+        }
+        const conteudo = JSON.stringify(estadoSessao.ultimoPayload, null, 2);
+        const blob = new Blob([conteudo], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${estadoSessao.ultimoPayload.id_adesao.toLowerCase()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        mostrarFeedback('success', `Arquivo ${link.download} baixado com sucesso.`);
+      } catch (err) {
+        mostrarFeedback('error', 'Falha ao gerar o download do arquivo JSON.');
+      }
+    }
+
+    /**
+     * Reseta o formulário para um novo cadastro.
+     */
+    function resetarParaNovoCadastro() {
+      el.form.reset();
+      estadoSessao.modalAbertoEm = null;
+      estadoSessao.leituraConfirmada = false;
+      estadoSessao.leituraConfirmadaEm = null;
+      estadoSessao.rolouAteOFim = false;
+      estadoSessao.ultimoPayload = null;
+
+      el.aceiteTermo.checked = false;
+      el.aceiteTermo.disabled = true;
+      el.labelAceite.classList.remove('cursor-pointer');
+      el.labelAceite.classList.add('cursor-not-allowed', 'opacity-65');
+      el.statusLeituraTexto.textContent =
+        'Abra o termo completo e clique em "Confirmar leitura do termo" para liberar o aceite.';
+
+      el.dicaRolagemModal.textContent = 'Role o texto para ler todas as cláusulas ou confirme a leitura abaixo.';
+      el.dicaRolagemModal.className = 'text-xs text-slate-500';
+
+      ['nomeRazao', 'cpfCnpj', 'telefone', 'email', 'nomeCampanha', 'aceiteTermo'].forEach((id) =>
+        setErroCampo(id, '')
+      );
+      sincronizarCampanhaNoTermo();
+      ocultarFeedback();
+      el.resultadoCadastro.classList.add('hidden');
+      el.nomeRazao.focus();
+    }
+
+    // Listeners de formatação em tempo real
+    el.cpfCnpj.addEventListener('input', (e) => {
+      e.target.value = formatarCpfCnpj(e.target.value);
+      setErroCampo('cpfCnpj', '');
+    });
+
+    el.telefone.addEventListener('input', (e) => {
+      e.target.value = formatarTelefone(e.target.value);
+      setErroCampo('telefone', '');
+    });
+
+    el.nomeCampanha.addEventListener('input', () => {
+      sincronizarCampanhaNoTermo();
+      setErroCampo('nomeCampanha', '');
+    });
+
+    el.nomeRazao.addEventListener('input', () => setErroCampo('nomeRazao', ''));
+    el.email.addEventListener('input', () => setErroCampo('email', ''));
+
+    el.aceiteTermo.addEventListener('change', () => {
+      if (el.aceiteTermo.checked) {
+        setErroCampo('aceiteTermo', '');
+      }
+    });
+
+    // Listeners do modal e da leitura
+    el.btnAbrirTermo.addEventListener('click', abrirModalTermo);
+    el.btnFecharModalX.addEventListener('click', fecharModalTermo);
+    el.btnCancelarModal.addEventListener('click', fecharModalTermo);
+    el.btnConfirmarLeitura.addEventListener('click', confirmarLeituraTermo);
+    el.termoScrollBox.addEventListener('scroll', verificarRolagemModal);
+
+    // Fechar modal ao clicar fora da caixa branca
+    el.modalTermo.addEventListener('click', (e) => {
+      if (e.target === el.modalTermo) {
+        fecharModalTermo();
+      }
+    });
+
+    // Fechar modal com tecla ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !el.modalTermo.classList.contains('hidden')) {
+        fecharModalTermo();
+      }
+    });
+
+    // Envio e ativação automática do cadastro
+    el.form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      try {
+        ocultarFeedback();
+
+        if (!validarFormulario()) {
+          mostrarFeedback('error', 'Revise os campos destacados antes de confirmar e ativar o cadastro.');
+          return;
+        }
+
+        const payload = construirPayloadIntegracao();
+        exibirComprovante(payload);
+        mostrarFeedback(
+          'success',
+          `Cadastro ativado automaticamente para ${payload.contratante.nome_razao_social} (${payload.id_adesao}).`
+        );
+      } catch (err) {
+        mostrarFeedback('error', 'Ocorreu um erro ao processar o aceite eletrônico. Tente novamente.');
+      }
+    });
+
+    // Ações do comprovante e payload JSON
+    el.btnCopiarJson.addEventListener('click', copiarJsonParaClipboard);
+    el.btnBaixarJson.addEventListener('click', baixarJsonArquivo);
+    el.btnNovoCadastro.addEventListener('click', resetarParaNovoCadastro);
+  </script>
+</body>
+</html>
+```
