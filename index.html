@@ -3,47 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vitrine de Campanhas e Cotas</title>
+  <title>CotaClick — Vitrine de Campanhas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
 
-  <header class="bg-slate-800 border-b border-slate-700 p-4 sticky top-0 z-20">
+  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 p-4 sticky top-0 z-20">
     <div class="max-w-5xl mx-auto flex justify-between items-center gap-3">
       <div>
-        <h1 id="hdr-titulo" class="text-xl font-bold text-emerald-400">Vitrine de Campanhas</h1>
-        <p id="hdr-subtitulo" class="text-[11px] text-slate-400">Toque em um produto em miniatura para abrir os números e reservar</p>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded">
+            CotaClick
+          </span>
+          <h1 id="hdr-titulo" class="text-xl font-bold text-white tracking-tight">CotaClick</h1>
+        </div>
+        <p id="hdr-subtitulo" class="text-[11px] text-slate-400 mt-0.5">Escolha sua cota, gere o Pix na hora e participe</p>
       </div>
-      <span id="hdr-badge-slug" class="hidden text-[11px] bg-slate-900 border border-slate-700 text-slate-300 px-2.5 py-1 rounded-full"></span>
+      <span id="hdr-badge-slug" class="hidden text-[11px] font-semibold bg-slate-800 border border-slate-700 text-emerald-300 px-3 py-1 rounded-full"></span>
     </div>
   </header>
 
   <main class="max-w-5xl w-full mx-auto p-4 pb-32 space-y-6">
-    <div id="aviso-contratante" class="hidden bg-amber-500/15 border border-amber-500/40 text-amber-200 rounded-2xl p-5 text-sm">
+    <div id="aviso-contratante" class="hidden bg-amber-500/10 border border-amber-500/35 text-amber-200 rounded-2xl p-5 text-sm">
       <p id="aviso-contratante-texto" class="font-semibold">Esta vitrine ainda não foi autorizada para exibição pública.</p>
     </div>
 
     <section id="secao-vitrine">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Produtos Disponíveis</h2>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Cotas Disponíveis</h2>
         <span id="contador-campanhas" class="text-xs text-slate-400"></span>
       </div>
       <div id="lista-produtos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
     </section>
 
-    <section id="area-produto" class="hidden bg-slate-800 rounded-2xl overflow-hidden border border-slate-700 shadow-2xl">
-      <div class="flex items-center justify-between px-6 py-3 bg-slate-900/70 border-b border-slate-700">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Detalhes e Números do Produto</span>
-        <button onclick="fecharTelaProduto()" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1 rounded-lg font-semibold">
-          Fechar Produto [X]
+    <section id="area-produto" class="hidden bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-3 bg-slate-950/80 border-b border-slate-800">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Detalhes e Números da Cota</span>
+        <button onclick="fecharTelaProduto()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded-lg font-semibold border border-slate-700">
+          Fechar [X]
         </button>
       </div>
 
       <div class="md:flex">
         <div class="md:w-1/2 bg-slate-950 p-4 flex flex-col justify-between gap-3">
-          <div class="relative rounded-xl overflow-hidden bg-slate-900 h-64 md:h-72 flex items-center justify-center">
+          <div class="relative rounded-xl overflow-hidden bg-slate-900 h-64 md:h-72 flex items-center justify-center border border-slate-800">
             <img id="prod-img" src="" alt="Produto" class="w-full h-full object-cover">
             <button id="btn-foto-ant" onclick="mudarFoto(-1)" type="button" class="hidden absolute left-2 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-black/90 text-white w-8 h-8 rounded-full text-sm font-bold">‹</button>
             <button id="btn-foto-prox" onclick="mudarFoto(1)" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-black/90 text-white w-8 h-8 rounded-full text-sm font-bold">›</button>
@@ -55,32 +60,32 @@
         <div class="p-6 flex flex-col justify-between md:w-1/2 space-y-4">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
-              <span id="prod-badge-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span id="prod-badge-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                 CAMPANHA ATIVA
               </span>
               <span id="prod-total-info" class="text-xs text-slate-400"></span>
             </div>
             <h2 id="prod-titulo" class="text-2xl font-bold text-white mb-2"></h2>
-            <p id="prod-desc" class="text-slate-400 text-sm"></p>
+            <p id="prod-desc" class="text-slate-400 text-sm leading-relaxed"></p>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-700">
+            <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800">
               <span class="text-[11px] text-slate-400 uppercase block">Valor da Cota</span>
               <div id="prod-valor" class="text-xl font-extrabold text-emerald-400 mt-0.5"></div>
             </div>
-            <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-700">
-              <span class="text-[11px] text-slate-400 uppercase block">Quantidade Restante</span>
+            <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800">
+              <span class="text-[11px] text-slate-400 uppercase block">Cotas Restantes</span>
               <div id="prod-restantes" class="text-xl font-extrabold text-amber-400 mt-0.5"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="p-6 border-t border-slate-700">
+      <div class="p-6 border-t border-slate-800">
         <div class="flex flex-wrap gap-4 justify-between items-center mb-4">
           <div class="flex flex-wrap gap-3 text-xs">
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-700 inline-block"></span> Livre</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-800 border border-slate-700 inline-block"></span> Livre</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Selecionado</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> Reservado</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> Pago</span>
@@ -95,7 +100,7 @@
     </section>
   </main>
 
-  <div id="barra-checkout" class="hidden fixed bottom-0 left-0 right-0 bg-slate-800 border-t border-emerald-500/40 p-4 shadow-2xl z-30">
+  <div id="barra-checkout" class="hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur border-t border-emerald-500/40 p-4 shadow-2xl z-30">
     <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
       <div>
         <div class="text-sm text-slate-300">
@@ -105,26 +110,26 @@
           Total: <span id="valor-total">R$ 0,00</span>
         </div>
       </div>
-      <button onclick="abrirModalCheckout()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-6 py-3 rounded-lg transition">
+      <button onclick="abrirModalCheckout()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-6 py-3 rounded-xl transition">
         Confirmar e Gerar Pix
       </button>
     </div>
   </div>
 
   <div id="modal-checkout" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-40">
-    <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-md w-full p-6">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6">
       <h3 class="text-lg font-bold mb-1">Finalizar Reserva</h3>
       <p class="text-xs text-slate-400 mb-4">Preencha seus dados para reservar os números e gerar o QR Code Pix.</p>
 
       <label class="block text-xs text-slate-300 mb-1">Seu Nome Completo</label>
-      <input id="cli-nome" type="text" placeholder="Ex: João Silva" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm mb-3">
+      <input id="cli-nome" type="text" placeholder="Ex: João Silva" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm mb-3">
 
       <label class="block text-xs text-slate-300 mb-1">Seu WhatsApp (com DDD)</label>
-      <input id="cli-whats" type="tel" placeholder="Ex: 67999999999" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm mb-4">
+      <input id="cli-whats" type="tel" placeholder="Ex: 67999999999" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm mb-4">
 
       <div class="flex gap-2 justify-end">
         <button onclick="fecharModalCheckout()" class="px-4 py-2 text-sm text-slate-400 hover:text-white">Cancelar</button>
-        <button id="btn-confirmar-reserva" onclick="confirmarReserva()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-5 py-2 rounded text-sm">
+        <button id="btn-confirmar-reserva" onclick="confirmarReserva()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-5 py-2 rounded-lg text-sm">
           Confirmar e Gerar QR Code
         </button>
       </div>
@@ -132,8 +137,8 @@
   </div>
 
   <div id="modal-pix" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 overflow-y-auto">
-    <div class="bg-slate-800 border border-emerald-500/40 rounded-2xl max-w-md w-full p-6 my-8 space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-md w-full p-6 my-8 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <div>
           <h3 class="text-lg font-bold text-emerald-400">Pagamento via Pix</h3>
           <p class="text-xs text-slate-400">Escaneie o QR Code ou use o Pix Copia e Cola</p>
@@ -141,7 +146,7 @@
         <button onclick="fecharModalPix()" class="text-slate-400 hover:text-white text-sm">Fechar [X]</button>
       </div>
 
-      <div class="bg-slate-900 rounded-xl p-3.5 border border-slate-700 text-xs space-y-1">
+      <div class="bg-slate-950 rounded-xl p-3.5 border border-slate-800 text-xs space-y-1">
         <div class="flex justify-between">
           <span class="text-slate-400">Recebedor:</span>
           <span id="pix-resumo-recebedor" class="font-bold text-white">—</span>
@@ -167,8 +172,8 @@
       <div>
         <label class="block text-[11px] text-slate-400 mb-1">Pix Copia e Cola</label>
         <div class="flex gap-2">
-          <input id="pix-copia-cola" type="text" readonly class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">
-          <button onclick="copiarPix()" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded text-xs font-bold shrink-0">Copiar</button>
+          <input id="pix-copia-cola" type="text" readonly class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+          <button onclick="copiarPix()" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-lg text-xs font-bold shrink-0">Copiar</button>
         </div>
       </div>
 
@@ -208,6 +213,10 @@
     };
 
     function exibirAviso(msg) {
+      contratanteAtual = null;
+      produtos = [];
+      produtoAtual = null;
+      document.getElementById('hdr-badge-slug').classList.add('hidden');
       document.getElementById('aviso-contratante-texto').innerText = msg;
       document.getElementById('aviso-contratante').classList.remove('hidden');
       document.getElementById('secao-vitrine').classList.add('hidden');
@@ -219,20 +228,21 @@
       document.getElementById('aviso-contratante').classList.add('hidden');
       document.getElementById('secao-vitrine').classList.remove('hidden');
 
+      if (!ref) {
+        exibirAviso('Cada conta possui uma vitrine exclusiva no CotaClick. Acesse pelo link da conta (ex.: https://cotaclick.vercel.app/?loja=codigo-da-conta).');
+        return;
+      }
+
       let query = sb
         .from('contratantes')
         .select('*')
         .eq('status_autorizacao', 'autorizado')
         .eq('autorizado_publico', true);
 
-      if (ref) {
-        if (ehUuidValido(ref)) {
-          query = query.or(`slug.eq.${ref},id.eq.${ref}`);
-        } else {
-          query = query.eq('slug', ref);
-        }
+      if (ehUuidValido(ref)) {
+        query = query.or(`slug.eq.${ref},id.eq.${ref}`);
       } else {
-        query = query.order('criado_em', { ascending: true }).limit(1);
+        query = query.eq('slug', ref);
       }
 
       const { data: listaContr, error: errContr } = await query;
@@ -244,14 +254,14 @@
 
       const contr = (listaContr && listaContr[0]) || null;
       if (!contr) {
-        exibirAviso('Esta vitrine ainda não foi autorizada para exibição pública ou o link não foi encontrado.');
+        exibirAviso('Esta vitrine ainda não foi autorizada para exibição pública ou o link da conta não foi encontrado.');
         return;
       }
 
       contratanteAtual = contr;
-      document.getElementById('hdr-titulo').innerText = contr.nome_operacao || 'Campanha Premiada';
-      document.getElementById('hdr-subtitulo').innerText = contr.subtitulo || 'Toque em um produto em miniatura para abrir os números e reservar';
-      document.title = contr.nome_operacao || 'Vitrine de Campanhas';
+      document.getElementById('hdr-titulo').innerText = contr.nome_operacao || 'CotaClick';
+      document.getElementById('hdr-subtitulo').innerText = contr.subtitulo || 'Escolha sua cota, gere o Pix na hora e participe';
+      document.title = `${contr.nome_operacao || 'CotaClick'} — CotaClick`;
 
       const badge = document.getElementById('hdr-badge-slug');
       badge.innerText = contr.slug;
@@ -278,7 +288,10 @@
     }
 
     async function carregarProdutos() {
-      if (!contratanteAtual) return;
+      if (!contratanteAtual?.id) {
+        exibirAviso('Conta não identificada para exibição de produtos.');
+        return;
+      }
 
       const { data, error } = await sb
         .from('produtos')
@@ -288,7 +301,7 @@
         .order('criado_em', { ascending: false });
 
       if (error) return console.error(error);
-      produtos = data || [];
+      produtos = (data || []).filter(p => p.contratante_id === contratanteAtual.id);
 
       const container = document.getElementById('lista-produtos');
       const contador = document.getElementById('contador-campanhas');
@@ -296,7 +309,7 @@
 
       if (produtos.length === 0) {
         contador.innerText = '0 produtos';
-        container.innerHTML = '<p class="text-slate-400 text-sm col-span-full">Nenhum produto publicado no momento.</p>';
+        container.innerHTML = '<p class="text-slate-400 text-sm col-span-full">Nenhum produto publicado no momento para esta conta.</p>';
         document.getElementById('area-produto').classList.add('hidden');
         produtoAtual = null;
         return;
@@ -327,8 +340,8 @@
         const capa = fotos[0] || '';
 
         const card = document.createElement('div');
-        card.className = `bg-slate-800 rounded-xl overflow-hidden border transition flex flex-col justify-between cursor-pointer ${
-          selecionado ? 'border-emerald-400 ring-2 ring-emerald-500/40' : 'border-slate-700 hover:border-emerald-400/70'
+        card.className = `bg-slate-900 rounded-xl overflow-hidden border transition flex flex-col justify-between cursor-pointer ${
+          selecionado ? 'border-emerald-400 ring-2 ring-emerald-500/40' : 'border-slate-800 hover:border-emerald-400/70'
         }`;
         card.onclick = () => selecionarProduto(p, true);
 
@@ -370,6 +383,7 @@
     }
 
     async function selecionarProduto(produto, rolarParaDetalhes = false) {
+      if (!contratanteAtual || produto.contratante_id !== contratanteAtual.id) return;
       produtoAtual = produto;
       selecionados.clear();
       atualizarBarraCheckout();
@@ -475,7 +489,7 @@
           btn.className += 'bg-emerald-500 text-slate-950 ring-2 ring-white';
           btn.onclick = () => toggleNumero(item.numero);
         } else {
-          btn.className += 'bg-slate-700 hover:bg-slate-600 text-slate-200';
+          btn.className += 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700';
           btn.onclick = () => toggleNumero(item.numero);
         }
 
@@ -653,7 +667,7 @@
       const numerosTexto = listaNumeros.map(n => formatarNumero(n)).join(', ');
       const whatsOperador = (contratanteAtual?.whatsapp_operador || '').replace(/\D/g, '');
 
-      const mensagem = `Olá! Acabei de reservar números no sistema:%0A%0A` +
+      const mensagem = `Olá! Acabei de reservar números no CotaClick:%0A%0A` +
         `*Produto:* ${produtoAtual.titulo}%0A` +
         `*Cliente:* ${nome}%0A` +
         `*WhatsApp:* ${whats}%0A` +
