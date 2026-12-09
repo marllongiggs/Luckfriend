@@ -191,10 +191,14 @@
         <!-- Criar Produto (Rascunho ou Publicado) -->
         <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
           <h3 class="font-bold text-sm mb-3 text-slate-200">Criar Produto (Rascunho ou Publicado)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <input id="new-titulo" type="text" placeholder="Título do Produto" class="bg-slate-800 border border-slate-700 rounded p-2 text-sm">
             <input id="new-valor" type="number" step="0.01" placeholder="Valor da cota (Ex: 10.00)" class="bg-slate-800 border border-slate-700 rounded p-2 text-sm">
             <input id="new-qtd" type="number" placeholder="Qtd de números (Ex: 100)" class="bg-slate-800 border border-slate-700 rounded p-2 text-sm">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Data de Encerramento (opcional)</label>
+              <input id="new-encerramento" type="date" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm text-slate-200">
+            </div>
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">Modo Inicial</label>
               <select id="new-status" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm">
@@ -202,7 +206,7 @@
                 <option value="ativo">Publicado (visível ao público após autorização)</option>
               </select>
             </div>
-            <div class="sm:col-span-2">
+            <div class="sm:col-span-2 lg:col-span-3">
               <label class="block text-[10px] text-slate-400 mb-1">Fotos do Produto (1 ou várias)</label>
               <input id="new-img-files" type="file" accept="image/*" multiple class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white">
             </div>
@@ -387,10 +391,14 @@
         <input id="edit-titulo" type="text" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm">
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <label class="block text-xs text-slate-300 mb-1">Valor da Cota (R$)</label>
           <input id="edit-valor" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Data de Encerramento</label>
+          <input id="edit-encerramento" type="date" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm">
         </div>
         <div>
           <label class="block text-xs text-slate-300 mb-1">Modo do Produto</label>
@@ -746,10 +754,15 @@
       }
     }
 
+    function obterUrlVitrineContratante() {
+      if (!contratanteAtual) return '';
+      const baseUrl = window.location.href.split('?')[0].replace(/operador\.html$/i, 'index.html');
+      return `${baseUrl}?loja=${encodeURIComponent(contratanteAtual.slug)}`;
+    }
+
     function atualizarLinkVitrine() {
       if (!contratanteAtual) return;
-      const baseUrl = window.location.href.split('?')[0].replace(/operador\.html$/i, 'index.html');
-      const urlCompleta = `${baseUrl}?loja=${encodeURIComponent(contratanteAtual.slug)}`;
+      const urlCompleta = obterUrlVitrineContratante();
       document.getElementById('texto-link-vitrine').innerText = urlCompleta;
       document.getElementById('link-vitrine-contratante').href = urlCompleta;
     }
@@ -758,6 +771,45 @@
       const texto = document.getElementById('texto-link-vitrine').innerText;
       navigator.clipboard?.writeText(texto);
       alert('Link da vitrine copiado!');
+    }
+
+    function formatarDataEncerramento(dataStr) {
+      if (!dataStr) return '';
+      const partes = String(dataStr).split('T')[0].split('-');
+      if (partes.length === 3) {
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+      }
+      return dataStr;
+    }
+
+    function compartilharCotaWhatsApp(produtoId) {
+      const p = produtos.find(item => item.id === produtoId);
+      if (!p) return;
+
+      const linkVitrine = obterUrlVitrineContratante();
+      const valorCota = formatarMoeda(p.valor_numero);
+      const totalNumeros = Number(p.total_numeros || 0);
+      const encerramentoFmt = formatarDataEncerramento(p.data_encerramento);
+
+      let msg = `🚨 *CHEGOU A SUA CHANCE DE PARTICIPAR!* 🚨\n\n` +
+        `Garanta já a sua *cota* e concorra a *${p.titulo}*!\n\n` +
+        `📝 *Descrição:* ${p.descricao || p.titulo}\n` +
+        `🎟️ *Quantidade de números:* ${totalNumeros} cotas\n` +
+        `💰 *Valor por cota:* ${valorCota}\n`;
+
+      if (encerramentoFmt) {
+        msg += `⏳ *Encerramento:* ${encerramentoFmt}\n`;
+      }
+
+      msg += `\n⚡ *Não deixe para a última hora — os melhores números saem rápido!*\n` +
+        `👉 *Escolha sua cota e participe agora:*\n${linkVitrine}`;
+
+      const whatsDestino = (contratanteAtual?.whatsapp_operador || '').replace(/\D/g, '');
+      const urlWhats = whatsDestino
+        ? `https://wa.me/${whatsDestino}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+      window.open(urlWhats, '_blank');
     }
 
     async function salvarConfiguracaoContratante() {
@@ -890,6 +942,7 @@
       const arquivos = document.getElementById('new-img-files').files;
       const valor_numero = parseFloat(document.getElementById('new-valor').value);
       const total_numeros = parseInt(document.getElementById('new-qtd').value);
+      const data_encerramento = document.getElementById('new-encerramento').value || null;
       const status = document.getElementById('new-status').value;
       const descricao = document.getElementById('new-desc').value.trim();
 
@@ -903,21 +956,37 @@
 
       try {
         const urlsFotos = await uploadMultiplasImagens(arquivos);
-        const { data: inserido, error } = await sb
+        const payloadInsert = {
+          contratante_id: contratanteAtual.id,
+          titulo,
+          valor_numero,
+          total_numeros,
+          descricao,
+          imagem_url: urlsFotos[0],
+          imagens_url: urlsFotos,
+          status,
+          ativo: status === 'ativo'
+        };
+        if (data_encerramento) {
+          payloadInsert.data_encerramento = data_encerramento;
+        }
+
+        let { data: inserido, error } = await sb
           .from('produtos')
-          .insert([{
-            contratante_id: contratanteAtual.id,
-            titulo,
-            valor_numero,
-            total_numeros,
-            descricao,
-            imagem_url: urlsFotos[0],
-            imagens_url: urlsFotos,
-            status,
-            ativo: status === 'ativo'
-          }])
+          .insert([payloadInsert])
           .select()
           .single();
+
+        if (error && data_encerramento && String(error.message || '').toLowerCase().includes('data_encerramento')) {
+          delete payloadInsert.data_encerramento;
+          const retry = await sb
+            .from('produtos')
+            .insert([payloadInsert])
+            .select()
+            .single();
+          inserido = retry.data ? { ...retry.data, data_encerramento } : null;
+          error = retry.error;
+        }
 
         if (error) throw error;
 
@@ -925,6 +994,7 @@
         document.getElementById('new-img-files').value = '';
         document.getElementById('new-valor').value = '';
         document.getElementById('new-qtd').value = '';
+        document.getElementById('new-encerramento').value = '';
         document.getElementById('new-desc').value = '';
 
         if (inserido) produtoAtual = inserido;
@@ -964,6 +1034,8 @@
           badgeCor = 'text-slate-400';
         }
 
+        const encFmt = formatarDataEncerramento(p.data_encerramento);
+
         const row = document.createElement('div');
         row.className = 'flex flex-wrap justify-between items-center bg-slate-800 p-2.5 rounded-lg border border-slate-700 gap-2 text-xs';
         row.innerHTML = `
@@ -971,10 +1043,11 @@
             <img src="${fotos[0] || ''}" class="w-10 h-10 rounded object-cover">
             <div>
               <div class="font-bold text-white">${p.titulo}</div>
-              <div class="text-slate-400">${formatarMoeda(p.valor_numero)} • ${p.total_numeros} cotas • <span class="${badgeCor} font-semibold">${badgeTexto}</span></div>
+              <div class="text-slate-400">${formatarMoeda(p.valor_numero)} • ${p.total_numeros} cotas${encFmt ? ` • Encerra: ${encFmt}` : ''} • <span class="${badgeCor} font-semibold">${badgeTexto}</span></div>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">
+            <button onclick="compartilharCotaWhatsApp('${p.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-2.5 py-1 rounded font-extrabold">WhatsApp Cota</button>
             <button onclick="abrirModalEditar('${p.id}')" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded font-bold">Editar</button>
             ${p.status === 'rascunho'
               ? `<button onclick="alterarStatusProduto('${p.id}', 'ativo')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold">Publicar</button>`
@@ -1026,6 +1099,7 @@
       document.getElementById('edit-prod-id').value = p.id;
       document.getElementById('edit-titulo').value = p.titulo || '';
       document.getElementById('edit-valor').value = p.valor_numero || 0;
+      document.getElementById('edit-encerramento').value = p.data_encerramento ? String(p.data_encerramento).split('T')[0] : '';
       document.getElementById('edit-status').value = p.status || 'rascunho';
       document.getElementById('edit-desc').value = p.descricao || '';
       document.getElementById('edit-img-files').value = '';
@@ -1042,6 +1116,7 @@
       const id = document.getElementById('edit-prod-id').value;
       const titulo = document.getElementById('edit-titulo').value.trim();
       const valor_numero = parseFloat(document.getElementById('edit-valor').value);
+      const data_encerramento = document.getElementById('edit-encerramento').value || null;
       const status = document.getElementById('edit-status').value;
       const descricao = document.getElementById('edit-desc').value.trim();
       const arquivosNovos = document.getElementById('edit-img-files').files;
@@ -1057,18 +1132,32 @@
         const listaFinalFotos = [...fotosEdicaoAtuais, ...urlsNovas].filter(Boolean);
         if (listaFinalFotos.length === 0) throw new Error('O produto precisa de ao menos uma foto.');
 
-        const { error } = await sb
+        const payloadUpdate = {
+          titulo,
+          valor_numero,
+          descricao,
+          status,
+          ativo: status === 'ativo',
+          imagem_url: listaFinalFotos[0],
+          imagens_url: listaFinalFotos
+        };
+        if (data_encerramento) {
+          payloadUpdate.data_encerramento = data_encerramento;
+        }
+
+        let { error } = await sb
           .from('produtos')
-          .update({
-            titulo,
-            valor_numero,
-            descricao,
-            status,
-            ativo: status === 'ativo',
-            imagem_url: listaFinalFotos[0],
-            imagens_url: listaFinalFotos
-          })
+          .update(payloadUpdate)
           .eq('id', id);
+
+        if (error && data_encerramento && String(error.message || '').toLowerCase().includes('data_encerramento')) {
+          delete payloadUpdate.data_encerramento;
+          const retry = await sb
+            .from('produtos')
+            .update(payloadUpdate)
+            .eq('id', id);
+          error = retry.error;
+        }
 
         if (error) throw error;
         fecharModalEditar();
