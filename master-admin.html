@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Admin — Administração Exclusiva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+
+  <header class="bg-slate-800 border-b border-slate-700 p-4 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <h1 class="text-xl font-bold text-amber-400">Master Admin</h1>
+        <p class="text-[11px] text-slate-400">Administração exclusiva da plataforma, cobrança do serviço e contas de contratantes</p>
+      </div>
+      <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded text-white font-semibold">
+        Sair
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 pb-16">
+    <!-- Login Exclusivo Master -->
+    <div id="master-login" class="max-w-md mx-auto mt-10 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl">
+      <h2 class="text-lg font-bold text-amber-400 mb-1">Acesso Master Admin</h2>
+      <p class="text-xs text-slate-400 mb-4">Entre com a credencial autorizada em <code>admins_master</code>.</p>
+      <input id="master-email" type="email" placeholder="E-mail do Master Admin" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm mb-3">
+      <input id="master-pass" type="password" placeholder="Senha" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm mb-4">
+      <button onclick="fazerLoginMaster()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded text-sm">
+        Entrar
+      </button>
+    </div>
+
+    <!-- Painel Master Logado -->
+    <div id="master-painel" class="hidden space-y-6">
+
+      <!-- Configuração Manual do Recebimento do Serviço -->
+      <section class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-lg space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-base font-bold text-amber-400">Recebimento do Serviço Contratado</h2>
+            <p class="text-xs text-slate-400">Esses dados geram o QR Code Pix e o valor pré-estabelecido para o contratante pagar o serviço.</p>
+          </div>
+          <span class="text-[11px] bg-slate-900 border border-slate-700 text-slate-300 px-3 py-1 rounded-full">
+            Preenchimento Manual
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Valor Pré-Estabelecido (R$)</label>
+            <input id="m-valor-servico" type="number" step="0.01" placeholder="49.90" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Sua Chave Pix</label>
+            <input id="m-pix-chave" type="text" placeholder="CPF, CNPJ, e-mail, tel ou aleatória" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Nome do Recebedor (Pix)</label>
+            <input id="m-pix-recebedor" type="text" placeholder="Seu nome no Pix" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Cidade (Pix)</label>
+            <input id="m-pix-cidade" type="text" placeholder="CAMPO GRANDE" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Descrição do Serviço</label>
+          <input id="m-desc-servico" type="text" placeholder="Ex: Licença da plataforma de campanhas e vitrine" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+        </div>
+
+        <button id="btn-salvar-servico" onclick="salvarConfigPlataforma()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-2 rounded-lg text-xs">
+          Salvar Dados de Recebimento do Serviço
+        </button>
+      </section>
+
+      <!-- Administração das Contas Criadas pelos Contratantes -->
+      <section class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-lg space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-base font-bold text-emerald-400">Contas de Contratantes Cadastradas</h2>
+            <p class="text-xs text-slate-400">Apenas contas criadas pelos contratantes. Autorize para liberar a exibição pública.</p>
+          </div>
+          <button onclick="carregarContratantesMaster()" class="bg-slate-700 hover:bg-slate-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold">
+            Atualizar Lista
+          </button>
+        </div>
+
+        <div id="lista-contratantes-master" class="space-y-3"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://xeizajimdeecunpeqnhp.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_oDvab4vThZNLle5PLBsWhg_XHFDvFM-';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let contratantesLista = [];
+
+    window.onload = async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        await verificarEAbrirMaster(session.user.id);
+      }
+    };
+
+    async function fazerLoginMaster() {
+      const email = document.getElementById('master-email').value.trim();
+      const password = document.getElementById('master-pass').value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert('Erro no login: ' + error.message);
+      await verificarEAbrirMaster(data.user.id);
+    }
+
+    async function verificarEAbrirMaster(userId) {
+      const { data: adminRow, error } = await sb
+        .from('admins_master')
+        .select('user_id')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (error || !adminRow) {
+        alert('Este usuário não possui permissão de Master Admin.');
+        await sb.auth.signOut();
+        return;
+      }
+
+      document.getElementById('master-login').classList.add('hidden');
+      document.getElementById('master-painel').classList.remove('hidden');
+      document.getElementById('btn-sair').classList.remove('hidden');
+
+      await carregarConfigPlataforma();
+      await carregarContratantesMaster();
+    }
+
+    async function fazerLogout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function carregarConfigPlataforma() {
+      const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).single();
+      if (!data) return;
+      document.getElementById('m-valor-servico').value = data.valor_servico ?? '';
+      document.getElementById('m-pix-chave').value = data.pix_chave ?? '';
+      document.getElementById('m-pix-recebedor').value = data.pix_recebedor ?? '';
+      document.getElementById('m-pix-cidade').value = data.pix_cidade ?? 'CAMPO GRANDE';
+      document.getElementById('m-desc-servico').value = data.descricao_servico ?? '';
+    }
+
+    async function salvarConfigPlataforma() {
+      const btn = document.getElementById('btn-salvar-servico');
+      btn.disabled = true;
+      btn.innerText = 'Salvando...';
+
+      const payload = {
+        valor_servico: parseFloat(document.getElementById('m-valor-servico').value) || 0,
+        pix_chave: document.getElementById('m-pix-chave').value.trim(),
+        pix_recebedor: document.getElementById('m-pix-recebedor').value.trim(),
+        pix_cidade: (document.getElementById('m-pix-cidade').value.trim() || 'CAMPO GRANDE').toUpperCase(),
+        descricao_servico: document.getElementById('m-desc-servico').value.trim(),
+        atualizado_em: new Date().toISOString()
+      };
+
+      const { error } = await sb.from('config_plataforma').update(payload).eq('id', 1);
+      btn.disabled = false;
+      btn.innerText = 'Salvar Dados de Recebimento do Serviço';
+
+      if (error) return alert('Erro ao salvar: ' + error.message);
+      alert('Configuração do serviço salva com sucesso!');
+    }
+
+    async function carregarContratantesMaster() {
+      const { data, error } = await sb
+        .from('contratantes')
+        .select('*')
+        .order('criado_em', { ascending: false });
+
+      if (error) return alert('Erro ao carregar contratantes: ' + error.message);
+      contratantesLista = data || [];
+      renderizarContratantesMaster();
+    }
+
+    function renderizarContratantesMaster() {
+      const container = document.getElementById('lista-contratantes-master');
+      container.innerHTML = '';
+
+      if (!contratantesLista.length) {
+        container.innerHTML = '<p class="text-xs text-slate-400">Nenhuma conta cadastrada por contratantes até o momento.</p>';
+        return;
+      }
+
+      contratantesLista.forEach(c => {
+        const autorizado = c.status_autorizacao === 'autorizado' && c.autorizado_publico === true;
+        const badge = autorizado
+          ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500 text-slate-950">AUTORIZADO / PÚBLICO</span>'
+          : (c.status_autorizacao === 'suspenso'
+            ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-rose-600 text-white">SUSPENSO</span>'
+            : '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-400 text-slate-950">PENDENTE / RASCUNHO</span>');
+
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900 border border-slate-700 rounded-xl p-4 space-y-3';
+        card.innerHTML = `
+          <div class="flex flex-wrap justify-between items-start gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm text-white">${c.nome_completo || 'Sem nome'}</span>
+                ${badge}
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">E-mail: <span class="text-slate-200">${c.email || '—'}</span> • Telefone: <span class="text-slate-200">${c.telefone || '—'}</span></p>
+              <p class="text-xs text-slate-400">CPF: <span class="text-slate-200">${c.cpf || '—'}</span> • RG: <span class="text-slate-200">${c.rg || '—'}</span></p>
+              <p class="text-xs text-slate-400">Endereço: <span class="text-slate-200">${c.endereco || '—'}</span></p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="autorizarContratante('${c.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg text-xs">
+                Autorizar Público
+              </button>
+              <button onclick="suspenderContratante('${c.id}')" class="bg-rose-700 hover:bg-rose-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs">
+                Suspender / Ocultar
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800 text-xs">
+            <span class="text-slate-400">Slug da vitrine:</span>
+            <input id="slug-${c.id}" type="text" value="${c.slug || ''}" class="bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs text-white">
+            <button onclick="salvarSlugContratante('${c.id}')" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-1 rounded text-xs">
+              Salvar Slug
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function autorizarContratante(id) {
+      const { error } = await sb
+        .from('contratantes')
+        .update({ status_autorizacao: 'autorizado', autorizado_publico: true })
+        .eq('id', id);
+      if (error) return alert('Erro ao autorizar: ' + error.message);
+      await carregarContratantesMaster();
+      alert('Contratante autorizado para exibição pública!');
+    }
+
+    async function suspenderContratante(id) {
+      const { error } = await sb
+        .from('contratantes')
+        .update({ status_autorizacao: 'suspenso', autorizado_publico: false })
+        .eq('id', id);
+      if (error) return alert('Erro ao suspender: ' + error.message);
+      await carregarContratantesMaster();
+      alert('Exibição pública suspensa.');
+    }
+
+    async function salvarSlugContratante(id) {
+      const novoSlug = (document.getElementById(`slug-${id}`)?.value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+      if (!novoSlug) return alert('Informe um slug válido.');
+
+      const { error } = await sb.from('contratantes').update({ slug: novoSlug }).eq('id', id);
+      if (error) return alert('Erro ao salvar slug: ' + error.message);
+      await carregarContratantesMaster();
+      alert('Slug atualizado!');
+    }
+  </script>
+</body>
+</html>
