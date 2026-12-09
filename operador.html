@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel do Operador — Configuração Pix e Campanhas</title>
+  <title>Painel do Operador Contratante</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     @media print {
       body * { visibility: hidden !important; }
@@ -24,12 +25,12 @@
   <header class="bg-slate-800 border-b border-slate-700 p-4 sticky top-0 z-20 no-print">
     <div class="max-w-5xl mx-auto flex flex-wrap justify-between items-center gap-3">
       <div>
-        <h1 class="text-xl font-bold text-emerald-400">Painel do Operador</h1>
-        <p class="text-[11px] text-slate-400">Configure seu Pix de recebimento, lance seus produtos e acompanhe as cotas</p>
+        <h1 class="text-xl font-bold text-emerald-400">Painel do Operador Contratante</h1>
+        <p class="text-[11px] text-slate-400">Monte seus rascunhos, configure seu Pix e acompanhe a liberação pública</p>
       </div>
       <div class="flex items-center gap-2">
-        <a id="link-vitrine-contratante" href="index.html" target="_blank" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded text-white font-semibold">
-          Abrir Minha Vitrine
+        <a id="link-vitrine-contratante" href="index.html" target="_blank" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded text-white font-semibold">
+          Ver Link da Vitrine
         </a>
         <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded text-white font-semibold">
           Sair
@@ -39,35 +40,102 @@
   </header>
 
   <main class="max-w-5xl mx-auto p-4 pb-16">
-    <!-- Login -->
-    <div id="admin-login" class="max-w-md mx-auto mt-10 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl no-print">
-      <h2 class="text-lg font-bold text-emerald-400 mb-1">Acesso do Contratante</h2>
-      <p class="text-xs text-slate-400 mb-4">Entre com o e-mail e senha liberados para sua operação.</p>
-      <input id="adm-email" type="email" placeholder="E-mail" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm mb-3">
-      <input id="adm-pass" type="password" placeholder="Senha" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm mb-4">
-      <button onclick="fazerLogin()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded text-sm">
-        Entrar no Painel
-      </button>
+    <!-- Acesso: Login ou Cadastro de Novo Contratante -->
+    <div id="tela-acesso" class="max-w-xl mx-auto mt-6 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl no-print space-y-5">
+      <div class="flex gap-2 border-b border-slate-700 pb-3">
+        <button id="tab-login" onclick="alternarModoAcesso('login')" class="bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-bold">
+          Já Tenho Conta (Login)
+        </button>
+        <button id="tab-cadastro" onclick="alternarModoAcesso('cadastro')" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold">
+          Solicitar Serviço (Cadastro)
+        </button>
+      </div>
+
+      <!-- Formulário Login -->
+      <div id="box-login" class="space-y-3">
+        <h2 class="text-lg font-bold text-emerald-400">Entrar no Painel do Contratante</h2>
+        <input id="login-email" type="email" placeholder="E-mail cadastrado" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm">
+        <input id="login-pass" type="password" placeholder="Sua senha" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm">
+        <button onclick="fazerLogin()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded text-sm">
+          Entrar
+        </button>
+      </div>
+
+      <!-- Formulário Cadastro Completo -->
+      <div id="box-cadastro" class="hidden space-y-3">
+        <h2 class="text-lg font-bold text-emerald-400">Cadastro do Contratante</h2>
+        <p class="text-xs text-slate-400">Preencha seus dados pessoais e crie sua senha. Após o envio, você já poderá montar rascunhos e verá o QR Code Pix do serviço.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Nome Completo *</label>
+            <input id="cad-nome" type="text" placeholder="Seu nome completo" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">E-mail *</label>
+            <input id="cad-email" type="email" placeholder="seu@email.com" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">CPF *</label>
+            <input id="cad-cpf" type="text" placeholder="000.000.000-00" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">RG *</label>
+            <input id="cad-rg" type="text" placeholder="Número do RG" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Telefone / WhatsApp *</label>
+            <input id="cad-telefone" type="tel" placeholder="(67) 99999-9999" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Senha Segura (mín. 6 caracteres) *</label>
+            <input id="cad-senha" type="password" placeholder="Crie uma senha forte" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Endereço Completo *</label>
+          <input id="cad-endereco" type="text" placeholder="Rua, número, bairro, cidade - UF, CEP" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+        </div>
+
+        <button id="btn-cadastrar" onclick="cadastrarContratante()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded text-sm">
+          Criar Conta e Gerar Pix do Serviço
+        </button>
+      </div>
     </div>
 
     <!-- Painel Logado -->
     <div id="area-impressao-pdf" class="hidden bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-6">
-      <!-- Link da Vitrine do Contratante -->
-      <div class="bg-slate-900 border border-emerald-500/30 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 no-print">
-        <div class="text-xs">
-          <span class="text-slate-400 block">Link da sua vitrine para enviar aos clientes:</span>
-          <span id="texto-link-vitrine" class="font-bold text-emerald-400 break-all"></span>
+
+      <!-- Status de Autorização e Pagamento do Serviço -->
+      <div id="banner-autorizacao" class="rounded-xl p-4 border space-y-4 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span id="badge-status-conta" class="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded"></span>
+            <h3 id="titulo-status-conta" class="text-base font-bold text-white mt-1.5"></h3>
+            <p id="desc-status-conta" class="text-xs text-slate-300 mt-0.5"></p>
+          </div>
+          <button onclick="abrirModalPixServico()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+            Ver QR Code Pix do Serviço
+          </button>
         </div>
-        <button onclick="copiarLinkVitrine()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
-          Copiar Link
-        </button>
+
+        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs">
+            <span class="text-slate-400 block">Link da vitrine (só fica visível ao público após autorização):</span>
+            <span id="texto-link-vitrine" class="font-bold text-emerald-400 break-all"></span>
+          </div>
+          <button onclick="copiarLinkVitrine()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+            Copiar Link
+          </button>
+        </div>
       </div>
 
       <!-- Abas -->
       <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-700 pb-3 no-print">
         <div class="flex flex-wrap gap-2">
           <button id="aba-gestao" onclick="alternarAbaOperador('gestao')" class="bg-emerald-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-bold">
-            Pix, Produtos e Reservas
+            Rascunhos, Pix e Reservas
           </button>
           <button id="aba-relatorios" onclick="alternarAbaOperador('relatorios')" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold">
             Relatórios (Tela e PDF)
@@ -75,74 +143,81 @@
         </div>
 
         <div class="flex items-center gap-2 text-xs">
-          <span class="text-slate-400">Campanha em foco:</span>
+          <span class="text-slate-400">Produto em foco:</span>
           <select id="seletor-produto-foco" onchange="trocarProdutoFoco(this.value)" class="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-semibold"></select>
         </div>
       </div>
 
       <div id="conteudo-aba-gestao" class="space-y-6 no-print">
-        <!-- Dados de Recebimento Pix e Vitrine do Contratante -->
+        <!-- Dados de Recebimento Pix do Contratante -->
         <div class="bg-slate-900 p-4 rounded-xl border border-slate-700 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-bold text-sm text-emerald-400">Dados do Pix de Recebimento e Vitrine</h3>
-            <span class="text-[11px] text-slate-400">Usado na geração do QR Code e WhatsApp</span>
+            <h3 class="font-bold text-sm text-emerald-400">Meu Pix de Recebimento e Dados da Vitrine</h3>
+            <span class="text-[11px] text-slate-400">Usado quando seus clientes pagarem as cotas</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Nome / Título da Vitrine</label>
-              <input id="cfg-nome-operacao" type="text" placeholder="Ex: Ofertas Especiais" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm">
+              <label class="block text-[11px] text-slate-400 mb-1">Título / Cabeçalho da Vitrine</label>
+              <input id="cfg-nome-operacao" type="text" placeholder="Ex: Campanha Especial" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm">
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Chave Pix</label>
+              <label class="block text-[11px] text-slate-400 mb-1">Minha Chave Pix</label>
               <input id="cfg-pix-chave" type="text" placeholder="CPF, CNPJ, e-mail, telefone ou aleatória" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm">
             </div>
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">Nome do Recebedor (Pix)</label>
-              <input id="cfg-pix-recebedor" type="text" placeholder="Nome completo no Pix" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm">
+              <input id="cfg-pix-recebedor" type="text" placeholder="Nome no Pix" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm">
             </div>
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">Cidade do Recebedor (Pix)</label>
               <input id="cfg-pix-cidade" type="text" placeholder="Ex: CAMPO GRANDE" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm">
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">WhatsApp do Operador (com DDI + DDD)</label>
+              <label class="block text-[11px] text-slate-400 mb-1">Meu WhatsApp (com DDI + DDD)</label>
               <input id="cfg-whats" type="text" placeholder="Ex: 5567999999999" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm">
             </div>
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">Subtítulo da Vitrine</label>
-              <input id="cfg-subtitulo" type="text" placeholder="Escolha um produto e pague via Pix" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm">
+              <input id="cfg-subtitulo" type="text" placeholder="Escolha seus números e pague via Pix" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm">
             </div>
           </div>
 
           <button id="btn-salvar-pix" onclick="salvarConfiguracaoContratante()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded text-xs font-bold">
-            Salvar Dados do Pix e Vitrine
+            Salvar Meu Pix e Vitrine
           </button>
         </div>
 
-        <!-- Cadastrar Novo Produto -->
+        <!-- Criar Produto (Rascunho ou Publicado) -->
         <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
-          <h3 class="font-bold text-sm mb-3 text-slate-200">Lançar Novo Produto</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <h3 class="font-bold text-sm mb-3 text-slate-200">Criar Produto (Rascunho ou Publicado)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <input id="new-titulo" type="text" placeholder="Título do Produto" class="bg-slate-800 border border-slate-700 rounded p-2 text-sm">
-            <input id="new-valor" type="number" step="0.01" placeholder="Valor da cota (Ex: 15.00)" class="bg-slate-800 border border-slate-700 rounded p-2 text-sm">
+            <input id="new-valor" type="number" step="0.01" placeholder="Valor da cota (Ex: 10.00)" class="bg-slate-800 border border-slate-700 rounded p-2 text-sm">
             <input id="new-qtd" type="number" placeholder="Qtd de números (Ex: 100)" class="bg-slate-800 border border-slate-700 rounded p-2 text-sm">
             <div>
-              <input id="new-img-files" type="file" accept="image/*" multiple class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500">
-              <span class="text-[10px] text-slate-400">Selecione uma ou várias fotos.</span>
+              <label class="block text-[10px] text-slate-400 mb-1">Modo Inicial</label>
+              <select id="new-status" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm">
+                <option value="rascunho">Rascunho (só você vê)</option>
+                <option value="ativo">Publicado (visível ao público após autorização)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] text-slate-400 mb-1">Fotos do Produto (1 ou várias)</label>
+              <input id="new-img-files" type="file" accept="image/*" multiple class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white">
             </div>
           </div>
           <input id="new-desc" type="text" placeholder="Descrição do produto" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm mt-3">
           <button id="btn-criar-produto" onclick="criarProduto()" class="mt-3 bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-xs font-bold">
-            Enviar Fotos e Publicar na Vitrine
+            Salvar Produto
           </button>
         </div>
 
-        <!-- Produtos Lançados -->
+        <!-- Lista de Produtos do Contratante -->
         <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
           <div class="flex justify-between items-center mb-3">
-            <h3 class="font-bold text-sm text-slate-200">Meus Produtos</h3>
-            <button onclick="carregarProdutos()" class="text-xs text-emerald-400 underline">Atualizar Produtos</button>
+            <h3 class="font-bold text-sm text-slate-200">Meus Produtos e Rascunhos</h3>
+            <button onclick="carregarProdutos()" class="text-xs text-emerald-400 underline">Atualizar</button>
           </div>
           <div id="lista-produtos-admin" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
         </div>
@@ -165,12 +240,8 @@
             <p id="rel-subtitulo" class="text-xs text-slate-400 mt-0.5">Gerado em —</p>
           </div>
           <div class="flex flex-wrap gap-2 no-print">
-            <button onclick="gerarRelatorioCompleto()" class="bg-slate-700 hover:bg-slate-600 text-white px-3.5 py-2 rounded-lg text-xs font-bold">
-              Atualizar Relatório
-            </button>
-            <button onclick="exportarRelatorioPDF()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-extrabold">
-              Exportar PDF
-            </button>
+            <button onclick="gerarRelatorioCompleto()" class="bg-slate-700 hover:bg-slate-600 text-white px-3.5 py-2 rounded-lg text-xs font-bold">Atualizar Relatório</button>
+            <button onclick="exportarRelatorioPDF()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-extrabold">Exportar PDF</button>
           </div>
         </div>
 
@@ -261,6 +332,46 @@
     </div>
   </main>
 
+  <!-- Modal Pagamento do Serviço -->
+  <div id="modal-pix-servico" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 no-print">
+    <div class="bg-slate-800 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-amber-400">Pagamento do Serviço</h3>
+          <p id="srv-desc" class="text-xs text-slate-400"></p>
+        </div>
+        <button onclick="fecharModalPixServico()" class="text-slate-400 hover:text-white text-sm">Fechar [X]</button>
+      </div>
+
+      <div class="bg-slate-900 rounded-xl p-3.5 border border-slate-700 text-xs space-y-1">
+        <div class="flex justify-between">
+          <span class="text-slate-400">Recebedor:</span>
+          <span id="srv-recebedor" class="font-bold text-white">—</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Valor do Serviço:</span>
+          <span id="srv-valor" class="font-extrabold text-emerald-400 text-sm">R$ 0,00</span>
+        </div>
+      </div>
+
+      <div id="srv-qr-box" class="flex flex-col items-center justify-center bg-white p-4 rounded-xl">
+        <div id="srv-qrcode-container"></div>
+      </div>
+
+      <p id="srv-aviso-chave" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-lg">
+        O recebedor ainda não configurou a chave Pix do serviço.
+      </p>
+
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-1">Pix Copia e Cola do Serviço</label>
+        <div class="flex gap-2">
+          <input id="srv-pix-copia-cola" type="text" readonly class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">
+          <button onclick="copiarPixServico()" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded text-xs font-bold shrink-0">Copiar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Editar Produto -->
   <div id="modal-editar-produto" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 no-print">
     <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-lg w-full p-6 space-y-4">
@@ -282,10 +393,11 @@
           <input id="edit-valor" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm">
         </div>
         <div>
-          <label class="block text-xs text-slate-300 mb-1">Status</label>
+          <label class="block text-xs text-slate-300 mb-1">Modo do Produto</label>
           <select id="edit-status" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm">
-            <option value="ativo">Ativa</option>
-            <option value="concluido">Concluída</option>
+            <option value="rascunho">Rascunho (só você vê)</option>
+            <option value="ativo">Publicado</option>
+            <option value="concluido">Concluído</option>
           </select>
         </div>
       </div>
@@ -320,12 +432,14 @@
 
     let usuarioLogado = null;
     let contratanteAtual = null;
+    let configPlataforma = null;
     let produtos = [];
     let produtoAtual = null;
     let fotosEdicaoAtuais = [];
     let todosNumerosRelatorio = [];
 
     window.onload = async () => {
+      await carregarConfigPlataforma();
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
         usuarioLogado = session.user;
@@ -333,12 +447,20 @@
       }
     };
 
-    function formatarMoeda(valor) {
-      return `R$ ${Number(valor || 0).toFixed(2).replace('.', ',')}`;
+    function alternarModoAcesso(modo) {
+      const isLogin = modo === 'login';
+      document.getElementById('box-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('box-cadastro').classList.toggle('hidden', isLogin);
+      document.getElementById('tab-login').className = isLogin
+        ? 'bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-bold'
+        : 'bg-slate-700 hover:bg-slate-600 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold';
+      document.getElementById('tab-cadastro').className = !isLogin
+        ? 'bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-bold'
+        : 'bg-slate-700 hover:bg-slate-600 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold';
     }
 
-    function ehCampanhaAtiva(p) {
-      return (p.status || (p.ativo === false ? 'concluido' : 'ativo')) === 'ativo';
+    function formatarMoeda(valor) {
+      return `R$ ${Number(valor || 0).toFixed(2).replace('.', ',')}`;
     }
 
     function formatarNumeroComTotal(num, totalNumeros) {
@@ -359,9 +481,199 @@
       return lista;
     }
 
+    async function carregarConfigPlataforma() {
+      const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).single();
+      configPlataforma = data || {
+        valor_servico: 49.90,
+        descricao_servico: 'Acesso ao painel de campanhas e vitrine',
+        pix_chave: '',
+        pix_recebedor: '',
+        pix_cidade: 'CAMPO GRANDE'
+      };
+    }
+
+    function limparTextoPix(texto, maxLen) {
+      return (texto || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9 ]/g, '')
+        .trim()
+        .toUpperCase()
+        .slice(0, maxLen);
+    }
+
+    function emvField(id, value) {
+      const len = String(value.length).padStart(2, '0');
+      return `${id}${len}${value}`;
+    }
+
+    function crc16Ccitt(payload) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= payload.charCodeAt(i) << 8;
+        for (let bit = 0; bit < 8; bit++) {
+          if ((crc & 0x8000) !== 0) crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          else crc = (crc << 1) & 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function gerarPayloadPixServico() {
+      const chave = (configPlataforma?.pix_chave || '').replace(/[^a-zA-Z0-9@.+_-]/g, '').trim();
+      const nome = limparTextoPix(configPlataforma?.pix_recebedor, 25) || 'RECEBEDOR';
+      const cidade = limparTextoPix(configPlataforma?.pix_cidade, 15) || 'CAMPO GRANDE';
+      const valorStr = Number(configPlataforma?.valor_servico || 0).toFixed(2);
+      const txid = limparTextoPix(`SRV${(contratanteAtual?.slug || 'CONTRA').slice(0, 15)}`, 25) || 'SERVICO1';
+
+      const gui = emvField('00', 'br.gov.bcb.pix');
+      const keyField = emvField('01', chave);
+      const merchantAccountInfo = emvField('26', `${gui}${keyField}`);
+      const additionalData = emvField('05', txid);
+
+      const semCrc =
+        emvField('00', '01') +
+        emvField('01', '12') +
+        merchantAccountInfo +
+        emvField('52', '0000') +
+        emvField('53', '986') +
+        emvField('54', valorStr) +
+        emvField('58', 'BR') +
+        emvField('59', nome) +
+        emvField('60', cidade) +
+        emvField('62', additionalData) +
+        '6304';
+
+      return `${semCrc}${crc16Ccitt(semCrc)}`;
+    }
+
+    async function abrirModalPixServico() {
+      await carregarConfigPlataforma();
+      const temChave = Boolean((configPlataforma?.pix_chave || '').trim());
+
+      document.getElementById('srv-desc').innerText = configPlataforma?.descricao_servico || 'Contratação do serviço';
+      document.getElementById('srv-recebedor').innerText = configPlataforma?.pix_recebedor || 'Não configurado';
+      document.getElementById('srv-valor').innerText = formatarMoeda(configPlataforma?.valor_servico);
+      document.getElementById('srv-aviso-chave').classList.toggle('hidden', temChave);
+
+      const qrBox = document.getElementById('srv-qr-box');
+      const qrContainer = document.getElementById('srv-qrcode-container');
+      qrContainer.innerHTML = '';
+
+      if (temChave) {
+        const payload = gerarPayloadPixServico();
+        document.getElementById('srv-pix-copia-cola').value = payload;
+        qrBox.classList.remove('hidden');
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(qrContainer, {
+            text: payload,
+            width: 200,
+            height: 200,
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      } else {
+        document.getElementById('srv-pix-copia-cola').value = '';
+        qrBox.classList.add('hidden');
+      }
+
+      document.getElementById('modal-pix-servico').classList.remove('hidden');
+    }
+
+    function fecharModalPixServico() {
+      document.getElementById('modal-pix-servico').classList.add('hidden');
+    }
+
+    function copiarPixServico() {
+      const input = document.getElementById('srv-pix-copia-cola');
+      if (!input.value) return;
+      input.select();
+      input.setSelectionRange(0, 99999);
+      navigator.clipboard?.writeText(input.value);
+      alert('Pix Copia e Cola do serviço copiado!');
+    }
+
+    function gerarSlugUnico(nome, userId) {
+      const base = (nome || 'contratante')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 20);
+      return `${base || 'op'}-${String(userId).slice(0, 6)}`;
+    }
+
+    async function cadastrarContratante() {
+      const nome_completo = document.getElementById('cad-nome').value.trim();
+      const email = document.getElementById('cad-email').value.trim();
+      const cpf = document.getElementById('cad-cpf').value.trim();
+      const rg = document.getElementById('cad-rg').value.trim();
+      const telefone = document.getElementById('cad-telefone').value.trim();
+      const senha = document.getElementById('cad-senha').value;
+      const endereco = document.getElementById('cad-endereco').value.trim();
+
+      if (!nome_completo || !email || !cpf || !rg || !telefone || !senha || !endereco) {
+        return alert('Preencha todos os campos obrigatórios do cadastro.');
+      }
+      if (senha.length < 6) {
+        return alert('A senha deve ter pelo menos 6 caracteres.');
+      }
+
+      const btn = document.getElementById('btn-cadastrar');
+      btn.disabled = true;
+      btn.innerText = 'Cadastrando...';
+
+      try {
+        const { data: authData, error: authError } = await sb.auth.signUp({ email, password: senha });
+        if (authError) throw authError;
+
+        const user = authData.user;
+        if (!user) throw new Error('Conta criada. Verifique seu e-mail para confirmar e fazer login.');
+
+        if (!authData.session) {
+          alert('Cadastro enviado! Confirme seu e-mail caso solicitado e faça login para ver o QR Code Pix.');
+          alternarModoAcesso('login');
+          return;
+        }
+
+        usuarioLogado = user;
+        const slug = gerarSlugUnico(nome_completo, user.id);
+
+        const { data: contrCriado, error: contrError } = await sb
+          .from('contratantes')
+          .insert([{
+            auth_user_id: user.id,
+            slug,
+            email,
+            nome_completo,
+            cpf,
+            rg,
+            telefone,
+            endereco,
+            nome_operacao: nome_completo,
+            status_autorizacao: 'pendente_pagamento',
+            autorizado_publico: false
+          }])
+          .select()
+          .single();
+
+        if (contrError) throw contrError;
+        contratanteAtual = contrCriado;
+
+        await mostrarPainelLogado();
+        await abrirModalPixServico();
+      } catch (err) {
+        alert('Erro no cadastro: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Criar Conta e Gerar Pix do Serviço';
+      }
+    }
+
     async function fazerLogin() {
-      const email = document.getElementById('adm-email').value.trim();
-      const password = document.getElementById('adm-pass').value;
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-pass').value;
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return alert('Erro no login: ' + error.message);
       usuarioLogado = data.user;
@@ -373,42 +685,15 @@
       location.reload();
     }
 
-    function gerarSlugBase(texto) {
-      const base = (texto || 'operacao')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 24);
-      return `${base || 'loja'}-${usuarioLogado.id.slice(0, 6)}`;
-    }
-
-    async function carregarOuCriarContratante() {
-      const { data: existentes } = await sb
+    async function carregarPerfilContratante() {
+      const { data, error } = await sb
         .from('contratantes')
         .select('*')
         .eq('auth_user_id', usuarioLogado.id)
-        .limit(1);
+        .single();
 
-      if (existentes && existentes[0]) {
-        contratanteAtual = existentes[0];
-      } else {
-        const slugPadrao = gerarSlugBase(usuarioLogado.email?.split('@')[0]);
-        const { data: criado, error } = await sb
-          .from('contratantes')
-          .insert([{
-            auth_user_id: usuarioLogado.id,
-            slug: slugPadrao,
-            nome_operacao: 'Campanha Premiada',
-            subtitulo: 'Escolha um produto e pague via Pix',
-            ativo: true
-          }])
-          .select()
-          .single();
-        if (error) throw error;
-        contratanteAtual = criado;
-      }
+      if (error) throw error;
+      contratanteAtual = data;
 
       document.getElementById('cfg-nome-operacao').value = contratanteAtual.nome_operacao || '';
       document.getElementById('cfg-pix-chave').value = contratanteAtual.pix_chave || '';
@@ -417,7 +702,38 @@
       document.getElementById('cfg-whats').value = contratanteAtual.whatsapp_operador || '';
       document.getElementById('cfg-subtitulo').value = contratanteAtual.subtitulo || '';
 
+      atualizarBannerAutorizacao();
       atualizarLinkVitrine();
+    }
+
+    function atualizarBannerAutorizacao() {
+      const autorizado = contratanteAtual.status_autorizacao === 'autorizado' && contratanteAtual.autorizado_publico === true;
+      const suspenso = contratanteAtual.status_autorizacao === 'suspenso';
+
+      const banner = document.getElementById('banner-autorizacao');
+      const badge = document.getElementById('badge-status-conta');
+      const titulo = document.getElementById('titulo-status-conta');
+      const desc = document.getElementById('desc-status-conta');
+
+      if (autorizado) {
+        banner.className = 'rounded-xl p-4 border border-emerald-500/40 bg-emerald-500/10 space-y-4 no-print';
+        badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-emerald-500 text-slate-950';
+        badge.innerText = 'AUTORIZADO PARA O PÚBLICO';
+        titulo.innerText = 'Sua vitrine está liberada para o público';
+        desc.innerText = 'Os produtos marcados como Publicado já aparecem no link da sua vitrine.';
+      } else if (suspenso) {
+        banner.className = 'rounded-xl p-4 border border-rose-500/40 bg-rose-500/10 space-y-4 no-print';
+        badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-rose-600 text-white';
+        badge.innerText = 'CONTA SUSPENSA';
+        titulo.innerText = 'Vitrine pública bloqueada';
+        desc.innerText = 'Você ainda pode acessar seu painel e rascunhos privados, mas a vitrine pública permanece oculta.';
+      } else {
+        banner.className = 'rounded-xl p-4 border border-amber-500/40 bg-amber-500/10 space-y-4 no-print';
+        badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-amber-400 text-slate-950';
+        badge.innerText = 'MODO RASCUNHO (AGUARDANDO AUTORIZAÇÃO)';
+        titulo.innerText = 'Apenas você pode visualizar seus rascunhos no momento';
+        desc.innerText = 'Realize o pagamento do serviço via QR Code Pix. Após autorização, sua vitrine ficará pública.';
+      }
     }
 
     function atualizarLinkVitrine() {
@@ -441,7 +757,7 @@
       btn.innerText = 'Salvando...';
 
       const payload = {
-        nome_operacao: document.getElementById('cfg-nome-operacao').value.trim() || 'Campanha Premiada',
+        nome_operacao: document.getElementById('cfg-nome-operacao').value.trim() || contratanteAtual.nome_completo || 'Campanha',
         pix_chave: document.getElementById('cfg-pix-chave').value.trim(),
         pix_recebedor: document.getElementById('cfg-pix-recebedor').value.trim(),
         pix_cidade: (document.getElementById('cfg-pix-cidade').value.trim() || 'CAMPO GRANDE').toUpperCase(),
@@ -457,20 +773,19 @@
         .single();
 
       btn.disabled = false;
-      btn.innerText = 'Salvar Dados do Pix e Vitrine';
+      btn.innerText = 'Salvar Meu Pix e Vitrine';
 
-      if (error) return alert('Erro ao salvar dados: ' + error.message);
+      if (error) return alert('Erro ao salvar: ' + error.message);
       contratanteAtual = data;
-      atualizarLinkVitrine();
-      alert('Dados do Pix e da vitrine salvos com sucesso!');
+      alert('Configurações salvas!');
     }
 
     async function mostrarPainelLogado() {
-      document.getElementById('admin-login').classList.add('hidden');
+      document.getElementById('tela-acesso').classList.add('hidden');
       document.getElementById('area-impressao-pdf').classList.remove('hidden');
       document.getElementById('btn-sair').classList.remove('hidden');
 
-      await carregarOuCriarContratante();
+      await carregarPerfilContratante();
       await carregarProdutos();
       await carregarReservasAdmin();
     }
@@ -488,9 +803,7 @@
         ? 'bg-emerald-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-bold'
         : 'bg-slate-700 hover:bg-slate-600 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold';
 
-      if (!isGestao) {
-        await gerarRelatorioCompleto();
-      }
+      if (!isGestao) await gerarRelatorioCompleto();
     }
 
     async function carregarProdutos() {
@@ -505,9 +818,7 @@
       produtos = data || [];
 
       if (produtos.length > 0) {
-        produtoAtual = produtoAtual
-          ? (produtos.find(p => p.id === produtoAtual.id) || produtos[0])
-          : produtos[0];
+        produtoAtual = produtoAtual ? (produtos.find(p => p.id === produtoAtual.id) || produtos[0]) : produtos[0];
       } else {
         produtoAtual = null;
       }
@@ -521,16 +832,14 @@
       const select = document.getElementById('seletor-produto-foco');
       if (!select) return;
       select.innerHTML = '';
-
       if (produtos.length === 0) {
         select.innerHTML = '<option value="">Sem produtos</option>';
         return;
       }
-
       produtos.forEach(p => {
         const opt = document.createElement('option');
         opt.value = p.id;
-        opt.textContent = p.titulo;
+        opt.textContent = `${p.titulo} (${p.status === 'rascunho' ? 'Rascunho' : p.status === 'ativo' ? 'Publicado' : 'Concluído'})`;
         if (produtoAtual && produtoAtual.id === p.id) opt.selected = true;
         select.appendChild(opt);
       });
@@ -544,13 +853,10 @@
     async function uploadImagemProduto(arquivo) {
       const extensao = (arquivo.name.split('.').pop() || 'jpg').toLowerCase();
       const nomeArquivo = `${contratanteAtual.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`;
-
       const { error: uploadError } = await sb.storage
         .from(STORAGE_BUCKET)
         .upload(nomeArquivo, arquivo, { cacheControl: '3600', upsert: false });
-
       if (uploadError) throw uploadError;
-
       const { data: publicData } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(nomeArquivo);
       return publicData.publicUrl;
     }
@@ -558,50 +864,9 @@
     async function uploadMultiplasImagens(arquivos) {
       const urls = [];
       for (const arquivo of Array.from(arquivos || [])) {
-        const url = await uploadImagemProduto(arquivo);
-        urls.push(url);
+        urls.push(await uploadImagemProduto(arquivo));
       }
       return urls;
-    }
-
-    async function inserirProdutoComFallbackFotos(payloadBase, urlsFotos) {
-      const payloadComArray = {
-        ...payloadBase,
-        imagem_url: urlsFotos[0],
-        imagens_url: urlsFotos
-      };
-
-      const respComArray = await sb.from('produtos').insert([payloadComArray]).select().single();
-      if (!respComArray.error) return respComArray;
-
-      const msg = (respComArray.error.message || '').toLowerCase();
-      if (msg.includes('imagens_url') || msg.includes('schema cache') || msg.includes('column')) {
-        return await sb.from('produtos').insert([{
-          ...payloadBase,
-          imagem_url: urlsFotos[0]
-        }]).select().single();
-      }
-      return respComArray;
-    }
-
-    async function atualizarProdutoComFallbackFotos(id, payloadBase, urlsFotos) {
-      const payloadComArray = {
-        ...payloadBase,
-        imagem_url: urlsFotos[0],
-        imagens_url: urlsFotos
-      };
-
-      const respComArray = await sb.from('produtos').update(payloadComArray).eq('id', id);
-      if (!respComArray.error) return respComArray;
-
-      const msg = (respComArray.error.message || '').toLowerCase();
-      if (msg.includes('imagens_url') || msg.includes('schema cache') || msg.includes('column')) {
-        return await sb.from('produtos').update({
-          ...payloadBase,
-          imagem_url: urlsFotos[0]
-        }).eq('id', id);
-      }
-      return respComArray;
     }
 
     async function criarProduto() {
@@ -610,6 +875,7 @@
       const arquivos = document.getElementById('new-img-files').files;
       const valor_numero = parseFloat(document.getElementById('new-valor').value);
       const total_numeros = parseInt(document.getElementById('new-qtd').value);
+      const status = document.getElementById('new-status').value;
       const descricao = document.getElementById('new-desc').value.trim();
 
       if (!titulo || !arquivos || arquivos.length === 0 || !valor_numero || !total_numeros) {
@@ -618,22 +884,25 @@
 
       const btn = document.getElementById('btn-criar-produto');
       btn.disabled = true;
-      btn.innerText = `Enviando ${arquivos.length} foto(s)...`;
+      btn.innerText = 'Salvando...';
 
       try {
         const urlsFotos = await uploadMultiplasImagens(arquivos);
-        const { data: inserido, error } = await inserirProdutoComFallbackFotos(
-          {
+        const { data: inserido, error } = await sb
+          .from('produtos')
+          .insert([{
             contratante_id: contratanteAtual.id,
             titulo,
             valor_numero,
             total_numeros,
             descricao,
-            ativo: true,
-            status: 'ativo'
-          },
-          urlsFotos
-        );
+            imagem_url: urlsFotos[0],
+            imagens_url: urlsFotos,
+            status,
+            ativo: status === 'ativo'
+          }])
+          .select()
+          .single();
 
         if (error) throw error;
 
@@ -644,14 +913,14 @@
         document.getElementById('new-desc').value = '';
 
         if (inserido) produtoAtual = inserido;
-        alert('Produto publicado na sua vitrine com sucesso!');
+        alert(status === 'rascunho' ? 'Rascunho salvo (visível apenas para você)!' : 'Produto salvo!');
         await carregarProdutos();
         await carregarReservasAdmin();
       } catch (err) {
-        alert('Erro ao publicar produto: ' + err.message);
+        alert('Erro ao salvar produto: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerText = 'Enviar Fotos e Publicar na Vitrine';
+        btn.innerText = 'Salvar Produto';
       }
     }
 
@@ -661,13 +930,25 @@
       container.innerHTML = '';
 
       if (produtos.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400">Nenhum produto cadastrado ainda.</p>';
+        container.innerHTML = '<p class="text-xs text-slate-400">Nenhum produto ou rascunho criado ainda.</p>';
         return;
       }
 
+      const vitrinePublicaAtiva = contratanteAtual?.status_autorizacao === 'autorizado' && contratanteAtual?.autorizado_publico === true;
+
       produtos.forEach(p => {
-        const ativa = ehCampanhaAtiva(p);
         const fotos = obterFotosProduto(p);
+        let badgeTexto = 'RASCUNHO (PRIVADO)';
+        let badgeCor = 'text-sky-400';
+
+        if (p.status === 'ativo') {
+          badgeTexto = vitrinePublicaAtiva ? 'PUBLICADO' : 'PUBLICADO (AGUARDA AUTORIZAÇÃO)';
+          badgeCor = vitrinePublicaAtiva ? 'text-emerald-400' : 'text-amber-400';
+        } else if (p.status === 'concluido') {
+          badgeTexto = 'CONCLUÍDO';
+          badgeCor = 'text-slate-400';
+        }
+
         const row = document.createElement('div');
         row.className = 'flex flex-wrap justify-between items-center bg-slate-800 p-2.5 rounded-lg border border-slate-700 gap-2 text-xs';
         row.innerHTML = `
@@ -675,14 +956,14 @@
             <img src="${fotos[0] || ''}" class="w-10 h-10 rounded object-cover">
             <div>
               <div class="font-bold text-white">${p.titulo}</div>
-              <div class="text-slate-400">${formatarMoeda(p.valor_numero)} • ${p.total_numeros} cotas • ${fotos.length} foto(s) • <span class="${ativa ? 'text-emerald-400' : 'text-amber-400'} font-semibold">${ativa ? 'Ativa' : 'Concluída'}</span></div>
+              <div class="text-slate-400">${formatarMoeda(p.valor_numero)} • ${p.total_numeros} cotas • <span class="${badgeCor} font-semibold">${badgeTexto}</span></div>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button onclick="abrirModalEditar('${p.id}')" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded font-bold">Editar</button>
-            ${ativa
-              ? `<button onclick="concluirProduto('${p.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1 rounded font-bold">Concluir</button>`
-              : `<button onclick="reativarProduto('${p.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold">Reativar</button>`
+            ${p.status === 'rascunho'
+              ? `<button onclick="alterarStatusProduto('${p.id}', 'ativo')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold">Publicar</button>`
+              : `<button onclick="alterarStatusProduto('${p.id}', 'rascunho')" class="bg-slate-600 hover:bg-slate-500 text-white px-2.5 py-1 rounded font-bold">Mover p/ Rascunho</button>`
             }
             <button onclick="excluirProduto('${p.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded font-bold">Excluir</button>
           </div>
@@ -691,32 +972,35 @@
       });
     }
 
+    async function alterarStatusProduto(id, novoStatus) {
+      const { error } = await sb
+        .from('produtos')
+        .update({ status: novoStatus, ativo: novoStatus === 'ativo' })
+        .eq('id', id);
+      if (error) return alert('Erro ao atualizar status: ' + error.message);
+      await carregarProdutos();
+    }
+
     function renderizarFotosEdicao() {
       const box = document.getElementById('edit-fotos-atuais');
       box.innerHTML = '';
-
       if (fotosEdicaoAtuais.length === 0) {
         box.innerHTML = '<span class="text-xs text-slate-400">Nenhuma foto vinculada.</span>';
         return;
       }
-
       fotosEdicaoAtuais.forEach((url, idx) => {
         const wrap = document.createElement('div');
         wrap.className = 'relative w-16 h-16 rounded-lg overflow-hidden border border-slate-600';
         wrap.innerHTML = `
           <img src="${url}" class="w-full h-full object-cover">
-          <button type="button" onclick="removerFotoEdicao(${idx})" title="Remover foto" class="absolute top-0.5 right-0.5 bg-rose-700 hover:bg-rose-600 text-white w-4 h-4 rounded-full text-[10px] font-bold leading-none">
-            ×
-          </button>
+          <button type="button" onclick="removerFotoEdicao(${idx})" class="absolute top-0.5 right-0.5 bg-rose-700 hover:bg-rose-600 text-white w-4 h-4 rounded-full text-[10px] font-bold leading-none">×</button>
         `;
         box.appendChild(wrap);
       });
     }
 
     function removerFotoEdicao(idx) {
-      if (fotosEdicaoAtuais.length <= 1) {
-        return alert('Mantenha pelo menos uma foto no produto ou anexe novas fotos.');
-      }
+      if (fotosEdicaoAtuais.length <= 1) return alert('Mantenha ao menos uma foto.');
       fotosEdicaoAtuais.splice(idx, 1);
       renderizarFotosEdicao();
     }
@@ -724,14 +1008,12 @@
     function abrirModalEditar(id) {
       const p = produtos.find(item => item.id === id);
       if (!p) return;
-
       document.getElementById('edit-prod-id').value = p.id;
       document.getElementById('edit-titulo').value = p.titulo || '';
       document.getElementById('edit-valor').value = p.valor_numero || 0;
-      document.getElementById('edit-status').value = ehCampanhaAtiva(p) ? 'ativo' : 'concluido';
+      document.getElementById('edit-status').value = p.status || 'rascunho';
       document.getElementById('edit-desc').value = p.descricao || '';
       document.getElementById('edit-img-files').value = '';
-
       fotosEdicaoAtuais = obterFotosProduto(p);
       renderizarFotosEdicao();
       document.getElementById('modal-editar-produto').classList.remove('hidden');
@@ -749,55 +1031,47 @@
       const descricao = document.getElementById('edit-desc').value.trim();
       const arquivosNovos = document.getElementById('edit-img-files').files;
 
-      if (!titulo || isNaN(valor_numero)) return alert('Informe o título e o valor da cota.');
+      if (!titulo || isNaN(valor_numero)) return alert('Informe título e valor da cota.');
 
       const btn = document.getElementById('btn-salvar-edicao');
       btn.disabled = true;
       btn.innerText = 'Salvando...';
 
       try {
-        const urlsNovas = arquivosNovos && arquivosNovos.length > 0
-          ? await uploadMultiplasImagens(arquivosNovos)
-          : [];
-
+        const urlsNovas = arquivosNovos && arquivosNovos.length > 0 ? await uploadMultiplasImagens(arquivosNovos) : [];
         const listaFinalFotos = [...fotosEdicaoAtuais, ...urlsNovas].filter(Boolean);
-        if (listaFinalFotos.length === 0) {
-          throw new Error('O produto precisa ter ao menos uma foto.');
-        }
+        if (listaFinalFotos.length === 0) throw new Error('O produto precisa de ao menos uma foto.');
 
-        const updatePayload = { titulo, valor_numero, descricao, status, ativo: status === 'ativo' };
-        const { error } = await atualizarProdutoComFallbackFotos(id, updatePayload, listaFinalFotos);
+        const { error } = await sb
+          .from('produtos')
+          .update({
+            titulo,
+            valor_numero,
+            descricao,
+            status,
+            ativo: status === 'ativo',
+            imagem_url: listaFinalFotos[0],
+            imagens_url: listaFinalFotos
+          })
+          .eq('id', id);
+
         if (error) throw error;
-
         fecharModalEditar();
-        alert('Produto atualizado com sucesso!');
+        alert('Produto atualizado!');
         await carregarProdutos();
         await carregarReservasAdmin();
       } catch (err) {
-        alert('Erro ao editar produto: ' + err.message);
+        alert('Erro ao salvar edição: ' + err.message);
       } finally {
         btn.disabled = false;
         btn.innerText = 'Salvar Alterações';
       }
     }
 
-    async function concluirProduto(id) {
-      if (!confirm('Marcar este produto como concluído?')) return;
-      const { error } = await sb.from('produtos').update({ status: 'concluido', ativo: false }).eq('id', id);
-      if (error) return alert('Erro ao concluir produto: ' + error.message);
-      await carregarProdutos();
-    }
-
-    async function reativarProduto(id) {
-      const { error } = await sb.from('produtos').update({ status: 'ativo', ativo: true }).eq('id', id);
-      if (error) return alert('Erro ao reativar produto: ' + error.message);
-      await carregarProdutos();
-    }
-
     async function excluirProduto(id) {
-      if (!confirm('Tem certeza que deseja excluir este produto?')) return;
+      if (!confirm('Excluir este produto?')) return;
       const { error } = await sb.from('produtos').delete().eq('id', id);
-      if (error) return alert('Erro ao excluir produto: ' + error.message);
+      if (error) return alert('Erro ao excluir: ' + error.message);
       if (produtoAtual && produtoAtual.id === id) produtoAtual = null;
       await carregarProdutos();
       await carregarReservasAdmin();
@@ -807,7 +1081,7 @@
       const container = document.getElementById('lista-reservas-admin');
       if (!container) return;
       if (!produtoAtual) {
-        container.innerHTML = '<p class="text-xs text-slate-400">Selecione ou cadastre um produto para ver as reservas.</p>';
+        container.innerHTML = '<p class="text-xs text-slate-400">Selecione ou crie um produto para ver reservas.</p>';
         return;
       }
 
@@ -822,7 +1096,7 @@
       container.innerHTML = '';
 
       if (!data || data.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400">Nenhuma reserva ou pagamento registrado neste produto.</p>';
+        container.innerHTML = '<p class="text-xs text-slate-400">Nenhuma reserva ou pagamento neste produto.</p>';
         return;
       }
 
@@ -830,11 +1104,7 @@
       data.forEach(item => {
         const chave = `${item.cliente_nome || 'Sem nome'}__${item.cliente_whatsapp || ''}`;
         if (!grupos.has(chave)) {
-          grupos.set(chave, {
-            nome: item.cliente_nome || 'Sem nome',
-            whatsapp: item.cliente_whatsapp || '',
-            itens: []
-          });
+          grupos.set(chave, { nome: item.cliente_nome || 'Sem nome', whatsapp: item.cliente_whatsapp || '', itens: [] });
         }
         grupos.get(chave).itens.push(item);
       });
@@ -861,12 +1131,10 @@
             </div>
             <div class="flex gap-2">
               ${idsReservados.length > 0
-                ? `<button data-ids="${idsReservados.join(',')}" onclick="confirmarLote(this.dataset.ids)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded text-xs font-bold">Confirmar Pix do Cliente (${idsReservados.length})</button>`
+                ? `<button data-ids="${idsReservados.join(',')}" onclick="confirmarLote(this.dataset.ids)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded text-xs font-bold">Confirmar Pix (${idsReservados.length})</button>`
                 : `<span class="text-xs text-emerald-400 font-semibold">Tudo Pago</span>`
               }
-              <button data-ids="${idsTodos.join(',')}" onclick="liberarLote(this.dataset.ids)" class="bg-slate-700 hover:bg-red-600 text-white px-2.5 py-1 rounded text-xs">
-                Liberar Todos
-              </button>
+              <button data-ids="${idsTodos.join(',')}" onclick="liberarLote(this.dataset.ids)" class="bg-slate-700 hover:bg-red-600 text-white px-2.5 py-1 rounded text-xs">Liberar Todos</button>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">${badgesHtml}</div>
@@ -877,19 +1145,19 @@
 
     async function confirmarLote(idsCsv) {
       const ids = idsCsv.split(',').map(Number).filter(Boolean);
-      if (ids.length === 0) return;
+      if (!ids.length) return;
       const { error } = await sb.from('numeros').update({ status: 'pago' }).in('id', ids);
-      if (error) return alert('Erro ao confirmar Pix em lote: ' + error.message);
+      if (error) return alert('Erro ao confirmar Pix: ' + error.message);
       await carregarReservasAdmin();
     }
 
     async function liberarLote(idsCsv) {
       const ids = idsCsv.split(',').map(Number).filter(Boolean);
-      if (ids.length === 0) return;
+      if (!ids.length) return;
       const { error } = await sb.from('numeros')
         .update({ status: 'disponivel', cliente_nome: null, cliente_whatsapp: null, reservado_em: null })
         .in('id', ids);
-      if (error) return alert('Erro ao liberar números em lote: ' + error.message);
+      if (error) return alert('Erro ao liberar números: ' + error.message);
       await carregarReservasAdmin();
     }
 
@@ -897,7 +1165,6 @@
       const select = document.getElementById('rel-filtro-produto');
       if (!select) return;
       const valorAnterior = select.value;
-
       select.innerHTML = '<option value="todos">Todos os Produtos</option>';
       produtos.forEach(p => {
         const opt = document.createElement('option');
@@ -905,30 +1172,19 @@
         opt.textContent = p.titulo;
         select.appendChild(opt);
       });
-
-      if (Array.from(select.options).some(o => o.value === valorAnterior)) {
-        select.value = valorAnterior;
-      } else if (produtoAtual) {
-        select.value = produtoAtual.id;
-      }
+      if (Array.from(select.options).some(o => o.value === valorAnterior)) select.value = valorAnterior;
+      else if (produtoAtual) select.value = produtoAtual.id;
     }
 
     async function gerarRelatorioCompleto() {
-      if (produtos.length === 0) {
+      if (!produtos.length) {
         todosNumerosRelatorio = [];
         renderizarRelatorioEmTela();
         return;
       }
-
       const idsProdutos = produtos.map(p => p.id);
-      const { data, error } = await sb
-        .from('numeros')
-        .select('*')
-        .in('produto_id', idsProdutos)
-        .order('numero', { ascending: true });
-
-      if (error) return alert('Erro ao carregar dados do relatório: ' + error.message);
-
+      const { data, error } = await sb.from('numeros').select('*').in('produto_id', idsProdutos).order('numero', { ascending: true });
+      if (error) return alert('Erro no relatório: ' + error.message);
       const mapaProdutos = new Map(produtos.map(p => [p.id, p]));
       todosNumerosRelatorio = (data || []).map(item => {
         const prod = mapaProdutos.get(item.produto_id) || {};
@@ -939,7 +1195,6 @@
           total_numeros_prod: Number(prod.total_numeros || 100)
         };
       });
-
       document.getElementById('rel-subtitulo').innerText = `Gerado em ${new Date().toLocaleString('pt-BR')}`;
       preencherFiltroCampanhasRelatorio();
       renderizarRelatorioEmTela();
@@ -954,24 +1209,13 @@
         ? todosNumerosRelatorio
         : todosNumerosRelatorio.filter(n => n.produto_id === filtroProd);
 
-      let totalQtd = 0, totalValor = 0;
-      let pagosQtd = 0, pagosValor = 0;
-      let resQtd = 0, resValor = 0;
-      let livresQtd = 0, livresValor = 0;
-
+      let totalQtd = 0, totalValor = 0, pagosQtd = 0, pagosValor = 0, resQtd = 0, resValor = 0, livresQtd = 0, livresValor = 0;
       baseCampanha.forEach(item => {
         totalQtd += 1;
         totalValor += item.valor_cota;
-        if (item.status === 'pago') {
-          pagosQtd += 1;
-          pagosValor += item.valor_cota;
-        } else if (item.status === 'reservado') {
-          resQtd += 1;
-          resValor += item.valor_cota;
-        } else {
-          livresQtd += 1;
-          livresValor += item.valor_cota;
-        }
+        if (item.status === 'pago') { pagosQtd += 1; pagosValor += item.valor_cota; }
+        else if (item.status === 'reservado') { resQtd += 1; resValor += item.valor_cota; }
+        else { livresQtd += 1; livresValor += item.valor_cota; }
       });
 
       document.getElementById('rel-kpi-total-num').innerText = totalQtd;
@@ -988,19 +1232,12 @@
         if (filtroStatus === 'pago' && item.status !== 'pago') return false;
         if (filtroStatus === 'reservado' && item.status !== 'reservado') return false;
         if (filtroStatus === 'disponivel' && item.status !== 'disponivel') return false;
-
         if (termoBusca) {
           const numFmt = formatarNumeroComTotal(item.numero, item.total_numeros_prod).toLowerCase();
           const nomeCli = (item.cliente_nome || '').toLowerCase();
           const whatsCli = (item.cliente_whatsapp || '').toLowerCase();
           const prodNome = (item.produto_titulo || '').toLowerCase();
-          if (
-            !numFmt.includes(termoBusca) &&
-            !String(item.numero).includes(termoBusca) &&
-            !nomeCli.includes(termoBusca) &&
-            !whatsCli.includes(termoBusca) &&
-            !prodNome.includes(termoBusca)
-          ) {
+          if (!numFmt.includes(termoBusca) && !String(item.numero).includes(termoBusca) && !nomeCli.includes(termoBusca) && !whatsCli.includes(termoBusca) && !prodNome.includes(termoBusca)) {
             return false;
           }
         }
@@ -1008,87 +1245,66 @@
       });
 
       const compradoresMap = new Map();
-      linhasFiltradas
-        .filter(item => item.status !== 'disponivel')
-        .forEach(item => {
-          const nome = item.cliente_nome || 'Não informado';
-          const whats = item.cliente_whatsapp || '-';
-          const chave = `${item.produto_id}__${nome}__${whats}`;
-          if (!compradoresMap.has(chave)) {
-            compradoresMap.set(chave, {
-              nome,
-              whatsapp: whats,
-              produto: item.produto_titulo,
-              totalNumerosProd: item.total_numeros_prod,
-              numeros: [],
-              pagos: 0,
-              reservados: 0,
-              valorTotal: 0
-            });
-          }
-          const entry = compradoresMap.get(chave);
-          entry.numeros.push(item.numero);
-          entry.valorTotal += item.valor_cota;
-          if (item.status === 'pago') entry.pagos += 1;
-          if (item.status === 'reservado') entry.reservados += 1;
-        });
+      linhasFiltradas.filter(i => i.status !== 'disponivel').forEach(item => {
+        const nome = item.cliente_nome || 'Não informado';
+        const whats = item.cliente_whatsapp || '-';
+        const chave = `${item.produto_id}__${nome}__${whats}`;
+        if (!compradoresMap.has(chave)) {
+          compradoresMap.set(chave, { nome, whatsapp: whats, totalNumerosProd: item.total_numeros_prod, numeros: [], pagos: 0, reservados: 0, valorTotal: 0 });
+        }
+        const entry = compradoresMap.get(chave);
+        entry.numeros.push(item.numero);
+        entry.valorTotal += item.valor_cota;
+        if (item.status === 'pago') entry.pagos += 1;
+        if (item.status === 'reservado') entry.reservados += 1;
+      });
 
       const tbodyCompradores = document.getElementById('rel-tabela-compradores');
       tbodyCompradores.innerHTML = '';
-
-      if (compradoresMap.size === 0) {
-        tbodyCompradores.innerHTML = '<tr><td colspan="6" class="py-3 text-slate-400">Nenhum comprador encontrado para os filtros aplicados.</td></tr>';
+      if (!compradoresMap.size) {
+        tbodyCompradores.innerHTML = '<tr><td colspan="6" class="py-3 text-slate-400">Nenhum comprador encontrado.</td></tr>';
       } else {
         compradoresMap.forEach(c => {
           const numsFmt = c.numeros.map(n => formatarNumeroComTotal(n, c.totalNumerosProd)).join(', ');
-          const situacao = c.reservados === 0
-            ? 'Pago'
-            : (c.pagos === 0 ? 'Reservado' : `${c.pagos} Pago / ${c.reservados} Res.`);
-
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="py-2 pr-3 font-semibold text-white">${c.nome}</td>
-            <td class="py-2 px-3 text-slate-300">${c.whatsapp}</td>
-            <td class="py-2 px-3 font-bold text-sky-300">${c.numeros.length}</td>
-            <td class="py-2 px-3 text-slate-200">${numsFmt}</td>
-            <td class="py-2 px-3">${situacao}</td>
-            <td class="py-2 pl-3 text-right font-bold text-emerald-400">${formatarMoeda(c.valorTotal)}</td>
+          const situacao = c.reservados === 0 ? 'Pago' : (c.pagos === 0 ? 'Reservado' : `${c.pagos} Pago / ${c.reservados} Res.`);
+          tbodyCompradores.innerHTML += `
+            <tr>
+              <td class="py-2 pr-3 font-semibold text-white">${c.nome}</td>
+              <td class="py-2 px-3 text-slate-300">${c.whatsapp}</td>
+              <td class="py-2 px-3 font-bold text-sky-300">${c.numeros.length}</td>
+              <td class="py-2 px-3 text-slate-200">${numsFmt}</td>
+              <td class="py-2 px-3">${situacao}</td>
+              <td class="py-2 pl-3 text-right font-bold text-emerald-400">${formatarMoeda(c.valorTotal)}</td>
+            </tr>
           `;
-          tbodyCompradores.appendChild(tr);
         });
       }
 
       const tbodyNumeros = document.getElementById('rel-tabela-numeros');
       tbodyNumeros.innerHTML = '';
-
-      if (linhasFiltradas.length === 0) {
-        tbodyNumeros.innerHTML = '<tr><td colspan="6" class="py-3 text-slate-400">Nenhum número corresponde ao filtro selecionado.</td></tr>';
+      if (!linhasFiltradas.length) {
+        tbodyNumeros.innerHTML = '<tr><td colspan="6" class="py-3 text-slate-400">Nenhum número encontrado.</td></tr>';
       } else {
         linhasFiltradas.forEach(item => {
           const statusTexto = item.status === 'pago'
             ? '<span class="text-rose-400 font-bold">PAGO</span>'
-            : (item.status === 'reservado'
-              ? '<span class="text-amber-400 font-bold">RESERVADO</span>'
-              : '<span class="text-slate-400">LIVRE</span>');
-
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="py-1.5 pr-3 font-bold text-white">#${formatarNumeroComTotal(item.numero, item.total_numeros_prod)}</td>
-            <td class="py-1.5 px-3 text-slate-300">${item.produto_titulo}</td>
-            <td class="py-1.5 px-3">${statusTexto}</td>
-            <td class="py-1.5 px-3 text-white">${item.cliente_nome || '—'}</td>
-            <td class="py-1.5 px-3 text-slate-300">${item.cliente_whatsapp || '—'}</td>
-            <td class="py-1.5 pl-3 text-right font-semibold text-emerald-400">${formatarMoeda(item.valor_cota)}</td>
+            : (item.status === 'reservado' ? '<span class="text-amber-400 font-bold">RESERVADO</span>' : '<span class="text-slate-400">LIVRE</span>');
+          tbodyNumeros.innerHTML += `
+            <tr>
+              <td class="py-1.5 pr-3 font-bold text-white">#${formatarNumeroComTotal(item.numero, item.total_numeros_prod)}</td>
+              <td class="py-1.5 px-3 text-slate-300">${item.produto_titulo}</td>
+              <td class="py-1.5 px-3">${statusTexto}</td>
+              <td class="py-1.5 px-3 text-white">${item.cliente_nome || '—'}</td>
+              <td class="py-1.5 px-3 text-slate-300">${item.cliente_whatsapp || '—'}</td>
+              <td class="py-1.5 pl-3 text-right font-semibold text-emerald-400">${formatarMoeda(item.valor_cota)}</td>
+            </tr>
           `;
-          tbodyNumeros.appendChild(tr);
         });
       }
     }
 
     function exportarRelatorioPDF() {
-      gerarRelatorioCompleto().then(() => {
-        window.print();
-      });
+      gerarRelatorioCompleto().then(() => window.print());
     }
   </script>
 </body>
