@@ -690,10 +690,19 @@
         .from('contratantes')
         .select('*')
         .eq('auth_user_id', usuarioLogado.id)
-        .single();
+        .maybeSingle();
 
-      if (error) throw error;
-      contratanteAtual = data;
+      if (error) {
+        console.error(error);
+        alert('Erro ao carregar perfil de contratante: ' + error.message);
+        return;
+      }
+
+      contratanteAtual = data || null;
+      if (!contratanteAtual) {
+        alert('Este usuário não possui perfil de contratante cadastrado. Use a aba "Solicitar Serviço (Cadastro)" ou vincule o usuário na tabela contratantes.');
+        return;
+      }
 
       document.getElementById('cfg-nome-operacao').value = contratanteAtual.nome_operacao || '';
       document.getElementById('cfg-pix-chave').value = contratanteAtual.pix_chave || '';
@@ -707,6 +716,7 @@
     }
 
     function atualizarBannerAutorizacao() {
+      if (!contratanteAtual) return;
       const autorizado = contratanteAtual.status_autorizacao === 'autorizado' && contratanteAtual.autorizado_publico === true;
       const suspenso = contratanteAtual.status_autorizacao === 'suspenso';
 
@@ -751,7 +761,9 @@
     }
 
     async function salvarConfiguracaoContratante() {
-      if (!contratanteAtual) return;
+      if (!contratanteAtual) {
+        return alert('Perfil de contratante não encontrado para este login.');
+      }
       const btn = document.getElementById('btn-salvar-pix');
       btn.disabled = true;
       btn.innerText = 'Salvando...';
@@ -870,7 +882,10 @@
     }
 
     async function criarProduto() {
-      if (!contratanteAtual) return;
+      if (!contratanteAtual) {
+        return alert('Perfil de contratante não encontrado para este login. Crie uma conta na aba "Solicitar Serviço (Cadastro)" ou vincule o usuário na tabela contratantes.');
+      }
+
       const titulo = document.getElementById('new-titulo').value.trim();
       const arquivos = document.getElementById('new-img-files').files;
       const valor_numero = parseFloat(document.getElementById('new-valor').value);
