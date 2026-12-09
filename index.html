@@ -199,6 +199,10 @@
       return (params.get('loja') || params.get('c') || params.get('slug') || '').trim();
     }
 
+    function ehUuidValido(valor) {
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(valor || '');
+    }
+
     window.onload = async () => {
       await carregarContratanteEProdutos();
     };
@@ -222,15 +226,19 @@
         .eq('autorizado_publico', true);
 
       if (ref) {
-        query = query.or(`slug.eq.${ref},id.eq.${ref}`);
+        if (ehUuidValido(ref)) {
+          query = query.or(`slug.eq.${ref},id.eq.${ref}`);
+        } else {
+          query = query.eq('slug', ref);
+        }
       } else {
         query = query.order('criado_em', { ascending: true }).limit(1);
       }
 
       const { data: listaContr, error: errContr } = await query;
       if (errContr) {
-        console.error(errContr);
-        exibirAviso('Erro ao consultar vitrine.');
+        console.error('Erro ao consultar contratante:', errContr);
+        exibirAviso(`Erro ao consultar vitrine: ${errContr.message}`);
         return;
       }
 
