@@ -165,13 +165,21 @@
           </span>
         </div>
 
-        <!-- Status das Solicitações de Taxa de Novo Lançamento -->
+        <!-- Status das Solicitações de Taxa de Novo Lançamento (Minimizado por padrão) -->
         <div id="box-status-solicitacoes-lancamento" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-sky-400">Solicitações de Novo Lançamento (Master Admin)</span>
-            <button type="button" onclick="carregarSolicitacoesContratante()" class="text-[11px] text-emerald-400 underline">Atualizar Status</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-sky-400">Solicitações de Novo Lançamento (Master Admin)</span>
+              <span id="resumo-solicitacoes-minimizado" class="block text-[11px] text-slate-400">Minimizado — clique em "Mostrar" para ver o histórico</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="carregarSolicitacoesContratante()" class="text-[11px] text-emerald-400 underline">Atualizar Status</button>
+              <button id="btn-toggle-solicitacoes" type="button" onclick="alternarMinimizarSolicitacoes()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-bold">
+                Mostrar
+              </button>
+            </div>
           </div>
-          <div id="lista-solicitacoes-contratante" class="space-y-1.5 text-slate-300">
+          <div id="lista-solicitacoes-contratante" class="hidden space-y-1.5 text-slate-300 pt-1">
             <span class="text-slate-400">Nenhuma solicitação de taxa de novo lançamento enviada até o momento.</span>
           </div>
         </div>
@@ -574,6 +582,7 @@
     let cotistasRecadosLista = [];
     let cotistasSelecionadosChaves = new Set();
     let solicitacoesLancamentoContratante = [];
+    let solicitacoesExpandidas = false;
     let tipoModalServicoAtual = 'adesao';
     let solicitacaoModalAtual = null;
 
@@ -749,6 +758,20 @@
 
     async function carregarSolicitacoesContratante() {
       if (!contratanteAtual) return;
+
+      try {
+        const { data: contrFresh } = await sb
+          .from('contratantes')
+          .select('*')
+          .eq('id', contratanteAtual.id)
+          .maybeSingle();
+        if (contrFresh) {
+          contratanteAtual = { ...contratanteAtual, ...contrFresh };
+          atualizarBannerAutorizacao();
+          atualizarIndicadorFranquiaLancamentos();
+        }
+      } catch (_) {}
+
       const locais = lerSolicitacoesLocais();
       let bancoLista = [];
 
@@ -781,13 +804,29 @@
       renderizarSolicitacoesContratante();
     }
 
+    function alternarMinimizarSolicitacoes() {
+      solicitacoesExpandidas = !solicitacoesExpandidas;
+      const lista = document.getElementById('lista-solicitacoes-contratante');
+      const btn = document.getElementById('btn-toggle-solicitacoes');
+      if (lista) lista.classList.toggle('hidden', !solicitacoesExpandidas);
+      if (btn) btn.innerText = solicitacoesExpandidas ? 'Minimizar' : 'Mostrar';
+    }
+
     function renderizarSolicitacoesContratante() {
       const box = document.getElementById('lista-solicitacoes-contratante');
+      const resumoEl = document.getElementById('resumo-solicitacoes-minimizado');
       if (!box) return;
 
       if (!solicitacoesLancamentoContratante.length) {
+        if (resumoEl) resumoEl.innerText = 'Nenhuma solicitação enviada até o momento';
         box.innerHTML = '<span class="text-slate-400">Nenhuma solicitação de taxa de novo lançamento enviada até o momento.</span>';
         return;
+      }
+
+      const pendentes = solicitacoesLancamentoContratante.filter(s => String(s.status || '').toLowerCase() === 'pendente').length;
+      const aprovadas = solicitacoesLancamentoContratante.filter(s => ['aprovado', 'aprovada'].includes(String(s.status || '').toLowerCase())).length;
+      if (resumoEl) {
+        resumoEl.innerText = `${solicitacoesLancamentoContratante.length} solicitação(ões) (${aprovadas} aprovada(s), ${pendentes} pendente(s))`;
       }
 
       box.innerHTML = solicitacoesLancamentoContratante.slice(0, 5).map(s => {
