@@ -165,6 +165,17 @@
           </span>
         </div>
 
+        <!-- Status das Solicitações de Taxa de Novo Lançamento -->
+        <div id="box-status-solicitacoes-lancamento" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sky-400">Solicitações de Novo Lançamento (Master Admin)</span>
+            <button type="button" onclick="carregarSolicitacoesContratante()" class="text-[11px] text-emerald-400 underline">Atualizar Status</button>
+          </div>
+          <div id="lista-solicitacoes-contratante" class="space-y-1.5 text-slate-300">
+            <span class="text-slate-400">Nenhuma solicitação de taxa de novo lançamento enviada até o momento.</span>
+          </div>
+        </div>
+
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs">
             <span class="text-slate-400 block">Link exclusivo da sua vitrine CotaClick (visível ao público após autorização):</span>
@@ -447,6 +458,10 @@
           <span class="text-slate-400">Valor Estipulado (Master Admin):</span>
           <span id="srv-valor" class="font-extrabold text-emerald-400 text-sm">R$ 0,00</span>
         </div>
+        <div id="srv-status-solicitacao-box" class="hidden pt-1.5 mt-1.5 border-t border-slate-800 flex justify-between items-center">
+          <span class="text-slate-400">Solicitação ao Master Admin:</span>
+          <span id="srv-status-solicitacao" class="font-bold text-amber-300">Registrada (Aguardando aprovação)</span>
+        </div>
       </div>
 
       <div id="srv-qr-box" class="flex flex-col items-center justify-center bg-white p-4 rounded-xl">
@@ -463,6 +478,16 @@
           <input id="srv-pix-copia-cola" type="text" readonly class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
           <button onclick="copiarPixServico()" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-lg text-xs font-bold shrink-0">Copiar</button>
         </div>
+      </div>
+
+      <!-- Ferramenta de envio de WhatsApp para comunicar pagamento / comprovante -->
+      <div class="pt-1 space-y-2">
+        <button id="btn-whats-comprovante-servico" type="button" onclick="comunicarPagamentoServicoWhatsApp()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2">
+          <span>Enviar Comprovante / Comunicar no WhatsApp</span>
+        </button>
+        <p class="text-[10px] text-slate-400 text-center">
+          Abre o WhatsApp com os dados da solicitação prontos para anexar o comprovante e avisar o Master Admin.
+        </p>
       </div>
     </div>
   </div>
@@ -548,6 +573,9 @@
     let todosNumerosRelatorio = [];
     let cotistasRecadosLista = [];
     let cotistasSelecionadosChaves = new Set();
+    let solicitacoesLancamentoContratante = [];
+    let tipoModalServicoAtual = 'adesao';
+    let solicitacaoModalAtual = null;
 
     let termoFoiMaximizado = false;
     let termoEstaExpandido = false;
@@ -640,6 +668,198 @@
         badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
         badgeEl.innerText = `Saldo esgotado — pague a taxa de ${formatarMoeda(obterValorTaxaNovoLancamento())} para novo lançamento`;
       }
+    }
+
+    function chaveLocalSolicitacoes() {
+      return `cotaclick_solicitacoes_lanc_${contratanteAtual?.id || 'anon'}`;
+    }
+
+    function lerSolicitacoesLocais() {
+      try {
+        const raw = localStorage.getItem(chaveLocalSolicitacoes());
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function salvarSolicitacoesLocais(lista) {
+      try {
+        localStorage.setItem(chaveLocalSolicitacoes(), JSON.stringify(lista || []));
+      } catch (_) {}
+    }
+
+    async function registrarSolicitacaoNovoLancamento() {
+      if (!contratanteAtual) return null;
+      const valorTaxa = obterValorTaxaNovoLancamento();
+      const pendenteExistente = solicitacoesLancamentoContratante.find(
+        s => String(s.status || '').toLowerCase() === 'pendente'
+      );
+      if (pendenteExistente) {
+        solicitacaoModalAtual = pendenteExistente;
+        atualizarStatusSolicitacaoModal(pendenteExistente);
+        return pendenteExistente;
+      }
+
+      const novaSolicitacao = {
+        id: `sol-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        contratante_id: contratanteAtual.id,
+        contratante_nome: contratanteAtual.nome_completo || contratanteAtual.nome_operacao || contratanteAtual.email || 'Contratante',
+        contratante_email: contratanteAtual.email || usuarioLogado?.email || '',
+        contratante_whatsapp: contratanteAtual.whatsapp_operador || contratanteAtual.telefone || '',
+        contratante_slug: contratanteAtual.slug || '',
+        valor_taxa: valorTaxa,
+        status: 'pendente',
+        criado_em: new Date().toISOString()
+      };
+
+      let salvaNoBanco = null;
+      try {
+        const { data, error } = await sb
+          .from('solicitacoes_lancamento')
+          .insert([{
+            contratante_id: novaSolicitacao.contratante_id,
+            contratante_nome: novaSolicitacao.contratante_nome,
+            contratante_email: novaSolicitacao.contratante_email,
+            contratante_whatsapp: novaSolicitacao.contratante_whatsapp,
+            contratante_slug: novaSolicitacao.contratante_slug,
+            valor_taxa: novaSolicitacao.valor_taxa,
+            status: 'pendente'
+          }])
+          .select()
+          .maybeSingle();
+
+        if (!error && data) {
+          salvaNoBanco = data;
+        }
+      } catch (_) {}
+
+      const registroFinal = salvaNoBanco || novaSolicitacao;
+      const locais = lerSolicitacoesLocais();
+      const atualizadasLocais = [registroFinal, ...locais.filter(item => String(item.id) !== String(registroFinal.id))];
+      salvarSolicitacoesLocais(atualizadasLocais);
+
+      solicitacoesLancamentoContratante = atualizadasLocais;
+      solicitacaoModalAtual = registroFinal;
+      atualizarStatusSolicitacaoModal(registroFinal);
+      renderizarSolicitacoesContratante();
+      return registroFinal;
+    }
+
+    async function carregarSolicitacoesContratante() {
+      if (!contratanteAtual) return;
+      const locais = lerSolicitacoesLocais();
+      let bancoLista = [];
+
+      try {
+        const { data, error } = await sb
+          .from('solicitacoes_lancamento')
+          .select('*')
+          .eq('contratante_id', contratanteAtual.id)
+          .order('criado_em', { ascending: false });
+
+        if (!error && Array.isArray(data)) {
+          bancoLista = data;
+        }
+      } catch (_) {}
+
+      const mapa = new Map();
+      [...bancoLista, ...locais].forEach(item => {
+        if (!item) return;
+        const chave = String(item.id || item.criado_em);
+        const anterior = mapa.get(chave);
+        if (!anterior || (bancoLista.includes(item) && !bancoLista.includes(anterior))) {
+          mapa.set(chave, item);
+        }
+      });
+
+      solicitacoesLancamentoContratante = Array.from(mapa.values()).sort((a, b) =>
+        new Date(b.criado_em || 0) - new Date(a.criado_em || 0)
+      );
+      salvarSolicitacoesLocais(solicitacoesLancamentoContratante);
+      renderizarSolicitacoesContratante();
+    }
+
+    function renderizarSolicitacoesContratante() {
+      const box = document.getElementById('lista-solicitacoes-contratante');
+      if (!box) return;
+
+      if (!solicitacoesLancamentoContratante.length) {
+        box.innerHTML = '<span class="text-slate-400">Nenhuma solicitação de taxa de novo lançamento enviada até o momento.</span>';
+        return;
+      }
+
+      box.innerHTML = solicitacoesLancamentoContratante.slice(0, 5).map(s => {
+        const st = String(s.status || 'pendente').toLowerCase();
+        let badge = '<span class="px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300">Pendente (Master Admin)</span>';
+        if (st === 'aprovado' || st === 'aprovada') {
+          badge = '<span class="px-2 py-0.5 rounded font-bold bg-emerald-500/15 text-emerald-300">Aprovado (+1 Lançamento)</span>';
+        } else if (st === 'recusado' || st === 'recusada') {
+          badge = '<span class="px-2 py-0.5 rounded font-bold bg-rose-500/15 text-rose-300">Recusado</span>';
+        }
+        const dataFmt = s.criado_em ? new Date(s.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+        const motivoHtml = s.motivo_recusa ? `<div class="text-[11px] text-rose-300 mt-0.5">Motivo: ${s.motivo_recusa}</div>` : '';
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2">
+            <div>
+              <span class="font-semibold text-white">Taxa ${formatarMoeda(s.valor_taxa)}</span>
+              ${dataFmt ? `<span class="text-slate-400 ml-2">${dataFmt}</span>` : ''}
+              ${motivoHtml}
+            </div>
+            ${badge}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function atualizarStatusSolicitacaoModal(solicitacao) {
+      const box = document.getElementById('srv-status-solicitacao-box');
+      const el = document.getElementById('srv-status-solicitacao');
+      if (!box || !el) return;
+
+      if (tipoModalServicoAtual !== 'novo_lancamento' || !solicitacao) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      const st = String(solicitacao.status || 'pendente').toLowerCase();
+      if (st === 'aprovado' || st === 'aprovada') {
+        el.className = 'font-bold text-emerald-400';
+        el.innerText = 'Aprovada — lançamento liberado';
+      } else if (st === 'recusado' || st === 'recusada') {
+        el.className = 'font-bold text-rose-400';
+        el.innerText = 'Recusada pelo Master Admin';
+      } else {
+        el.className = 'font-bold text-amber-300';
+        el.innerText = 'Enviada — aguardando Master Admin';
+      }
+    }
+
+    function comunicarPagamentoServicoWhatsApp() {
+      const isNovoLancamento = tipoModalServicoAtual === 'novo_lancamento';
+      const valor = formatarMoeda(isNovoLancamento ? obterValorTaxaNovoLancamento() : obterValorAdesaoInicial());
+      const nomeContr = contratanteAtual?.nome_completo || contratanteAtual?.nome_operacao || usuarioLogado?.email || 'Contratante';
+      const foneContr = contratanteAtual?.whatsapp_operador || contratanteAtual?.telefone || 'Não informado';
+      const codigoSol = solicitacaoModalAtual?.id ? `\n• Código da solicitação: ${solicitacaoModalAtual.id}` : '';
+      const tipoLabel = isNovoLancamento ? 'Taxa de Novo Lançamento' : 'Adesão Inicial';
+
+      const msg =
+        `Olá Master Admin! Segue a comunicação de pagamento referente ao *CotaClick*:\n\n` +
+        `• Tipo: *${tipoLabel}*\n` +
+        `• Contratante: *${nomeContr}*\n` +
+        `• WhatsApp: ${foneContr}\n` +
+        `• Valor: *${valor}*${codigoSol}\n\n` +
+        `Vou anexar o comprovante Pix para análise e liberação.`;
+
+      const foneAdmin = normalizarFoneWhatsApp(configPlataforma?.whatsapp_admin || configPlataforma?.whatsapp || '');
+      const url = foneAdmin
+        ? `https://api.whatsapp.com/send?phone=${foneAdmin}&text=${encodeURIComponent(msg)}`
+        : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+
+      window.open(url, '_blank');
     }
 
     function extrairSegundosErroLimite(mensagem) {
@@ -1027,6 +1247,9 @@
         tipo = 'novo_lancamento';
       }
 
+      tipoModalServicoAtual = tipo;
+      solicitacaoModalAtual = null;
+
       await carregarConfigPlataforma();
       const isNovoLancamento = tipo === 'novo_lancamento';
       const payload = gerarPayloadPixServico(tipo);
@@ -1043,6 +1266,13 @@
         isNovoLancamento ? obterValorTaxaNovoLancamento() : obterValorAdesaoInicial()
       );
       document.getElementById('srv-aviso-chave').classList.toggle('hidden', temChaveValida);
+
+      if (isNovoLancamento) {
+        await carregarSolicitacoesContratante();
+        await registrarSolicitacaoNovoLancamento();
+      } else {
+        atualizarStatusSolicitacaoModal(null);
+      }
 
       const qrBox = document.getElementById('srv-qr-box');
       const qrContainer = document.getElementById('srv-qrcode-container');
@@ -1292,6 +1522,7 @@
       atualizarBannerAutorizacao();
       atualizarLinkVitrine();
       atualizarIndicadorFranquiaLancamentos();
+      await carregarSolicitacoesContratante();
     }
 
     function atualizarBannerAutorizacao() {
