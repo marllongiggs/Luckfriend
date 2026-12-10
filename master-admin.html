@@ -36,61 +36,99 @@
     <!-- Painel Master Logado -->
     <div id="master-painel" class="hidden space-y-6">
 
-      <!-- Configuração Manual do Recebimento do Serviço -->
-      <section class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-lg space-y-4">
+      <!-- Abas Master -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        <button id="tab-master-geral" onclick="trocarAbaMaster('geral')" class="bg-amber-500 text-slate-950 font-extrabold px-4 py-1.5 rounded-lg text-xs">
+          Recebimento e Contas
+        </button>
+        <button id="tab-master-valores-novo-lancamento" onclick="trocarAbaMaster('taxa_novo_lancamento')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold px-4 py-1.5 rounded-lg text-xs">
+          Taxa de Novo Lançamento
+        </button>
+      </div>
+
+      <!-- Aba 1: Recebimento e Contas -->
+      <div id="sec-master-geral" class="space-y-6">
+        <!-- Configuração Manual do Recebimento do Serviço -->
+        <section class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-lg space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="text-base font-bold text-amber-400">Recebimento do Serviço Contratado</h2>
+              <p class="text-xs text-slate-400">Esses dados geram o QR Code Pix e o valor pré-estabelecido para o contratante pagar o serviço.</p>
+            </div>
+            <span class="text-[11px] bg-slate-900 border border-slate-700 text-slate-300 px-3 py-1 rounded-full">
+              Preenchimento Manual
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Valor Pré-Estabelecido (R$)</label>
+              <input id="m-valor-servico" type="number" step="0.01" placeholder="49.90" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Sua Chave Pix</label>
+              <input id="m-pix-chave" type="text" placeholder="CPF, CNPJ, e-mail, tel ou aleatória" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Nome do Recebedor (Pix)</label>
+              <input id="m-pix-recebedor" type="text" placeholder="Seu nome no Pix" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Cidade (Pix)</label>
+              <input id="m-pix-cidade" type="text" placeholder="CAMPO GRANDE" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Descrição do Serviço</label>
+            <input id="m-desc-servico" type="text" placeholder="Ex: Licença da plataforma de campanhas e vitrine" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+          </div>
+
+          <button id="btn-salvar-servico" onclick="salvarConfigPlataforma()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-2 rounded-lg text-xs">
+            Salvar Dados de Recebimento do Serviço
+          </button>
+        </section>
+
+        <!-- Administração das Contas Criadas pelos Contratantes -->
+        <section class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-lg space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="text-base font-bold text-emerald-400">Contas de Contratantes Cadastradas</h2>
+              <p class="text-xs text-slate-400">Apenas contas criadas pelos contratantes. Autorize para liberar a exibição pública.</p>
+            </div>
+            <button onclick="carregarContratantesMaster()" class="bg-slate-700 hover:bg-slate-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold">
+              Atualizar Lista
+            </button>
+          </div>
+
+          <div id="lista-contratantes-master" class="space-y-3"></div>
+        </section>
+      </div>
+
+      <!-- Aba 2: Taxa de Novo Lançamento -->
+      <section id="sec-master-taxa-novo-lancamento" class="hidden bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-lg space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
-            <h2 class="text-base font-bold text-amber-400">Recebimento do Serviço Contratado</h2>
-            <p class="text-xs text-slate-400">Esses dados geram o QR Code Pix e o valor pré-estabelecido para o contratante pagar o serviço.</p>
+            <h2 class="text-base font-bold text-amber-400">Valores — Taxa de Novo Lançamento</h2>
+            <p class="text-xs text-slate-400">Defina o valor cobrado para novos lançamentos após a adesão inicial.</p>
           </div>
           <span class="text-[11px] bg-slate-900 border border-slate-700 text-slate-300 px-3 py-1 rounded-full">
-            Preenchimento Manual
+            Taxa de Novo Lançamento
           </span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Valor Pré-Estabelecido (R$)</label>
-            <input id="m-valor-servico" type="number" step="0.01" placeholder="49.90" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Sua Chave Pix</label>
-            <input id="m-pix-chave" type="text" placeholder="CPF, CNPJ, e-mail, tel ou aleatória" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Nome do Recebedor (Pix)</label>
-            <input id="m-pix-recebedor" type="text" placeholder="Seu nome no Pix" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Cidade (Pix)</label>
-            <input id="m-pix-cidade" type="text" placeholder="CAMPO GRANDE" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+            <label class="block text-[11px] text-slate-400 mb-1">Valor da Taxa de Novo Lançamento (R$)</label>
+            <input id="m-valor-taxa-novo-lancamento" type="number" step="0.01" placeholder="69.90" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
           </div>
         </div>
 
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Descrição do Serviço</label>
-          <input id="m-desc-servico" type="text" placeholder="Ex: Licença da plataforma de campanhas e vitrine" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
-        </div>
-
-        <button id="btn-salvar-servico" onclick="salvarConfigPlataforma()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-2 rounded-lg text-xs">
-          Salvar Dados de Recebimento do Serviço
+        <button id="btn-salvar-taxa-novo-lancamento" onclick="salvarConfigPlataforma()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-2 rounded-lg text-xs">
+          Salvar Taxa de Novo Lançamento
         </button>
       </section>
 
-      <!-- Administração das Contas Criadas pelos Contratantes -->
-      <section class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-lg space-y-4">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <h2 class="text-base font-bold text-emerald-400">Contas de Contratantes Cadastradas</h2>
-            <p class="text-xs text-slate-400">Apenas contas criadas pelos contratantes. Autorize para liberar a exibição pública.</p>
-          </div>
-          <button onclick="carregarContratantesMaster()" class="bg-slate-700 hover:bg-slate-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold">
-            Atualizar Lista
-          </button>
-        </div>
-
-        <div id="lista-contratantes-master" class="space-y-3"></div>
-      </section>
     </div>
   </main>
 
@@ -107,6 +145,20 @@
         await verificarEAbrirMaster(session.user.id);
       }
     };
+
+    function trocarAbaMaster(aba) {
+      const isGeral = aba === 'geral';
+      document.getElementById('sec-master-geral').classList.toggle('hidden', !isGeral);
+      document.getElementById('sec-master-taxa-novo-lancamento').classList.toggle('hidden', isGeral);
+
+      document.getElementById('tab-master-geral').className = isGeral
+        ? 'bg-amber-500 text-slate-950 font-extrabold px-4 py-1.5 rounded-lg text-xs'
+        : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold px-4 py-1.5 rounded-lg text-xs';
+
+      document.getElementById('tab-master-valores-novo-lancamento').className = !isGeral
+        ? 'bg-amber-500 text-slate-950 font-extrabold px-4 py-1.5 rounded-lg text-xs'
+        : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold px-4 py-1.5 rounded-lg text-xs';
+    }
 
     async function fazerLoginMaster() {
       const email = document.getElementById('master-email').value.trim();
@@ -146,6 +198,7 @@
       const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).single();
       if (!data) return;
       document.getElementById('m-valor-servico').value = data.valor_servico ?? '';
+      document.getElementById('m-valor-taxa-novo-lancamento').value = data.valor_taxa_lancamento ?? data.valor_servico ?? '';
       document.getElementById('m-pix-chave').value = data.pix_chave ?? '';
       document.getElementById('m-pix-recebedor').value = data.pix_recebedor ?? '';
       document.getElementById('m-pix-cidade').value = data.pix_cidade ?? 'CAMPO GRANDE';
@@ -154,11 +207,19 @@
 
     async function salvarConfigPlataforma() {
       const btn = document.getElementById('btn-salvar-servico');
-      btn.disabled = true;
-      btn.innerText = 'Salvando...';
+      const btnTaxa = document.getElementById('btn-salvar-taxa-novo-lancamento');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Salvando...';
+      }
+      if (btnTaxa) {
+        btnTaxa.disabled = true;
+        btnTaxa.innerText = 'Salvando...';
+      }
 
-      const payload = {
+      const payloadCompleto = {
         valor_servico: parseFloat(document.getElementById('m-valor-servico').value) || 0,
+        valor_taxa_lancamento: parseFloat(document.getElementById('m-valor-taxa-novo-lancamento').value) || 0,
         pix_chave: document.getElementById('m-pix-chave').value.trim(),
         pix_recebedor: document.getElementById('m-pix-recebedor').value.trim(),
         pix_cidade: (document.getElementById('m-pix-cidade').value.trim() || 'CAMPO GRANDE').toUpperCase(),
@@ -166,9 +227,21 @@
         atualizado_em: new Date().toISOString()
       };
 
-      const { error } = await sb.from('config_plataforma').update(payload).eq('id', 1);
-      btn.disabled = false;
-      btn.innerText = 'Salvar Dados de Recebimento do Serviço';
+      let { error } = await sb.from('config_plataforma').update(payloadCompleto).eq('id', 1);
+      if (error && String(error.message || '').toLowerCase().includes('valor_taxa_lancamento')) {
+        const { valor_taxa_lancamento: _ignorado, ...payloadBase } = payloadCompleto;
+        const retry = await sb.from('config_plataforma').update(payloadBase).eq('id', 1);
+        error = retry.error;
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = 'Salvar Dados de Recebimento do Serviço';
+      }
+      if (btnTaxa) {
+        btnTaxa.disabled = false;
+        btnTaxa.innerText = 'Salvar Taxa de Novo Lançamento';
+      }
 
       if (error) return alert('Erro ao salvar: ' + error.message);
       alert('Configuração do serviço salva com sucesso!');
