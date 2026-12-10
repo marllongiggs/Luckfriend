@@ -18,7 +18,7 @@
           </span>
           <h1 class="text-xl font-bold text-white tracking-tight">Controle Geral — CotaClick</h1>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Configure planos e Pix, autorize contratantes e gerencie todas as publicações</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Configure taxas e Pix, autorize contratantes e gerencie todas as publicações</p>
       </div>
       <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold">
         Sair
@@ -40,37 +40,22 @@
     <!-- Conteúdo Master -->
     <div id="painel-master" class="hidden space-y-6">
 
-      <!-- Configuração dos 4 Planos e Recebimento Pix -->
+      <!-- Configuração de Taxas e Recebimento Pix da Plataforma -->
       <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
-          <h2 class="text-base font-bold text-emerald-400">Planos por Faixa de Campanha e Chave Pix (Master Admin)</h2>
-          <span class="text-[11px] text-slate-400">Estipula o valor de contratação de cada faixa e o limite do anúncio</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Plano R$ 1 - R$ 150,00 (R$)</label>
-            <input id="cfg-plano-150" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Plano R$ 150,01 - R$ 300,00 (R$)</label>
-            <input id="cfg-plano-300" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Plano R$ 300,01 - R$ 500,00 (R$)</label>
-            <input id="cfg-plano-500" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Plano Acima de R$ 500,00 (R$)</label>
-            <input id="cfg-plano-acima" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Limite Anúncio > R$ 500 (R$)</label>
-            <input id="cfg-limite-acima" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
+          <h2 class="text-base font-bold text-emerald-400">Taxas do Serviço e Chave Pix (Master Admin)</h2>
+          <span class="text-[11px] text-slate-400">Define valores e recebimento da adesão inicial e de novos lançamentos</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Valor Adesão Inicial (R$)</label>
+            <input id="cfg-valor-adesao" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Taxa por Novo Lançamento (R$)</label>
+            <input id="cfg-valor-taxa-lanc" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+          </div>
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Chave Pix Recebedora</label>
             <input id="cfg-pix-chave" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
@@ -83,14 +68,14 @@
             <label class="block text-[11px] text-slate-400 mb-1">Cidade do Recebedor</label>
             <input id="cfg-pix-cidade" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Descrição Geral</label>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-[11px] text-slate-400 mb-1">Descrição do Serviço</label>
             <input id="cfg-desc-servico" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
         </div>
 
         <button id="btn-salvar-config-master" onclick="salvarConfigMaster()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
-          Salvar Planos e Configurações
+          Salvar Configurações da Plataforma
         </button>
       </section>
 
@@ -171,11 +156,8 @@
     async function carregarConfigMaster() {
       const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).maybeSingle();
       if (!data) return;
-      document.getElementById('cfg-plano-150').value = data.plano_150_valor ?? data.valor_servico ?? 29.90;
-      document.getElementById('cfg-plano-300').value = data.plano_300_valor ?? 49.90;
-      document.getElementById('cfg-plano-500').value = data.plano_500_valor ?? 79.90;
-      document.getElementById('cfg-plano-acima').value = data.plano_acima_500_valor ?? 119.90;
-      document.getElementById('cfg-limite-acima').value = data.plano_acima_500_limite ?? 5000.00;
+      document.getElementById('cfg-valor-adesao').value = data.valor_servico ?? 69.90;
+      document.getElementById('cfg-valor-taxa-lanc').value = data.valor_taxa_lancamento ?? 0;
       document.getElementById('cfg-pix-chave').value = data.pix_chave || '';
       document.getElementById('cfg-pix-recebedor').value = data.pix_recebedor || '';
       document.getElementById('cfg-pix-cidade').value = data.pix_cidade || 'CAMPO GRANDE';
@@ -187,15 +169,10 @@
       btn.disabled = true;
       btn.innerText = 'Salvando...';
 
-      const plano150 = parseFloat(document.getElementById('cfg-plano-150').value || '29.90');
       const payload = {
         id: 1,
-        valor_servico: plano150,
-        plano_150_valor: plano150,
-        plano_300_valor: parseFloat(document.getElementById('cfg-plano-300').value || '49.90'),
-        plano_500_valor: parseFloat(document.getElementById('cfg-plano-500').value || '79.90'),
-        plano_acima_500_valor: parseFloat(document.getElementById('cfg-plano-acima').value || '119.90'),
-        plano_acima_500_limite: parseFloat(document.getElementById('cfg-limite-acima').value || '5000.00'),
+        valor_servico: parseFloat(document.getElementById('cfg-valor-adesao').value || '0'),
+        valor_taxa_lancamento: parseFloat(document.getElementById('cfg-valor-taxa-lanc').value || '0'),
         pix_chave: document.getElementById('cfg-pix-chave').value.trim(),
         pix_recebedor: document.getElementById('cfg-pix-recebedor').value.trim(),
         pix_cidade: (document.getElementById('cfg-pix-cidade').value.trim() || 'CAMPO GRANDE').toUpperCase(),
@@ -204,10 +181,10 @@
 
       const { error } = await sb.from('config_plataforma').upsert(payload, { onConflict: 'id' });
       btn.disabled = false;
-      btn.innerText = 'Salvar Planos e Configurações';
+      btn.innerText = 'Salvar Configurações da Plataforma';
 
       if (error) return alert('Erro ao salvar configurações: ' + error.message);
-      alert('Planos e configurações salvos!');
+      alert('Configurações salvas!');
     }
 
     async function carregarContratantes() {
@@ -233,7 +210,7 @@
         row.innerHTML = `
           <div>
             <div class="font-bold text-white">${c.nome_completo || c.nome_operacao || c.slug} <span class="text-slate-400 font-normal">(${c.email || ''})</span></div>
-            <div class="text-slate-400">Plano: <strong class="text-emerald-300">${c.plano_id || 'faixa_1_150'}</strong> • Slug: <span class="text-sky-300">${c.slug}</span> • Status: <strong class="${autorizado ? 'text-emerald-400' : 'text-amber-300'}">${c.status_autorizacao || 'pendente'}</strong></div>
+            <div class="text-slate-400">Slug: <span class="text-sky-300">${c.slug}</span> • Status: <strong class="${autorizado ? 'text-emerald-400' : 'text-amber-300'}">${c.status_autorizacao || 'pendente'}</strong></div>
           </div>
           <div class="flex gap-2">
             <button onclick="definirAutorizacaoContratante('${c.id}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Autorizar</button>
@@ -259,6 +236,7 @@
       await carregarProdutosMaster();
     }
 
+    // Carrega TODOS os produtos lançados pelos contratantes (mesmo sem pagamento de taxa) para análise/autorização
     async function carregarProdutosMaster() {
       const { data, error } = await sb
         .from('produtos')
@@ -292,7 +270,6 @@
         const nomeContr = contr?.nome_completo || contr?.nome_operacao || contr?.slug || p.contratante_id;
         const contrAutorizado = contr?.status_autorizacao === 'autorizado' && contr?.autorizado_publico === true;
         const imgUrl = p.imagem_url || (Array.isArray(p.imagens_url) ? p.imagens_url[0] : '') || '';
-        const valorTotalAnuncio = Number(p.valor_numero || 0) * Number(p.total_numeros || 0);
 
         const row = document.createElement('div');
         row.className = 'flex flex-wrap justify-between items-center bg-slate-950/80 border border-slate-800 rounded-xl p-3 gap-3 text-xs';
@@ -305,14 +282,13 @@
                 Contratante: <strong class="text-slate-200">${nomeContr}</strong>
                 • Cota: <span class="text-emerald-400 font-semibold">${formatarMoeda(p.valor_numero)}</span>
                 • Qtd: <span class="text-slate-200">${p.total_numeros}</span>
-                • Total anúncio: <span class="text-amber-300 font-semibold">${formatarMoeda(valorTotalAnuncio)}</span>
               </div>
               <div class="mt-0.5 flex flex-wrap gap-2">
                 <span class="px-2 py-0.5 rounded font-bold ${p.status === 'ativo' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-sky-500/15 text-sky-300'}">
                   Produto: ${p.status || 'rascunho'}
                 </span>
                 <span class="px-2 py-0.5 rounded font-bold ${contrAutorizado ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
-                  Conta/Plano: ${contrAutorizado ? 'Autorizado' : 'Pendente / Sem confirmação'}
+                  Conta/Taxa: ${contrAutorizado ? 'Autorizado' : 'Pendente / Sem confirmação'}
                 </span>
               </div>
             </div>
