@@ -121,7 +121,7 @@
 
           <label id="label-aceite-termo" class="flex items-start gap-2.5 text-xs text-slate-400 pt-1 select-none opacity-60 cursor-not-allowed">
             <input id="aceite-termo" type="checkbox" disabled onchange="atualizarEstadoBotaoCadastro()" class="mt-0.5 w-4 h-4 accent-emerald-500 rounded shrink-0 cursor-not-allowed">
-            <span>Confirmo que li o inteiro teor maximizado do Termo de Adesão e aceito suas cláusulas (sem sorteios pela plataforma, sem entrega de prêmios e sem intermediação do valor das cotas). *</span>
+            <span>Confirmo que li o inteiro teor maximizado do Termo de Adesão e aceito suas cláusulas (adesão inicial com direito a 1 lançamento, taxa por novos lançamentos definida pelo Master Admin, imutabilidade de produto, cotas e valores após publicação, sem sorteios pela plataforma, sem entrega de prêmios e sem intermediação do valor das cotas). *</span>
           </label>
         </div>
 
@@ -144,9 +144,25 @@
             <h3 id="titulo-status-conta" class="text-base font-bold text-white mt-1.5"></h3>
             <p id="desc-status-conta" class="text-xs text-slate-300 mt-0.5"></p>
           </div>
-          <button onclick="abrirModalPixServico()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
-            Ver QR Code Pix do Serviço
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="abrirModalPixServico('adesao')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+              Pix Adesão Inicial
+            </button>
+            <button onclick="abrirModalPixServico('novo_lancamento')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+              Taxa Novo Lançamento
+            </button>
+          </div>
+        </div>
+
+        <!-- Resumo da Franquia de Lançamentos -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="text-slate-400">Franquia de Lançamentos:</span>
+            <strong id="info-franquia-lancamentos" class="text-white ml-1">1 lançamento inicial incluído na adesão</strong>
+          </div>
+          <span id="badge-saldo-lancamentos" class="px-2.5 py-1 rounded font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            Disponível: 1
+          </span>
         </div>
 
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
@@ -218,8 +234,13 @@
         </div>
 
         <!-- Criar Produto (Rascunho ou Publicado) -->
-        <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800">
-          <h3 class="font-bold text-sm mb-3 text-slate-200">Criar Produto (Rascunho ou Publicado)</h3>
+        <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-slate-200">Criar Produto (Rascunho ou Publicado)</h3>
+            <span class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded">
+              Atenção: depois de publicado, produto, quantidade de cotas e valores não poderão ser modificados.
+            </span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <input id="new-titulo" type="text" placeholder="Título do Produto" class="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
             <input id="new-valor" type="number" step="0.01" placeholder="Valor da cota (Ex: 10.00)" class="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
@@ -231,8 +252,8 @@
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">Modo Inicial</label>
               <select id="new-status" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
-                <option value="rascunho">Rascunho (só você vê)</option>
-                <option value="ativo">Publicado (visível ao público após autorização)</option>
+                <option value="rascunho">Rascunho (editável, só você vê)</option>
+                <option value="ativo">Publicado (trava produto, cotas e valor)</option>
               </select>
             </div>
             <div class="sm:col-span-2 lg:col-span-3">
@@ -240,8 +261,8 @@
               <input id="new-img-files" type="file" accept="image/*" multiple class="w-full bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white">
             </div>
           </div>
-          <input id="new-desc" type="text" placeholder="Descrição do produto" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm mt-3">
-          <button id="btn-criar-produto" onclick="criarProduto()" class="mt-3 bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-xs font-bold">
+          <input id="new-desc" type="text" placeholder="Descrição do produto" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
+          <button id="btn-criar-produto" onclick="criarProduto()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-xs font-bold">
             Salvar Produto
           </button>
         </div>
@@ -365,12 +386,12 @@
     </div>
   </main>
 
-  <!-- Modal Pagamento do Serviço -->
+  <!-- Modal Pagamento do Serviço (Adesão Inicial ou Taxa de Novo Lançamento) -->
   <div id="modal-pix-servico" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 no-print">
     <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <div>
-          <h3 class="text-lg font-bold text-amber-400">Pagamento do Serviço</h3>
+          <h3 id="srv-titulo-modal" class="text-lg font-bold text-amber-400">Pagamento do Serviço</h3>
           <p id="srv-desc" class="text-xs text-slate-400"></p>
         </div>
         <button onclick="fecharModalPixServico()" class="text-slate-400 hover:text-white text-sm">Fechar [X]</button>
@@ -382,7 +403,7 @@
           <span id="srv-recebedor" class="font-bold text-white">—</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-slate-400">Valor do Serviço:</span>
+          <span class="text-slate-400">Valor Estipulado (Master Admin):</span>
           <span id="srv-valor" class="font-extrabold text-emerald-400 text-sm">R$ 0,00</span>
         </div>
       </div>
@@ -396,7 +417,7 @@
       </p>
 
       <div>
-        <label class="block text-[11px] text-slate-400 mb-1">Pix Copia e Cola do Serviço</label>
+        <label class="block text-[11px] text-slate-400 mb-1">Pix Copia e Cola</label>
         <div class="flex gap-2">
           <input id="srv-pix-copia-cola" type="text" readonly class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
           <button onclick="copiarPixServico()" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-lg text-xs font-bold shrink-0">Copiar</button>
@@ -415,18 +436,26 @@
 
       <input id="edit-prod-id" type="hidden">
 
-      <div>
-        <label class="block text-xs text-slate-300 mb-1">Título do Produto</label>
-        <input id="edit-titulo" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+      <div id="aviso-produto-publicado-bloqueado" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 text-xs text-amber-200 leading-relaxed">
+        <strong>Produto já publicado:</strong> Conforme a norma do CotaClick, depois de publicado, o <strong>produto (título e descrição), a quantidade de cotas e os valores não podem ser modificados</strong>.
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Título do Produto</label>
+        <input id="edit-titulo" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
         <div>
           <label class="block text-xs text-slate-300 mb-1">Valor da Cota (R$)</label>
-          <input id="edit-valor" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+          <input id="edit-valor" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
         </div>
         <div>
-          <label class="block text-xs text-slate-300 mb-1">Data de Encerramento</label>
+          <label class="block text-xs text-slate-300 mb-1">Qtd de Cotas</label>
+          <input id="edit-qtd" type="number" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Encerramento</label>
           <input id="edit-encerramento" type="date" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
         </div>
         <div>
@@ -441,7 +470,7 @@
 
       <div>
         <label class="block text-xs text-slate-300 mb-1">Descrição</label>
-        <input id="edit-desc" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+        <input id="edit-desc" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
       </div>
 
       <div>
@@ -466,7 +495,7 @@
     const SUPABASE_KEY = 'sb_publishable_oDvab4vThZNLle5PLBsWhg_XHFDvFM-';
     const STORAGE_BUCKET = 'produtos-imagens';
     const COTACLICK_BASE_URL = 'https://cotaclick.vercel.app/';
-    const TERMO_VERSAO = '1.0';
+    const TERMO_VERSAO = '1.1';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let usuarioLogado = null;
@@ -483,6 +512,45 @@
     let cadastroEmAndamento = false;
     let cooldownAteTimestamp = 0;
     let cooldownIntervalo = null;
+
+    function obterValorAdesaoInicial() {
+      return Number(configPlataforma?.valor_servico ?? 69.90);
+    }
+
+    function obterValorTaxaNovoLancamento() {
+      const taxa = configPlataforma?.valor_taxa_lancamento ?? configPlataforma?.valor_novo_lancamento ?? configPlataforma?.valor_servico ?? 69.90;
+      return Number(taxa);
+    }
+
+    function obterLimiteLancamentosContratante() {
+      const baseInicial = 1;
+      const extrasLiberados = Number(contratanteAtual?.lancamentos_extras_liberados || 0);
+      const totalCustom = Number(contratanteAtual?.lancamentos_liberados || 0);
+      return totalCustom > 0 ? totalCustom : (baseInicial + extrasLiberados);
+    }
+
+    function contarLancamentosUtilizados() {
+      return produtos.filter(p => p.status === 'ativo' || p.status === 'concluido').length;
+    }
+
+    function atualizarIndicadorFranquiaLancamentos() {
+      const infoEl = document.getElementById('info-franquia-lancamentos');
+      const badgeEl = document.getElementById('badge-saldo-lancamentos');
+      if (!infoEl || !badgeEl) return;
+
+      const limite = obterLimiteLancamentosContratante();
+      const usados = contarLancamentosUtilizados();
+      const disponiveis = Math.max(0, limite - usados);
+
+      infoEl.innerText = `${usados} de ${limite} lançamento(s) utilizado(s) (adesão inicial dá direito a 1 lançamento)`;
+      if (disponiveis > 0) {
+        badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        badgeEl.innerText = `Disponível: ${disponiveis}`;
+      } else {
+        badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        badgeEl.innerText = `Saldo esgotado — pague a taxa de ${formatarMoeda(obterValorTaxaNovoLancamento())} para novo lançamento`;
+      }
+    }
 
     function extrairSegundosErroLimite(mensagem) {
       const texto = String(mensagem || '');
@@ -556,6 +624,8 @@
         timeStyle: 'medium'
       });
       const timestampIso = dataHoraReferencia.toISOString();
+      const valorAdesaoFmt = formatarMoeda(obterValorAdesaoInicial());
+      const valorTaxaLancFmt = formatarMoeda(obterValorTaxaNovoLancamento());
 
       return [
         `TERMO DE ADESÃO E PRESTAÇÃO DE SERVIÇOS DE ORGANIZAÇÃO DE COTAS (LEITURA PRÉVIA E ACEITE ELETRÔNICO) — VERSÃO ${TERMO_VERSAO}`,
@@ -583,19 +653,25 @@
         `Cláusula 3ª — Da Responsabilidade do Contratante`,
         `O CONTRATANTE declara ser o único responsável pela legalidade da campanha, pela veracidade das informações divulgadas aos participantes, pela realização do sorteio, pela entrega dos prêmios e pelo atendimento a eventuais participantes ou autoridades. O CONTRATANTE compromete-se a manter o PRESTADOR indene de quaisquer reclamações, demandas judiciais, administrativas ou multas decorrentes da ação promovida pelo CONTRATANTE.`,
         ``,
-        `Cláusula 4ª — Da Remuneração pelo Serviço e Rescisão`,
-        `A contratação restringe-se ao serviço descrito na Cláusula 1ª, conforme valor e condições informados na contratação do serviço, não se confundindo com participação nos valores das cotas nem com sociedade ou responsabilidade solidária sobre a campanha. O descumprimento das regras deste termo ou o uso do serviço para fins ilícitos autoriza a suspensão ou rescisão imediata pelo PRESTADOR.`,
+        `Cláusula 4ª — Da Adesão Inicial, Franquia de 1 (Um) Lançamento e Taxa de Novos Lançamentos`,
+        `Parágrafo 1º — Adesão Inicial e Direito a 1 (Um) Lançamento: O ingresso do CONTRATANTE na plataforma CotaClick está condicionado à realização do cadastro, ao aceite eletrônico deste Termo e ao pagamento da taxa de adesão inicial estipulada pelo Master Admin (atualmente ${valorAdesaoFmt}), conforme o valor vigente no momento da contratação. Após a confirmação e a liberação da conta pelo Master Admin, o CONTRATANTE terá acesso ao painel operacional e o direito a 1 (um) lançamento inicial de campanha/ação.`,
+        `Parágrafo 2º — Encerramento do Ciclo Inicial: Uma vez concluído o cadastro, efetivado o pagamento da adesão inicial e realizado o primeiro lançamento, considera-se consumida a franquia inicial de lançamento vinculada à adesão. A execução ou o encerramento desse primeiro lançamento não invalida o cadastro ativo do CONTRATANTE nem impede o acesso ao seu histórico, aos registros e aos relatórios disponíveis no sistema.`,
+        `Parágrafo 3º — Contratação de Novos Lançamentos: O CONTRATANTE já cadastrado que desejar publicar ou ativar novos lançamentos adicionais poderá fazê-lo mediante o pagamento de taxa específica por novo lançamento, cujo valor é fixado e atualizado exclusivamente pelo Master Admin (atualmente ${valorTaxaLancFmt}). A liberação de cada novo lançamento ficará sujeita ao pagamento e à confirmação da taxa vigente no momento da solicitação.`,
+        `Parágrafo 4º — Vigência dos Valores: Os valores da adesão inicial e da taxa por novo lançamento são definidos e revisados livremente pelo Master Admin, aplicando-se às novas adesões ou solicitações de lançamento realizadas a partir da atualização do respectivo valor na plataforma, sem efeito retroativo sobre lançamentos já pagos e confirmados.`,
         ``,
-        `Cláusula 5ª — Opção de Leitura Prévia, Confirmação e Adesão Automática`,
+        `Cláusula 5ª — Da Imutabilidade do Produto, Quantidade de Cotas e Valores Após a Publicação`,
+        `Fica expressamente estabelecido que, enquanto o item estiver em modo Rascunho, o CONTRATANTE poderá editar livremente seus dados. Contudo, imediatamente após a publicação da ação/campanha na plataforma, o produto (título e descrição), a quantidade de cotas e os respectivos valores tornar-se-ão definitivos e imutáveis, não podendo ser alterados pelo CONTRATANTE durante ou após a divulgação pública, garantindo a transparência e a segurança dos participantes.`,
+        ``,
+        `Cláusula 6ª — Opção de Leitura Prévia, Confirmação e Adesão Automática`,
         `Antes da confirmação definitiva do cadastro, é disponibilizada ao CONTRATANTE a opção de leitura integral deste Termo de Adesão. A adesão ocorre de forma eletrônica, livre e inequívoca no ato do cadastro na plataforma, mediante confirmação expressa de que leu e aceitou integralmente as cláusulas aqui dispostas. Após essa confirmação, o cadastro é concluído e ativado automaticamente, vinculando o CONTRATANTE às regras deste termo com plena validade entre as partes, dispensando assinatura física ou envio de via impressa. O registro eletrônico da leitura/aceite (contendo identificação do usuário, versão do termo, data e hora e demais evidências técnicas disponíveis no sistema) servirá como comprovante da contratação.`,
         ``,
-        `Cláusula 6ª — Confidencialidade`,
+        `Cláusula 7ª — Confidencialidade`,
         `As partes obrigam-se a manter sob sigilo e confidencialidade todas as informações não públicas, credenciais, dados operacionais, estratégias, listas, comunicações e informações técnicas ou comerciais a que tiverem acesso em razão deste termo, abstendo-se de utilizá-las para fins estranhos à execução do objeto aqui previsto ou divulgá-las a terceiros sem autorização prévia, salvo quando a divulgação for exigida por lei, ordem judicial ou autoridade competente. A obrigação de confidencialidade subsistirá mesmo após o encerramento da relação entre as partes.`,
         ``,
-        `Cláusula 7ª — Proteção de Dados Pessoais (LGPD)`,
+        `Cláusula 8ª — Proteção de Dados Pessoais (LGPD)`,
         `As partes comprometem-se a cumprir a Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais — LGPD) no tratamento dos dados pessoais relacionados a este termo e às operações realizadas na plataforma. Cada parte responsabiliza-se pelos dados pessoais que inserir, coletar, acessar ou administrar no âmbito de sua atuação, devendo adotar medidas de segurança técnicas e administrativas aptas a proteger os dados contra acessos não autorizados e situações ilícitas de destruição, perda, alteração ou comunicação. O CONTRATANTE declara ser o único responsável pela base legal e pela transparência perante os titulares dos dados dos participantes da sua campanha.`,
         ``,
-        `Cláusula 8ª — Foro`,
+        `Cláusula 9ª — Foro`,
         `Fica eleito o foro da comarca de Campo Grande, Estado de Mato Grosso do Sul, para dirimir quaisquer dúvidas ou controvérsias oriundas deste termo, com renúncia a qualquer outro, por mais privilegiado que seja.`
       ].join('\n');
     }
@@ -683,9 +759,9 @@
     }
 
     window.onload = async () => {
+      await carregarConfigPlataforma();
       atualizarTermoComDados();
       atualizarUIEstadoCadastro();
-      await carregarConfigPlataforma();
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
         usuarioLogado = session.user;
@@ -734,8 +810,9 @@
     async function carregarConfigPlataforma() {
       const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).single();
       configPlataforma = data || {
-        valor_servico: 49.90,
-        descricao_servico: 'Acesso ao painel de campanhas e vitrine CotaClick',
+        valor_servico: 69.90,
+        valor_taxa_lancamento: 69.90,
+        descricao_servico: 'Adesão inicial ao CotaClick (inclui 1 lançamento)',
         pix_chave: '',
         pix_recebedor: '',
         pix_cidade: 'CAMPO GRANDE'
@@ -769,12 +846,14 @@
       return crc.toString(16).toUpperCase().padStart(4, '0');
     }
 
-    function gerarPayloadPixServico() {
+    function gerarPayloadPixServico(tipo = 'adesao') {
       const chave = (configPlataforma?.pix_chave || '').replace(/[^a-zA-Z0-9@.+_-]/g, '').trim();
       const nome = limparTextoPix(configPlataforma?.pix_recebedor, 25) || 'RECEBEDOR';
       const cidade = limparTextoPix(configPlataforma?.pix_cidade, 15) || 'CAMPO GRANDE';
-      const valorStr = Number(configPlataforma?.valor_servico || 0).toFixed(2);
-      const txid = limparTextoPix(`SRV${(contratanteAtual?.slug || 'CONTRA').slice(0, 15)}`, 25) || 'SERVICO1';
+      const valorNumerico = tipo === 'novo_lancamento' ? obterValorTaxaNovoLancamento() : obterValorAdesaoInicial();
+      const valorStr = Number(valorNumerico || 0).toFixed(2);
+      const prefixo = tipo === 'novo_lancamento' ? 'LNC' : 'ADS';
+      const txid = limparTextoPix(`${prefixo}${(contratanteAtual?.slug || 'CONTRA').slice(0, 15)}`, 25) || 'SERVICO1';
 
       const gui = emvField('00', 'br.gov.bcb.pix');
       const keyField = emvField('01', chave);
@@ -797,13 +876,21 @@
       return `${semCrc}${crc16Ccitt(semCrc)}`;
     }
 
-    async function abrirModalPixServico() {
+    async function abrirModalPixServico(tipo = 'adesao') {
       await carregarConfigPlataforma();
       const temChave = Boolean((configPlataforma?.pix_chave || '').trim());
+      const isNovoLancamento = tipo === 'novo_lancamento';
 
-      document.getElementById('srv-desc').innerText = configPlataforma?.descricao_servico || 'Contratação do serviço';
+      document.getElementById('srv-titulo-modal').innerText = isNovoLancamento
+        ? 'Taxa para Novo Lançamento'
+        : 'Pagamento da Adesão Inicial';
+      document.getElementById('srv-desc').innerText = isNovoLancamento
+        ? 'Pagamento de taxa para liberar +1 lançamento adicional na sua conta já cadastrada'
+        : (configPlataforma?.descricao_servico || 'Adesão inicial ao CotaClick (direito a 1 lançamento)');
       document.getElementById('srv-recebedor').innerText = configPlataforma?.pix_recebedor || 'Não configurado';
-      document.getElementById('srv-valor').innerText = formatarMoeda(configPlataforma?.valor_servico);
+      document.getElementById('srv-valor').innerText = formatarMoeda(
+        isNovoLancamento ? obterValorTaxaNovoLancamento() : obterValorAdesaoInicial()
+      );
       document.getElementById('srv-aviso-chave').classList.toggle('hidden', temChave);
 
       const qrBox = document.getElementById('srv-qr-box');
@@ -811,7 +898,7 @@
       qrContainer.innerHTML = '';
 
       if (temChave) {
-        const payload = gerarPayloadPixServico();
+        const payload = gerarPayloadPixServico(tipo);
         document.getElementById('srv-pix-copia-cola').value = payload;
         qrBox.classList.remove('hidden');
         if (typeof QRCode !== 'undefined') {
@@ -840,7 +927,7 @@
       input.select();
       input.setSelectionRange(0, 99999);
       navigator.clipboard?.writeText(input.value);
-      alert('Pix Copia e Cola do serviço copiado!');
+      alert('Pix Copia e Cola copiado!');
     }
 
     function gerarSlugUnico(nome, userId) {
@@ -911,7 +998,7 @@
         if (!user) throw new Error('Conta criada. Verifique seu e-mail para confirmar e fazer login.');
 
         if (!authData.session) {
-          alert('Cadastro enviado! Confirme seu e-mail caso solicitado e faça login para ver o QR Code Pix.');
+          alert('Cadastro enviado! Confirme seu e-mail caso solicitado e faça login para ver o QR Code Pix da adesão inicial.');
           alternarModoAcesso('login');
           return;
         }
@@ -976,7 +1063,7 @@
         contratanteAtual = contrCriado;
 
         await mostrarPainelLogado();
-        await abrirModalPixServico();
+        await abrirModalPixServico('adesao');
       } catch (err) {
         alert('Erro no cadastro: ' + formatarErroCadastro(err));
       } finally {
@@ -1049,6 +1136,7 @@
 
       atualizarBannerAutorizacao();
       atualizarLinkVitrine();
+      atualizarIndicadorFranquiaLancamentos();
     }
 
     function atualizarBannerAutorizacao() {
@@ -1066,7 +1154,7 @@
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-emerald-500 text-slate-950';
         badge.innerText = 'AUTORIZADO PARA O PÚBLICO';
         titulo.innerText = 'Sua vitrine CotaClick está liberada para o público';
-        desc.innerText = 'Os produtos marcados como Publicado já aparecem no link exclusivo da sua conta.';
+        desc.innerText = 'Sua adesão inicial inclui 1 lançamento. Para novos lançamentos, pague a taxa estipulada pelo Master Admin.';
       } else if (suspenso) {
         banner.className = 'rounded-xl p-4 border border-rose-500/40 bg-rose-500/10 space-y-4 no-print';
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-rose-600 text-white';
@@ -1078,7 +1166,7 @@
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-amber-400 text-slate-950';
         badge.innerText = 'MODO RASCUNHO (AGUARDANDO AUTORIZAÇÃO)';
         titulo.innerText = 'Apenas você pode visualizar seus rascunhos no momento';
-        desc.innerText = 'Realize o pagamento do serviço via QR Code Pix. Após autorização, sua vitrine ficará pública.';
+        desc.innerText = `Realize o pagamento da adesão inicial (${formatarMoeda(obterValorAdesaoInicial())}) via QR Code Pix para liberar sua conta e seu 1º lançamento.`;
       }
     }
 
@@ -1211,6 +1299,7 @@
         produtoAtual = null;
       }
 
+      atualizarIndicadorFranquiaLancamentos();
       preencherSeletorFoco();
       preencherFiltroCampanhasRelatorio();
       renderizarListaProdutosAdmin();
@@ -1257,6 +1346,20 @@
       return urls;
     }
 
+    function verificarPermissaoNovoLancamento() {
+      const limite = obterLimiteLancamentosContratante();
+      const usados = contarLancamentosUtilizados();
+      if (usados >= limite) {
+        alert(
+          `Você já utilizou ${usados} de ${limite} lançamento(s) liberado(s). ` +
+          `Para publicar um novo lançamento, realize o pagamento da taxa de ${formatarMoeda(obterValorTaxaNovoLancamento())} estipulada pelo Master Admin.`
+        );
+        abrirModalPixServico('novo_lancamento');
+        return false;
+      }
+      return true;
+    }
+
     async function criarProduto() {
       if (!contratanteAtual) {
         return alert('Perfil de contratante não encontrado para este login.');
@@ -1272,6 +1375,14 @@
 
       if (!titulo || !arquivos || arquivos.length === 0 || !valor_numero || !total_numeros) {
         return alert('Preencha título, pelo menos uma foto, valor da cota e quantidade de números.');
+      }
+
+      if (status === 'ativo') {
+        if (!verificarPermissaoNovoLancamento()) return;
+        const confirmouPublicacao = confirm(
+          'Atenção: Depois de publicado, o produto (título e descrição), a quantidade de cotas e os valores NÃO poderão mais ser modificados. Deseja publicar agora?'
+        );
+        if (!confirmouPublicacao) return;
       }
 
       const btn = document.getElementById('btn-criar-produto');
@@ -1322,7 +1433,7 @@
         document.getElementById('new-desc').value = '';
 
         if (inserido) produtoAtual = inserido;
-        alert(status === 'rascunho' ? 'Rascunho salvo (visível apenas para você)!' : 'Produto salvo!');
+        alert(status === 'rascunho' ? 'Rascunho salvo (visível apenas para você)!' : 'Produto publicado! Produto, quantidade de cotas e valores agora estão bloqueados para alteração.');
         await carregarProdutos();
         await carregarReservasAdmin();
       } catch (err) {
@@ -1347,11 +1458,12 @@
 
       produtos.forEach(p => {
         const fotos = obterFotosProduto(p);
-        let badgeTexto = 'RASCUNHO (PRIVADO)';
+        const isRascunho = p.status === 'rascunho';
+        let badgeTexto = 'RASCUNHO (EDITÁVEL)';
         let badgeCor = 'text-sky-400';
 
         if (p.status === 'ativo') {
-          badgeTexto = vitrinePublicaAtiva ? 'PUBLICADO' : 'PUBLICADO (AGUARDA AUTORIZAÇÃO)';
+          badgeTexto = vitrinePublicaAtiva ? 'PUBLICADO (BLOQUEADO P/ EDIÇÃO)' : 'PUBLICADO (AGUARDA AUTORIZAÇÃO)';
           badgeCor = vitrinePublicaAtiva ? 'text-emerald-400' : 'text-amber-400';
         } else if (p.status === 'concluido') {
           badgeTexto = 'CONCLUÍDO';
@@ -1372,12 +1484,12 @@
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button onclick="compartilharCotaWhatsApp('${p.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-2.5 py-1 rounded font-extrabold">WhatsApp Cota</button>
-            <button onclick="abrirModalEditar('${p.id}')" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded font-bold">Editar</button>
-            ${p.status === 'rascunho'
+            <button onclick="abrirModalEditar('${p.id}')" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded font-bold">${isRascunho ? 'Editar' : 'Detalhes / Fotos'}</button>
+            ${isRascunho
               ? `<button onclick="alterarStatusProduto('${p.id}', 'ativo')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold">Publicar</button>`
-              : `<button onclick="alterarStatusProduto('${p.id}', 'rascunho')" class="bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1 rounded font-bold">Mover p/ Rascunho</button>`
+              : `<span class="bg-slate-800 text-slate-400 px-2.5 py-1 rounded font-semibold border border-slate-700">Publicado (Fixo)</span>`
             }
-            <button onclick="excluirProduto('${p.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded font-bold">Excluir</button>
+            ${isRascunho ? `<button onclick="excluirProduto('${p.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded font-bold">Excluir</button>` : ''}
           </div>
         `;
         container.appendChild(row);
@@ -1385,6 +1497,21 @@
     }
 
     async function alterarStatusProduto(id, novoStatus) {
+      const prodAlvo = produtos.find(item => item.id === id);
+      if (!prodAlvo) return;
+
+      if (prodAlvo.status !== 'rascunho' && novoStatus === 'rascunho') {
+        return alert('Depois de publicado, o produto não pode retornar para rascunho.');
+      }
+
+      if (novoStatus === 'ativo') {
+        if (!verificarPermissaoNovoLancamento()) return;
+        const confirmarPub = confirm(
+          'Atenção: Depois de publicado, o produto (título e descrição), a quantidade de cotas e os valores NÃO poderão mais ser modificados. Confirmar publicação?'
+        );
+        if (!confirmarPub) return;
+      }
+
       const { error } = await sb
         .from('produtos')
         .update({ status: novoStatus, ativo: novoStatus === 'ativo' })
@@ -1420,13 +1547,30 @@
     function abrirModalEditar(id) {
       const p = produtos.find(item => item.id === id);
       if (!p) return;
+
+      const jaPublicado = p.status === 'ativo' || p.status === 'concluido';
+
       document.getElementById('edit-prod-id').value = p.id;
       document.getElementById('edit-titulo').value = p.titulo || '';
       document.getElementById('edit-valor').value = p.valor_numero || 0;
+      document.getElementById('edit-qtd').value = p.total_numeros || 0;
       document.getElementById('edit-encerramento').value = p.data_encerramento ? String(p.data_encerramento).split('T')[0] : '';
       document.getElementById('edit-status').value = p.status || 'rascunho';
       document.getElementById('edit-desc').value = p.descricao || '';
       document.getElementById('edit-img-files').value = '';
+
+      // Bloqueia edição de produto (título e descrição), quantidade de cotas e valores após publicação
+      document.getElementById('edit-titulo').disabled = jaPublicado;
+      document.getElementById('edit-valor').disabled = jaPublicado;
+      document.getElementById('edit-qtd').disabled = jaPublicado;
+      document.getElementById('edit-desc').disabled = jaPublicado;
+      document.getElementById('aviso-produto-publicado-bloqueado').classList.toggle('hidden', !jaPublicado);
+
+      const selectStatus = document.getElementById('edit-status');
+      Array.from(selectStatus.options).forEach(opt => {
+        if (opt.value === 'rascunho') opt.disabled = jaPublicado;
+      });
+
       fotosEdicaoAtuais = obterFotosProduto(p);
       renderizarFotosEdicao();
       document.getElementById('modal-editar-produto').classList.remove('hidden');
@@ -1438,14 +1582,34 @@
 
     async function salvarEdicaoProduto() {
       const id = document.getElementById('edit-prod-id').value;
-      const titulo = document.getElementById('edit-titulo').value.trim();
-      const valor_numero = parseFloat(document.getElementById('edit-valor').value);
+      const prodOriginal = produtos.find(item => item.id === id);
+      if (!prodOriginal) return;
+
+      const jaPublicado = prodOriginal.status === 'ativo' || prodOriginal.status === 'concluido';
+
+      const titulo = jaPublicado ? prodOriginal.titulo : document.getElementById('edit-titulo').value.trim();
+      const valor_numero = jaPublicado ? Number(prodOriginal.valor_numero) : parseFloat(document.getElementById('edit-valor').value);
+      const total_numeros = jaPublicado ? Number(prodOriginal.total_numeros) : parseInt(document.getElementById('edit-qtd').value, 10);
+      const descricao = jaPublicado ? (prodOriginal.descricao || '') : document.getElementById('edit-desc').value.trim();
       const data_encerramento = document.getElementById('edit-encerramento').value || null;
       const status = document.getElementById('edit-status').value;
-      const descricao = document.getElementById('edit-desc').value.trim();
       const arquivosNovos = document.getElementById('edit-img-files').files;
 
-      if (!titulo || isNaN(valor_numero)) return alert('Informe título e valor da cota.');
+      if (jaPublicado && status === 'rascunho') {
+        return alert('Depois de publicado, o produto não pode retornar para rascunho.');
+      }
+
+      if (!jaPublicado && prodOriginal.status === 'rascunho' && status === 'ativo') {
+        if (!verificarPermissaoNovoLancamento()) return;
+        const confirmarPub = confirm(
+          'Atenção: Depois de publicado, o produto (título e descrição), a quantidade de cotas e os valores NÃO poderão mais ser modificados. Confirmar publicação?'
+        );
+        if (!confirmarPub) return;
+      }
+
+      if (!titulo || isNaN(valor_numero) || isNaN(total_numeros) || total_numeros <= 0) {
+        return alert('Informe título, quantidade de cotas e valor da cota válidos.');
+      }
 
       const btn = document.getElementById('btn-salvar-edicao');
       btn.disabled = true;
@@ -1456,15 +1620,24 @@
         const listaFinalFotos = [...fotosEdicaoAtuais, ...urlsNovas].filter(Boolean);
         if (listaFinalFotos.length === 0) throw new Error('O produto precisa de ao menos uma foto.');
 
-        const payloadUpdate = {
-          titulo,
-          valor_numero,
-          descricao,
-          status,
-          ativo: status === 'ativo',
-          imagem_url: listaFinalFotos[0],
-          imagens_url: listaFinalFotos
-        };
+        const payloadUpdate = jaPublicado
+          ? {
+              status: status === 'rascunho' ? prodOriginal.status : status,
+              ativo: status === 'ativo',
+              imagem_url: listaFinalFotos[0],
+              imagens_url: listaFinalFotos
+            }
+          : {
+              titulo,
+              valor_numero,
+              total_numeros,
+              descricao,
+              status,
+              ativo: status === 'ativo',
+              imagem_url: listaFinalFotos[0],
+              imagens_url: listaFinalFotos
+            };
+
         if (data_encerramento) {
           payloadUpdate.data_encerramento = data_encerramento;
         }
@@ -1485,7 +1658,7 @@
 
         if (error) throw error;
         fecharModalEditar();
-        alert('Produto atualizado!');
+        alert(jaPublicado ? 'Atualizações permitidas salvas (produto, cotas e valores mantidos bloqueados).' : 'Produto atualizado!');
         await carregarProdutos();
         await carregarReservasAdmin();
       } catch (err) {
@@ -1497,7 +1670,11 @@
     }
 
     async function excluirProduto(id) {
-      if (!confirm('Excluir este produto?')) return;
+      const p = produtos.find(item => item.id === id);
+      if (p && p.status !== 'rascunho') {
+        return alert('Produtos já publicados não podem ser excluídos pelo painel do contratante.');
+      }
+      if (!confirm('Excluir este rascunho?')) return;
       const { error } = await sb.from('produtos').delete().eq('id', id);
       if (error) return alert('Erro ao excluir: ' + error.message);
       if (produtoAtual && produtoAtual.id === id) produtoAtual = null;
