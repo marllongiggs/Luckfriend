@@ -31,7 +31,7 @@
           </span>
           <h1 class="text-xl font-bold text-white tracking-tight">Painel do Operador Contratante</h1>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Monte seus rascunhos, configure seu Pix e acompanhe seu plano e liberação</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Gerencie seus rascunhos, seu Pix, seu plano e seus cotistas</p>
       </div>
       <div class="flex items-center gap-2">
         <a id="link-vitrine-contratante" href="https://cotaclick.vercel.app/" target="_blank" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg text-white font-semibold">
@@ -48,16 +48,14 @@
     <!-- Acesso: Anúncio dos Planos, Login ou Cadastro de Novo Contratante -->
     <div id="tela-acesso" class="max-w-3xl mx-auto mt-6 space-y-5 no-print">
 
-      <!-- Anúncio Público dos Planos na Página Inicial (sem citar Master Admin) -->
+      <!-- Anúncio dos Planos na Página Inicial -->
       <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded">
-              Planos por Faixa de Campanha
-            </span>
-            <h2 class="text-base font-bold text-white mt-1">Escolha o plano de acordo com o valor total da sua campanha</h2>
-            <p class="text-xs text-slate-400">Cada plano contratado libera 1 lançamento e possui limite máximo de valor permitido para o anúncio.</p>
-          </div>
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded">
+            Planos
+          </span>
+          <h2 class="text-base font-bold text-white mt-1">Planos por valor da campanha</h2>
+          <p class="text-xs text-slate-400">Cada plano libera 1 campanha e define o valor máximo permitido para o anúncio.</p>
         </div>
 
         <div id="vitrine-planos-inicial" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1"></div>
@@ -168,12 +166,12 @@
             <p id="desc-status-conta" class="text-xs text-slate-300 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap gap-2 items-center">
-            <select id="seletor-plano-contratacao" onchange="atualizarBotaoPlanoSelecionado()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white font-semibold"></select>
+            <select id="seletor-plano-contratacao" onchange="atualizarBotaoPlanoSelecionado()" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white font-semibold"></select>
             <button id="btn-pix-adesao-inicial" onclick="abrirModalPixServico('adesao')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
-              Pix do Plano
+              Pagar Plano
             </button>
             <button id="btn-taxa-novo-lancamento" onclick="abrirModalPixServico('novo_lancamento')" class="hidden bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
-              Contratar Novo Plano
+              Novo Plano
             </button>
           </div>
         </div>
@@ -181,17 +179,17 @@
         <!-- Resumo do Plano e Limite de Valor do Anúncio -->
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div>
-            <span class="text-slate-400">Plano e Limite do Anúncio:</span>
-            <strong id="info-franquia-lancamentos" class="text-white ml-1">Aguardando confirmação do plano</strong>
+            <span class="text-slate-400">Limite da campanha:</span>
+            <strong id="info-franquia-lancamentos" class="text-white ml-1">—</strong>
           </div>
           <span id="badge-saldo-lancamentos" class="px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-            Aguardando plano
+            —
           </span>
         </div>
 
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs">
-            <span class="text-slate-400 block">Link exclusivo da sua vitrine CotaClick (visível ao público após autorização):</span>
+            <span class="text-slate-400 block">Link da sua vitrine:</span>
             <span id="texto-link-vitrine" class="font-bold text-emerald-400 break-all"></span>
           </div>
           <button onclick="copiarLinkVitrine()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
@@ -262,7 +260,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-bold text-sm text-slate-200">Criar Produto (Rascunho ou Publicado)</h3>
             <span class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded">
-              Valor total do anúncio (cota × qtd) não pode ultrapassar o limite do plano contratado; após publicado, fica bloqueado.
+              Valor total (cota × qtd) não pode passar do limite do plano; após publicado, fica bloqueado.
             </span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -468,15 +466,15 @@
           <span id="srv-recebedor" class="font-bold text-white">—</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-slate-400">Plano Selecionado:</span>
+          <span class="text-slate-400">Plano:</span>
           <span id="srv-plano-nome" class="font-bold text-sky-300">—</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-slate-400">Limite do Anúncio:</span>
+          <span class="text-slate-400">Limite da campanha:</span>
           <span id="srv-limite-anuncio" class="font-bold text-amber-300">R$ 0,00</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-slate-400">Valor do Plano:</span>
+          <span class="text-slate-400">Valor do plano:</span>
           <span id="srv-valor" class="font-extrabold text-emerald-400 text-sm">R$ 0,00</span>
         </div>
       </div>
@@ -510,7 +508,7 @@
       <input id="edit-prod-id" type="hidden">
 
       <div id="aviso-produto-publicado-bloqueado" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 text-xs text-amber-200 leading-relaxed">
-        <strong>Produto já publicado:</strong> Conforme a norma do CotaClick, depois de publicado, o <strong>produto (título e descrição), a quantidade de cotas e os valores não podem ser modificados</strong>.
+        <strong>Produto já publicado:</strong> Depois de publicado, o <strong>produto (título e descrição), a quantidade de cotas e os valores não podem ser modificados</strong>.
       </div>
 
       <div>
@@ -600,7 +598,6 @@
       return Number.isFinite(num) ? num : NaN;
     }
 
-    // Catálogo dos 4 planos por faixa de valor da campanha (valores de contratação estipulados no painel admin)
     function obterCatalogoPlanos() {
       const p150 = normalizarValorNumerico(configPlataforma?.plano_150_valor);
       const p300 = normalizarValorNumerico(configPlataforma?.plano_300_valor);
@@ -611,32 +608,32 @@
       return [
         {
           id: 'faixa_1_150',
-          nome: 'Plano R$ 1,00 a R$ 150,00',
-          faixaTexto: 'Campanhas de R$ 1,00 a R$ 150,00',
+          nome: 'Até R$ 150,00',
+          faixaTexto: 'Até R$ 150,00',
           valorPlano: Number.isNaN(p150) ? 29.90 : p150,
           limiteAnuncio: 150.00,
           lancamentosPorPlano: 1
         },
         {
           id: 'faixa_150_300',
-          nome: 'Plano R$ 150,01 a R$ 300,00',
-          faixaTexto: 'Campanhas de R$ 150,01 a R$ 300,00',
+          nome: 'R$ 150,01 a R$ 300,00',
+          faixaTexto: 'R$ 150,01 a R$ 300,00',
           valorPlano: Number.isNaN(p300) ? 49.90 : p300,
           limiteAnuncio: 300.00,
           lancamentosPorPlano: 1
         },
         {
           id: 'faixa_300_500',
-          nome: 'Plano R$ 300,01 a R$ 500,00',
-          faixaTexto: 'Campanhas de R$ 300,01 a R$ 500,00',
+          nome: 'R$ 300,01 a R$ 500,00',
+          faixaTexto: 'R$ 300,01 a R$ 500,00',
           valorPlano: Number.isNaN(p500) ? 79.90 : p500,
           limiteAnuncio: 500.00,
           lancamentosPorPlano: 1
         },
         {
           id: 'faixa_acima_500',
-          nome: 'Plano Acima de R$ 500,00',
-          faixaTexto: 'Campanhas acima de R$ 500,00',
+          nome: 'Acima de R$ 500,00',
+          faixaTexto: 'Acima de R$ 500,00',
           valorPlano: Number.isNaN(pAcima) ? 119.90 : pAcima,
           limiteAnuncio: Number.isNaN(limiteAcima) || limiteAcima <= 500 ? 5000.00 : limiteAcima,
           lancamentosPorPlano: 1
@@ -669,16 +666,16 @@
           const card = document.createElement('div');
           card.className = 'bg-slate-950/90 border border-slate-800 hover:border-emerald-500/40 rounded-xl p-3.5 flex flex-col justify-between gap-3 transition';
           card.innerHTML = `
-            <div class="space-y-1.5">
+            <div class="space-y-1">
               <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block">Plano ${idx + 1}</span>
-              <h3 class="text-xs font-extrabold text-white leading-snug">${plano.faixaTexto}</h3>
-              <p class="text-[11px] text-slate-400">Valor do anúncio até <strong class="text-amber-300">${formatarMoeda(plano.limiteAnuncio)}</strong></p>
-              <p class="text-[11px] text-slate-400">Inclui <strong class="text-slate-200">1 lançamento</strong></p>
+              <h3 class="text-sm font-extrabold text-white">${plano.faixaTexto}</h3>
+              <p class="text-[11px] text-slate-400">Limite da campanha: <strong class="text-amber-300">${formatarMoeda(plano.limiteAnuncio)}</strong></p>
+              <p class="text-[11px] text-slate-400">1 lançamento por plano</p>
             </div>
             <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
               <span class="text-sm font-extrabold text-emerald-400">${formatarMoeda(plano.valorPlano)}</span>
               <button type="button" onclick="escolherPlanoNoCadastro('${plano.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg text-[11px]">
-                Selecionar
+                Escolher
               </button>
             </div>
           `;
@@ -692,7 +689,7 @@
         planos.forEach(plano => {
           const opt = document.createElement('option');
           opt.value = plano.id;
-          opt.textContent = `${plano.faixaTexto} — Plano ${formatarMoeda(plano.valorPlano)} (limite anúncio ${formatarMoeda(plano.limiteAnuncio)})`;
+          opt.textContent = `${plano.faixaTexto} — ${formatarMoeda(plano.valorPlano)}`;
           selectCad.appendChild(opt);
         });
         if (valorAnterior && planos.some(p => p.id === valorAnterior)) {
@@ -706,7 +703,7 @@
         planos.forEach(plano => {
           const opt = document.createElement('option');
           opt.value = plano.id;
-          opt.textContent = `${plano.faixaTexto} (${formatarMoeda(plano.valorPlano)} • até ${formatarMoeda(plano.limiteAnuncio)})`;
+          opt.textContent = `${plano.faixaTexto} (${formatarMoeda(plano.valorPlano)})`;
           if (opt.value === atualId) opt.selected = true;
           selectPainel.appendChild(opt);
         });
@@ -727,7 +724,7 @@
       const plano = obterPlanoContratadoAtual();
       const btn = document.getElementById('btn-pix-adesao-inicial');
       if (btn && plano) {
-        btn.innerText = `Pix Plano (${formatarMoeda(plano.valorPlano)})`;
+        btn.innerText = `Pagar Plano (${formatarMoeda(plano.valorPlano)})`;
       }
       atualizarIndicadorFranquiaLancamentos();
     }
@@ -764,9 +761,9 @@
       const plano = obterPlanoContratadoAtual();
 
       if (!adesaoInicialJaPaga()) {
-        infoEl.innerText = `${plano.faixaTexto} • Limite máximo do anúncio: ${formatarMoeda(plano.limiteAnuncio)} (1 lançamento)`;
+        infoEl.innerText = `Até ${formatarMoeda(plano.limiteAnuncio)} • 1 lançamento`;
         badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        badgeEl.innerText = `Aguardando pagamento do plano (${formatarMoeda(plano.valorPlano)})`;
+        badgeEl.innerText = `Pendente: ${formatarMoeda(plano.valorPlano)}`;
         return;
       }
 
@@ -774,13 +771,13 @@
       const usados = contarLancamentosUtilizados();
       const disponiveis = Math.max(0, limite - usados);
 
-      infoEl.innerText = `${plano.faixaTexto} • Limite anúncio: ${formatarMoeda(plano.limiteAnuncio)} • ${usados} de ${limite} lançamento(s) utilizado(s)`;
+      infoEl.innerText = `Até ${formatarMoeda(plano.limiteAnuncio)} • ${usados} de ${limite} lançamento(s) usado(s)`;
       if (disponiveis > 0) {
         badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        badgeEl.innerText = `Disponível: ${disponiveis} (até ${formatarMoeda(plano.limiteAnuncio)})`;
+        badgeEl.innerText = `${disponiveis} disponível`;
       } else {
         badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        badgeEl.innerText = 'Lançamento utilizado — contrate um novo plano para lançar novamente';
+        badgeEl.innerText = 'Sem lançamento livre';
       }
     }
 
@@ -796,9 +793,8 @@
         return {
           ok: false,
           mensagem:
-            `O valor total do anúncio (${formatarMoeda(valorTotalAnuncio)}) ultrapassa o limite do seu plano contratado ` +
-            `(${plano.faixaTexto}, máximo de ${formatarMoeda(plano.limiteAnuncio)}). ` +
-            `Ajuste o valor/quantidade de cotas ou contrate um plano compatível.`
+            `O valor da campanha (${formatarMoeda(valorTotalAnuncio)}) ultrapassa o limite do seu plano ` +
+            `(${plano.faixaTexto}, máximo de ${formatarMoeda(plano.limiteAnuncio)}).`
         };
       }
 
@@ -869,7 +865,7 @@
         telefone: (document.getElementById('cad-telefone')?.value || '').trim() || '[Não informado]',
         email: (document.getElementById('cad-email')?.value || '').trim() || '[Não informado]',
         endereco: (document.getElementById('cad-endereco')?.value || '').trim() || '[Não informado]',
-        plano_texto: `${planoSel.faixaTexto} — Plano ${formatarMoeda(planoSel.valorPlano)} (limite anúncio ${formatarMoeda(planoSel.limiteAnuncio)})`
+        plano_texto: `${planoSel.faixaTexto} — Plano ${formatarMoeda(planoSel.valorPlano)} (limite ${formatarMoeda(planoSel.limiteAnuncio)})`
       };
     }
 
@@ -1041,7 +1037,10 @@
     }
 
     function formatarMoeda(valor) {
-      return `R$ ${Number(valor || 0).toFixed(2).replace('.', ',')}`;
+      return Number(valor || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
     }
 
     function formatarNumeroComTotal(num, totalNumeros) {
@@ -1188,7 +1187,7 @@
         ? 'Contratar Novo Plano'
         : 'Pagamento do Plano';
       document.getElementById('srv-desc').innerText =
-        `${planoSelecionado.faixaTexto} • 1 lançamento • Limite do anúncio: ${formatarMoeda(planoSelecionado.limiteAnuncio)}`;
+        `${planoSelecionado.faixaTexto} • 1 lançamento • Limite ${formatarMoeda(planoSelecionado.limiteAnuncio)}`;
       document.getElementById('srv-recebedor').innerText = configPlataforma?.pix_recebedor || 'Não configurado';
       document.getElementById('srv-plano-nome').innerText = planoSelecionado.faixaTexto;
       document.getElementById('srv-limite-anuncio').innerText = formatarMoeda(planoSelecionado.limiteAnuncio);
@@ -1290,7 +1289,7 @@
         telefone,
         email,
         endereco: endereco || '[Não informado]',
-        plano_texto: `${planoEscolhido.faixaTexto} — Plano ${formatarMoeda(planoEscolhido.valorPlano)} (limite anúncio ${formatarMoeda(planoEscolhido.limiteAnuncio)})`
+        plano_texto: `${planoEscolhido.faixaTexto} — Plano ${formatarMoeda(planoEscolhido.valorPlano)} (limite ${formatarMoeda(planoEscolhido.limiteAnuncio)})`
       }, momentoAceite);
 
       try {
@@ -1482,21 +1481,21 @@
       if (autorizado) {
         banner.className = 'rounded-xl p-4 border border-emerald-500/40 bg-emerald-500/10 space-y-4 no-print';
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-emerald-500 text-slate-950';
-        badge.innerText = `PLANO ATIVO: ${plano.faixaTexto}`;
-        titulo.innerText = 'Sua vitrine CotaClick está liberada para o público';
-        desc.innerText = `Limite máximo do anúncio no seu plano: ${formatarMoeda(plano.limiteAnuncio)} (1 lançamento por plano).`;
+        badge.innerText = `PLANO: ${plano.faixaTexto}`;
+        titulo.innerText = 'Vitrine liberada para o público';
+        desc.innerText = `Limite da campanha: ${formatarMoeda(plano.limiteAnuncio)} • 1 lançamento por plano.`;
       } else if (suspenso) {
         banner.className = 'rounded-xl p-4 border border-rose-500/40 bg-rose-500/10 space-y-4 no-print';
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-rose-600 text-white';
         badge.innerText = 'CONTA SUSPENSA';
         titulo.innerText = 'Vitrine pública bloqueada';
-        desc.innerText = 'Você ainda pode acessar seu painel e rascunhos privados, mas a vitrine pública permanece oculta.';
+        desc.innerText = 'Você ainda pode acessar seus rascunhos privados, mas a vitrine pública permanece oculta.';
       } else {
         banner.className = 'rounded-xl p-4 border border-amber-500/40 bg-amber-500/10 space-y-4 no-print';
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-amber-400 text-slate-950';
-        badge.innerText = 'AGUARDANDO PAGAMENTO DO PLANO';
-        titulo.innerText = 'Apenas você pode visualizar seus rascunhos no momento';
-        desc.innerText = `Realize o pagamento via QR Code Pix do plano selecionado (${plano.faixaTexto} — ${formatarMoeda(plano.valorPlano)}) para liberar seu lançamento (limite de ${formatarMoeda(plano.limiteAnuncio)}).`;
+        badge.innerText = `AGUARDANDO PAGAMENTO • ${plano.faixaTexto}`;
+        titulo.innerText = 'Pagamento do plano pendente';
+        desc.innerText = `Pague ${formatarMoeda(plano.valorPlano)} via Pix para liberar seu lançamento (limite de ${formatarMoeda(plano.limiteAnuncio)}).`;
       }
     }
 
@@ -1857,17 +1856,14 @@
     function verificarPermissaoNovoLancamento() {
       const plano = obterPlanoContratadoAtual();
       if (!adesaoInicialJaPaga()) {
-        alert(`Conclua primeiro o pagamento do plano (${plano.faixaTexto}) para liberar seu lançamento.`);
+        alert(`Pague o plano (${plano.faixaTexto}) para liberar seu lançamento.`);
         abrirModalPixServico('adesao');
         return false;
       }
       const limite = obterLimiteLancamentosContratante();
       const usados = contarLancamentosUtilizados();
       if (usados >= limite) {
-        alert(
-          `Você já utilizou ${usados} de ${limite} lançamento(s) do seu plano. ` +
-          `Para publicar um novo lançamento, contrate um novo plano.`
-        );
+        alert('Você já usou o lançamento deste plano. Contrate um novo plano para lançar novamente.');
         abrirModalPixServico('novo_lancamento');
         return false;
       }
