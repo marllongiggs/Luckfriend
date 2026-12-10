@@ -18,7 +18,7 @@
           </span>
           <h1 class="text-xl font-bold text-white tracking-tight">Controle Geral — CotaClick</h1>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Configure taxas e Pix, autorize contratantes e gerencie todas as publicações</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Configure taxas e Pix, aprove solicitações de novo lançamento e gerencie publicações</p>
       </div>
       <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold">
         Sair
@@ -39,6 +39,26 @@
 
     <!-- Conteúdo Master -->
     <div id="painel-master" class="hidden space-y-6">
+
+      <!-- Solicitações de Taxa de Novo Lançamento -->
+      <section class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-base font-bold text-amber-400">Solicitações de Novo Lançamento</h2>
+            <p class="text-[11px] text-slate-400">Contratantes que geraram/pagaram a taxa de novo lançamento aguardam aqui para aprovar (+1 anúncio) ou recusar.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="filtro-status-solicitacao" onchange="renderizarSolicitacoesMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
+              <option value="pendente">Pendentes</option>
+              <option value="todos">Todas</option>
+              <option value="aprovado">Aprovadas</option>
+              <option value="recusado">Recusadas</option>
+            </select>
+            <button onclick="carregarSolicitacoesMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
+          </div>
+        </div>
+        <div id="lista-solicitacoes-master" class="space-y-2.5"></div>
+      </section>
 
       <!-- Configuração de Taxas e Recebimento Pix da Plataforma -->
       <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
@@ -118,9 +138,52 @@
 
     let contratantes = [];
     let todosProdutosMaster = [];
+    let solicitacoesMaster = [];
 
     function formatarMoeda(v) {
       return `R$ ${Number(v || 0).toFixed(2).replace('.', ',')}`;
+    }
+
+    function lerTodasSolicitacoesLocais() {
+      const resultado = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('cotaclick_solicitacoes_lanc_')) {
+            const arr = JSON.parse(localStorage.getItem(k) || '[]');
+            if (Array.isArray(arr)) resultado.push(...arr);
+          }
+        }
+      } catch (_) {}
+      return resultado;
+    }
+
+    function atualizarSolicitacaoLocalPorId(solicitacaoId, novoStatus, motivoRecusa = null) {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('cotaclick_solicitacoes_lanc_')) {
+            const arr = JSON.parse(localStorage.getItem(k) || '[]');
+            if (!Array.isArray(arr)) continue;
+            let alterou = false;
+            const atualizada = arr.map(item => {
+              if (String(item.id) === String(solicitacaoId)) {
+                alterou = true;
+                return {
+                  ...item,
+                  status: novoStatus,
+                  motivo_recusa: motivoRecusa,
+                  atualizado_em: new Date().toISOString()
+                };
+              }
+              return item;
+            });
+            if (alterou) {
+              localStorage.setItem(k, JSON.stringify(atualizada));
+            }
+          }
+        }
+      } catch (_) {}
     }
 
     window.onload = async () => {
@@ -150,7 +213,143 @@
 
       await carregarConfigMaster();
       await carregarContratantes();
+      await carregarSolicitacoesMaster();
       await carregarProdutosMaster();
+    }
+
+    async function carregarSolicitacoesMaster() {
+      const locais = lerTodasSolicitacoesLocais();
+      let banco = [];
+
+      try {
+        const { data, error } = await sb
+          .from('solicitacoes_lancamento')
+          .select('*')
+          .order('criado_em', { ascending: false });
+
+        if (!error && Array.isArray(data)) {
+          banco = data;
+        }
+      } catch (_) {}
+
+      const mapa = new Map();
+      [...banco, ...locais].forEach(item => {
+        if (!item) return;
+        const chave = String(item.id || `${item.contratante_id}_${item.criado_em}`);
+        const existente = mapa.get(chave);
+        if (!existente || (banco.includes(item) && !banco.includes(existente))) {
+          mapa.set(chave, item);
+        }
+      });
+
+      solicitacoesMaster = Array.from(mapa.values()).sort((a, b) =>
+        new Date(b.criado_em || 0) - new Date(a.criado_em || 0)
+      );
+      renderizarSolicitacoesMaster();
+    }
+
+    function renderizarSolicitacoesMaster() {
+      const box = document.getElementById('lista-solicitacoes-master');
+      const filtro = document.getElementById('filtro-status-solicitacao')?.value || 'pendente';
+      if (!box) return;
+      box.innerHTML = '';
+
+      const mapaContr = new Map(contratantes.map(c => [String(c.id), c]));
+      const lista = solicitacoesMaster.filter(s => {
+        const st = String(s.status || 'pendente').toLowerCase();
+        if (filtro === 'todos') return true;
+        if (filtro === 'aprovado') return st === 'aprovado' || st === 'aprovada';
+        if (filtro === 'recusado') return st === 'recusado' || st === 'recusada';
+        return st === 'pendente';
+      });
+
+      if (!lista.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhuma solicitação encontrada para este filtro.</p>';
+        return;
+      }
+
+      lista.forEach(s => {
+        const contr = mapaContr.get(String(s.contratante_id));
+        const nomeContr = s.contratante_nome || contr?.nome_completo || contr?.nome_operacao || s.contratante_email || 'Contratante';
+        const whatsContr = s.contratante_whatsapp || contr?.whatsapp_operador || contr?.telefone || 'Sem WhatsApp';
+        const extrasAtuais = Number(contr?.lancamentos_extras_liberados || 0);
+        const st = String(s.status || 'pendente').toLowerCase();
+        const dataFmt = s.criado_em ? new Date(s.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+
+        let badge = '<span class="px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300">PENDENTE</span>';
+        if (st === 'aprovado' || st === 'aprovada') {
+          badge = '<span class="px-2 py-0.5 rounded font-bold bg-emerald-500/15 text-emerald-300">APROVADO</span>';
+        } else if (st === 'recusado' || st === 'recusada') {
+          badge = '<span class="px-2 py-0.5 rounded font-bold bg-rose-500/15 text-rose-300">RECUSADO</span>';
+        }
+
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap justify-between items-center bg-slate-950/90 border border-slate-800 rounded-xl p-3 gap-3 text-xs';
+        row.innerHTML = `
+          <div>
+            <div class="font-bold text-white text-sm">${nomeContr} <span class="text-slate-400 font-normal">(${whatsContr})</span></div>
+            <div class="text-slate-400 mt-0.5">
+              Taxa: <strong class="text-emerald-400">${formatarMoeda(s.valor_taxa)}</strong>
+              • Anúncios extras atuais: <strong class="text-sky-300">${extrasAtuais}</strong>
+              ${dataFmt ? `• Enviado em: ${dataFmt}` : ''}
+            </div>
+            <div class="mt-1">${badge} ${s.motivo_recusa ? `<span class="text-rose-300 ml-2">Motivo: ${s.motivo_recusa}</span>` : ''}</div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="aprovarSolicitacaoLancamento('${s.id}', '${s.contratante_id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
+              Aprovar e Liberar (+1 Anúncio)
+            </button>
+            <button onclick="recusarSolicitacaoLancamento('${s.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
+              Recusar
+            </button>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    async function aprovarSolicitacaoLancamento(solicitacaoId, contratanteId) {
+      const contr = contratantes.find(c => String(c.id) === String(contratanteId));
+      const extrasAtuais = Number(contr?.lancamentos_extras_liberados || 0);
+      const novoExtras = extrasAtuais + 1;
+
+      if (contratanteId) {
+        const { error: errContr } = await sb
+          .from('contratantes')
+          .update({ lancamentos_extras_liberados: novoExtras })
+          .eq('id', contratanteId);
+        if (errContr) {
+          return alert('Erro ao liberar +1 lançamento para o contratante: ' + errContr.message);
+        }
+      }
+
+      try {
+        await sb
+          .from('solicitacoes_lancamento')
+          .update({ status: 'aprovado', motivo_recusa: null, atualizado_em: new Date().toISOString() })
+          .eq('id', solicitacaoId);
+      } catch (_) {}
+
+      atualizarSolicitacaoLocalPorId(solicitacaoId, 'aprovado', null);
+      alert('Solicitação aprovada e +1 lançamento liberado para o contratante!');
+      await carregarContratantes();
+      await carregarSolicitacoesMaster();
+    }
+
+    async function recusarSolicitacaoLancamento(solicitacaoId) {
+      const motivo = prompt('Informe o motivo da recusa (opcional):') || null;
+
+      try {
+        await sb
+          .from('solicitacoes_lancamento')
+          .update({ status: 'recusado', motivo_recusa: motivo, atualizado_em: new Date().toISOString() })
+          .eq('id', solicitacaoId);
+      } catch (_) {}
+
+      atualizarSolicitacaoLocalPorId(solicitacaoId, 'recusado', motivo);
+      alert('Solicitação marcada como recusada.');
+      await carregarSolicitacoesMaster();
     }
 
     async function carregarConfigMaster() {
@@ -205,12 +404,13 @@
 
       contratantes.forEach(c => {
         const autorizado = c.status_autorizacao === 'autorizado' && c.autorizado_publico === true;
+        const extras = Number(c.lancamentos_extras_liberados || 0);
         const row = document.createElement('div');
         row.className = 'flex flex-wrap justify-between items-center bg-slate-950/80 border border-slate-800 rounded-xl p-3 gap-2 text-xs';
         row.innerHTML = `
           <div>
             <div class="font-bold text-white">${c.nome_completo || c.nome_operacao || c.slug} <span class="text-slate-400 font-normal">(${c.email || ''})</span></div>
-            <div class="text-slate-400">Slug: <span class="text-sky-300">${c.slug}</span> • Status: <strong class="${autorizado ? 'text-emerald-400' : 'text-amber-300'}">${c.status_autorizacao || 'pendente'}</strong></div>
+            <div class="text-slate-400">Slug: <span class="text-sky-300">${c.slug}</span> • Extras liberados: <strong class="text-emerald-300">${extras}</strong> • Status: <strong class="${autorizado ? 'text-emerald-400' : 'text-amber-300'}">${c.status_autorizacao || 'pendente'}</strong></div>
           </div>
           <div class="flex gap-2">
             <button onclick="definirAutorizacaoContratante('${c.id}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Autorizar</button>
@@ -233,10 +433,10 @@
 
       if (error) return alert('Erro ao atualizar contratante: ' + error.message);
       await carregarContratantes();
+      await carregarSolicitacoesMaster();
       await carregarProdutosMaster();
     }
 
-    // Carrega TODOS os produtos lançados pelos contratantes (mesmo sem pagamento de taxa) para análise/autorização
     async function carregarProdutosMaster() {
       const { data, error } = await sb
         .from('produtos')
