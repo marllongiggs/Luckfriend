@@ -145,10 +145,10 @@
             <p id="desc-status-conta" class="text-xs text-slate-300 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="abrirModalPixServico('adesao')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+            <button id="btn-pix-adesao-inicial" onclick="abrirModalPixServico('adesao')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
               Pix Adesão Inicial
             </button>
-            <button onclick="abrirModalPixServico('novo_lancamento')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+            <button id="btn-taxa-novo-lancamento" onclick="abrirModalPixServico('novo_lancamento')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
               Taxa Novo Lançamento
             </button>
           </div>
@@ -522,6 +522,19 @@
       return Number(taxa);
     }
 
+    function adesaoInicialJaPaga() {
+      if (!contratanteAtual) return false;
+      const status = String(contratanteAtual.status_autorizacao || '').toLowerCase();
+      return (
+        contratanteAtual.adesao_paga === true ||
+        contratanteAtual.pix_adesao_pago === true ||
+        contratanteAtual.autorizado_publico === true ||
+        status === 'autorizado' ||
+        status === 'ativo' ||
+        status === 'pago'
+      );
+    }
+
     function obterLimiteLancamentosContratante() {
       const baseInicial = 1;
       const extrasLiberados = Number(contratanteAtual?.lancamentos_extras_liberados || 0);
@@ -877,6 +890,10 @@
     }
 
     async function abrirModalPixServico(tipo = 'adesao') {
+      if (tipo === 'adesao' && adesaoInicialJaPaga()) {
+        tipo = 'novo_lancamento';
+      }
+
       await carregarConfigPlataforma();
       const temChave = Boolean((configPlataforma?.pix_chave || '').trim());
       const isNovoLancamento = tipo === 'novo_lancamento';
@@ -1143,11 +1160,18 @@
       if (!contratanteAtual) return;
       const autorizado = contratanteAtual.status_autorizacao === 'autorizado' && contratanteAtual.autorizado_publico === true;
       const suspenso = contratanteAtual.status_autorizacao === 'suspenso';
+      const adesaoPaga = adesaoInicialJaPaga();
 
       const banner = document.getElementById('banner-autorizacao');
       const badge = document.getElementById('badge-status-conta');
       const titulo = document.getElementById('titulo-status-conta');
       const desc = document.getElementById('desc-status-conta');
+      const btnPixAdesao = document.getElementById('btn-pix-adesao-inicial');
+
+      // Uma vez pago o Pix de adesão inicial, deixa liberado só a Taxa Novo Lançamento
+      if (btnPixAdesao) {
+        btnPixAdesao.classList.toggle('hidden', adesaoPaga);
+      }
 
       if (autorizado) {
         banner.className = 'rounded-xl p-4 border border-emerald-500/40 bg-emerald-500/10 space-y-4 no-print';
