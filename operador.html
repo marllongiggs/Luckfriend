@@ -66,31 +66,31 @@
         </button>
       </div>
 
-      <!-- Formulário Cadastro Completo -->
+      <!-- Formulário Cadastro Completo com Termo Minimizado -->
       <div id="box-cadastro" class="hidden space-y-3">
         <h2 class="text-lg font-bold text-emerald-400">Cadastro do Contratante</h2>
-        <p class="text-xs text-slate-400">Preencha seus dados pessoais e crie sua senha. Após o envio, você já poderá montar rascunhos e verá o QR Code Pix do serviço.</p>
+        <p class="text-xs text-slate-400">Preencha seus dados, abra o inteiro teor do termo para leitura e confirme para concluir o cadastro.</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Nome Completo *</label>
-            <input id="cad-nome" type="text" placeholder="Seu nome completo" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <input id="cad-nome" type="text" oninput="atualizarTermoComDados()" placeholder="Seu nome completo" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">E-mail *</label>
-            <input id="cad-email" type="email" placeholder="seu@email.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <input id="cad-email" type="email" oninput="atualizarTermoComDados()" placeholder="seu@email.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">CPF *</label>
-            <input id="cad-cpf" type="text" placeholder="000.000.000-00" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <input id="cad-cpf" type="text" oninput="atualizarTermoComDados()" placeholder="000.000.000-00" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">RG *</label>
-            <input id="cad-rg" type="text" placeholder="Número do RG" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <input id="cad-rg" type="text" oninput="atualizarTermoComDados()" placeholder="Número do RG" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Telefone / WhatsApp *</label>
-            <input id="cad-telefone" type="tel" placeholder="(67) 99999-9999" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <input id="cad-telefone" type="tel" oninput="atualizarTermoComDados()" placeholder="(67) 99999-9999" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Senha Segura (mín. 6 caracteres) *</label>
@@ -100,10 +100,32 @@
 
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">Endereço Completo *</label>
-          <input id="cad-endereco" type="text" placeholder="Rua, número, bairro, cidade - UF, CEP" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+          <input id="cad-endereco" type="text" oninput="atualizarTermoComDados()" placeholder="Rua, número, bairro, cidade - UF, CEP" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
         </div>
 
-        <button id="btn-cadastrar" onclick="cadastrarContratante()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
+        <!-- Termo de Adesão: Minimizado por padrão, maximiza ao clicar -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block">Termo de Adesão e Prestação de Serviços</span>
+              <span id="status-leitura-termo" class="text-[10px] text-amber-300">Minimizado — clique em "Maximizar Termo" para ler o inteiro teor</span>
+            </div>
+            <button id="btn-maximizar-termo" type="button" onclick="alternarMaximizarTermo()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg text-xs shrink-0 transition">
+              Maximizar Termo
+            </button>
+          </div>
+
+          <div id="box-inteiro-termo" class="hidden max-h-64 overflow-y-auto bg-slate-900/95 border border-slate-700 rounded-lg p-3 text-[11px] text-slate-200 leading-relaxed space-y-2">
+            <pre id="texto-termo-dinamico" class="whitespace-pre-wrap font-sans text-[11px] text-slate-200 leading-relaxed"></pre>
+          </div>
+
+          <label id="label-aceite-termo" class="flex items-start gap-2.5 text-xs text-slate-400 pt-1 select-none opacity-60 cursor-not-allowed">
+            <input id="aceite-termo" type="checkbox" disabled onchange="atualizarEstadoBotaoCadastro()" class="mt-0.5 w-4 h-4 accent-emerald-500 rounded shrink-0 cursor-not-allowed">
+            <span>Confirmo que li o inteiro teor maximizado do Termo de Adesão e aceito suas cláusulas (sem sorteios pela plataforma, sem entrega de prêmios e sem intermediação do valor das cotas). *</span>
+          </label>
+        </div>
+
+        <button id="btn-cadastrar" type="button" onclick="cadastrarContratante()" disabled class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-slate-950 font-extrabold py-2.5 rounded-lg text-sm transition">
           Criar Conta e Gerar Pix do Serviço
         </button>
       </div>
@@ -442,6 +464,7 @@
     const SUPABASE_KEY = 'sb_publishable_oDvab4vThZNLle5PLBsWhg_XHFDvFM-';
     const STORAGE_BUCKET = 'produtos-imagens';
     const COTACLICK_BASE_URL = 'https://cotaclick.vercel.app/';
+    const TERMO_VERSAO = '1.0';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let usuarioLogado = null;
@@ -452,7 +475,127 @@
     let fotosEdicaoAtuais = [];
     let todosNumerosRelatorio = [];
 
+    let termoFoiMaximizado = false;
+    let termoEstaExpandido = false;
+    let dataHoraAceiteCapturada = null;
+
+    function obterDadosContratanteFormulario() {
+      return {
+        nome_completo: (document.getElementById('cad-nome')?.value || '').trim() || '[Não informado]',
+        email: (document.getElementById('cad-email')?.value || '').trim() || '[Não informado]',
+        cpf: (document.getElementById('cad-cpf')?.value || '').trim() || '[Não informado]',
+        rg: (document.getElementById('cad-rg')?.value || '').trim() || '[Não informado]',
+        telefone: (document.getElementById('cad-telefone')?.value || '').trim() || '[Não informado]',
+        endereco: (document.getElementById('cad-endereco')?.value || '').trim() || '[Não informado]'
+      };
+    }
+
+    function montarTextoTermoContratacao(dadosContratante, dataHoraReferencia = new Date()) {
+      const dataHoraFormatada = dataHoraReferencia.toLocaleString('pt-BR', {
+        dateStyle: 'short',
+        timeStyle: 'medium'
+      });
+      const timestampIso = dataHoraReferencia.toISOString();
+
+      return [
+        `TERMO DE ADESÃO E PRESTAÇÃO DE SERVIÇOS DE ORGANIZAÇÃO DE COTAS (LEITURA PRÉVIA E ACEITE ELETRÔNICO) — VERSÃO ${TERMO_VERSAO}`,
+        `Data e horário do registro/aceite: ${dataHoraFormatada} (${timestampIso})`,
+        ``,
+        `PRESTADOR: Marllon Carmo Costa Evangelista, pessoa física, inscrito no CPF sob o nº 019.437.650-81, residente e domiciliado na Rua Ponta das Pedras, 792, Aero Rancho, CEP 79083-830, Campo Grande/MS.`,
+        ``,
+        `CONTRATANTE (DADOS INCORPORADOS):`,
+        `• Nome/Razão Social: ${dadosContratante.nome_completo}`,
+        `• CPF/CNPJ: ${dadosContratante.cpf}`,
+        `• RG: ${dadosContratante.rg}`,
+        `• E-mail: ${dadosContratante.email}`,
+        `• Telefone/WhatsApp: ${dadosContratante.telefone}`,
+        `• Endereço: ${dadosContratante.endereco}`,
+        ``,
+        `Cláusula 1ª — Do Objeto`,
+        `O presente termo tem por objeto a prestação de serviço técnico/administrativo de organização e registro de cotas referente às campanhas/ações de responsabilidade exclusiva do CONTRATANTE na plataforma CotaClick.`,
+        ``,
+        `Cláusula 2ª — Da Ausência de Sorteio, Premiação e Intermediação Financeira`,
+        `Fica expressamente acordado que o PRESTADOR:`,
+        `a) Não realiza, não promove e não executa sorteios, cabendo exclusivamente ao CONTRATANTE definir, conduzir e apurar qualquer sorteio ou critério de definição;`,
+        `b) Não oferta, não custeia e não entrega prêmios, sendo de responsabilidade integral e exclusiva do CONTRATANTE a existência, a entrega e a regularidade de qualquer bem, vantagem ou premiação prometida;`,
+        `c) Não recebe, não administra e não intermedeia valores pagos pelas cotas, sendo a cobrança, o recebimento e a gestão financeira das cotas de responsabilidade exclusiva do CONTRATANTE (ou de meio de pagamento por ele diretamente indicado/operado).`,
+        ``,
+        `Cláusula 3ª — Da Responsabilidade do Contratante`,
+        `O CONTRATANTE declara ser o único responsável pela legalidade da campanha, pela veracidade das informações divulgadas aos participantes, pela realização do sorteio, pela entrega dos prêmios e pelo atendimento a eventuais participantes ou autoridades. O CONTRATANTE compromete-se a manter o PRESTADOR indene de quaisquer reclamações, demandas judiciais, administrativas ou multas decorrentes da ação promovida pelo CONTRATANTE.`,
+        ``,
+        `Cláusula 4ª — Da Remuneração pelo Serviço e Rescisão`,
+        `A contratação restringe-se ao serviço descrito na Cláusula 1ª, conforme valor e condições informados na contratação do serviço, não se confundindo com participação nos valores das cotas nem com sociedade ou responsabilidade solidária sobre a campanha. O descumprimento das regras deste termo ou o uso do serviço para fins ilícitos autoriza a suspensão ou rescisão imediata pelo PRESTADOR.`,
+        ``,
+        `Cláusula 5ª — Opção de Leitura Prévia, Confirmação e Adesão Automática`,
+        `Antes da confirmação definitiva do cadastro, é disponibilizada ao CONTRATANTE a opção de leitura integral deste Termo de Adesão. A adesão ocorre de forma eletrônica, livre e inequívoca no ato do cadastro na plataforma, mediante confirmação expressa de que leu e aceitou integralmente as cláusulas aqui dispostas. Após essa confirmação, o cadastro é concluído e ativado automaticamente, vinculando o CONTRATANTE às regras deste termo com plena validade entre as partes, dispensando assinatura física ou envio de via impressa. O registro eletrônico da leitura/aceite (contendo identificação do usuário, versão do termo, data e hora e demais evidências técnicas disponíveis no sistema) servirá como comprovante da contratação.`,
+        ``,
+        `Cláusula 6ª — Confidencialidade`,
+        `As partes obrigam-se a manter sob sigilo e confidencialidade todas as informações não públicas, credenciais, dados operacionais, estratégias, listas, comunicações e informações técnicas ou comerciais a que tiverem acesso em razão deste termo, abstendo-se de utilizá-las para fins estranhos à execução do objeto aqui previsto ou divulgá-las a terceiros sem autorização prévia, salvo quando a divulgação for exigida por lei, ordem judicial ou autoridade competente. A obrigação de confidencialidade subsistirá mesmo após o encerramento da relação entre as partes.`,
+        ``,
+        `Cláusula 7ª — Proteção de Dados Pessoais (LGPD)`,
+        `As partes comprometem-se a cumprir a Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais — LGPD) no tratamento dos dados pessoais relacionados a este termo e às operações realizadas na plataforma. Cada parte responsabiliza-se pelos dados pessoais que inserir, coletar, acessar ou administrar no âmbito de sua atuação, devendo adotar medidas de segurança técnicas e administrativas aptas a proteger os dados contra acessos não autorizados e situações ilícitas de destruição, perda, alteração ou comunicação. O CONTRATANTE declara ser o único responsável pela base legal e pela transparência perante os titulares dos dados dos participantes da sua campanha.`,
+        ``,
+        `Cláusula 8ª — Foro`,
+        `Fica eleito o foro da comarca de Campo Grande, Estado de Mato Grosso do Sul, para dirimir quaisquer dúvidas ou controvérsias oriundas deste termo, com renúncia a qualquer outro, por mais privilegiado que seja.`
+      ].join('\n');
+    }
+
+    function atualizarTermoComDados() {
+      const pre = document.getElementById('texto-termo-dinamico');
+      if (!pre) return;
+      pre.textContent = montarTextoTermoContratacao(obterDadosContratanteFormulario(), dataHoraAceiteCapturada || new Date());
+    }
+
+    function alternarMaximizarTermo() {
+      termoFoiMaximizado = true;
+      termoEstaExpandido = !termoEstaExpandido;
+      atualizarTermoComDados();
+
+      const boxTermo = document.getElementById('box-inteiro-termo');
+      const btnMax = document.getElementById('btn-maximizar-termo');
+      const statusLeitura = document.getElementById('status-leitura-termo');
+      const checkAceite = document.getElementById('aceite-termo');
+      const labelAceite = document.getElementById('label-aceite-termo');
+
+      boxTermo.classList.toggle('hidden', !termoEstaExpandido);
+      btnMax.innerText = termoEstaExpandido ? 'Minimizar Termo' : 'Maximizar Termo';
+
+      if (checkAceite) {
+        checkAceite.disabled = false;
+        checkAceite.classList.remove('cursor-not-allowed');
+        checkAceite.classList.add('cursor-pointer');
+      }
+      if (labelAceite) {
+        labelAceite.classList.remove('opacity-60', 'cursor-not-allowed', 'text-slate-400');
+        labelAceite.classList.add('text-slate-200', 'cursor-pointer');
+      }
+      if (statusLeitura) {
+        statusLeitura.innerText = termoEstaExpandido
+          ? 'Inteiro teor maximizado — leia e marque a confirmação abaixo'
+          : 'Inteiro teor visualizado — você pode confirmar o aceite abaixo';
+        statusLeitura.className = 'text-[10px] text-emerald-400 font-semibold';
+      }
+
+      atualizarEstadoBotaoCadastro();
+    }
+
+    function atualizarEstadoBotaoCadastro() {
+      const checkAceite = document.getElementById('aceite-termo');
+      const btn = document.getElementById('btn-cadastrar');
+      if (!btn || !checkAceite) return;
+
+      if (!termoFoiMaximizado) {
+        checkAceite.checked = false;
+        checkAceite.disabled = true;
+      }
+
+      const podeConfirmar = termoFoiMaximizado && checkAceite.checked;
+      btn.disabled = !podeConfirmar;
+    }
+
     window.onload = async () => {
+      atualizarTermoComDados();
+      atualizarEstadoBotaoCadastro();
       await carregarConfigPlataforma();
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
@@ -471,6 +614,10 @@
       document.getElementById('tab-cadastro').className = !isLogin
         ? 'bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-bold'
         : 'bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold border border-slate-700';
+      if (!isLogin) {
+        atualizarTermoComDados();
+        atualizarEstadoBotaoCadastro();
+      }
     }
 
     function formatarMoeda(valor) {
@@ -619,6 +766,15 @@
     }
 
     async function cadastrarContratante() {
+      if (!termoFoiMaximizado) {
+        return alert('Clique primeiro em "Maximizar Termo" para abrir e ler o inteiro teor antes de confirmar o cadastro.');
+      }
+
+      const aceitouTermo = Boolean(document.getElementById('aceite-termo')?.checked);
+      if (!aceitouTermo) {
+        return alert('Marque a confirmação de leitura e aceite do Termo de Adesão para concluir o cadastro.');
+      }
+
       const nome_completo = document.getElementById('cad-nome').value.trim();
       const email = document.getElementById('cad-email').value.trim();
       const cpf = document.getElementById('cad-cpf').value.trim();
@@ -638,6 +794,17 @@
       btn.disabled = true;
       btn.innerText = 'Cadastrando...';
 
+      const momentoAceite = new Date();
+      dataHoraAceiteCapturada = momentoAceite;
+      const termoIncorporado = montarTextoTermoContratacao({
+        nome_completo,
+        email,
+        cpf,
+        rg,
+        telefone,
+        endereco
+      }, momentoAceite);
+
       try {
         const { data: authData, error: authError } = await sb.auth.signUp({ email, password: senha });
         if (authError) throw authError;
@@ -654,9 +821,32 @@
         usuarioLogado = user;
         const slug = gerarSlugUnico(nome_completo, user.id);
 
-        const { data: contrCriado, error: contrError } = await sb
+        const payloadContratante = {
+          auth_user_id: user.id,
+          slug,
+          email,
+          nome_completo,
+          cpf,
+          rg,
+          telefone,
+          endereco,
+          nome_operacao: nome_completo,
+          status_autorizacao: 'pendente_pagamento',
+          autorizado_publico: false,
+          termo_aceito: true,
+          termo_versao: TERMO_VERSAO,
+          termo_aceito_em: momentoAceite.toISOString(),
+          termo_texto_snapshot: termoIncorporado
+        };
+
+        let { data: contrCriado, error: contrError } = await sb
           .from('contratantes')
-          .insert([{
+          .insert([payloadContratante])
+          .select()
+          .single();
+
+        if (contrError) {
+          const payloadBase = {
             auth_user_id: user.id,
             slug,
             email,
@@ -668,11 +858,22 @@
             nome_operacao: nome_completo,
             status_autorizacao: 'pendente_pagamento',
             autorizado_publico: false
-          }])
-          .select()
-          .single();
+          };
+          const retry = await sb
+            .from('contratantes')
+            .insert([payloadBase])
+            .select()
+            .single();
+          if (retry.error) throw retry.error;
+          contrCriado = {
+            ...retry.data,
+            termo_aceito: true,
+            termo_versao: TERMO_VERSAO,
+            termo_aceito_em: momentoAceite.toISOString(),
+            termo_texto_snapshot: termoIncorporado
+          };
+        }
 
-        if (contrError) throw contrError;
         contratanteAtual = contrCriado;
 
         await mostrarPainelLogado();
@@ -682,6 +883,7 @@
       } finally {
         btn.disabled = false;
         btn.innerText = 'Criar Conta e Gerar Pix do Serviço';
+        atualizarEstadoBotaoCadastro();
       }
     }
 
@@ -713,8 +915,30 @@
       }
 
       contratanteAtual = data || null;
+
+      if (!contratanteAtual && usuarioLogado) {
+        const nomeBase = (usuarioLogado.email || 'contratante').split('@')[0];
+        const { data: criado, error: errCriar } = await sb
+          .from('contratantes')
+          .insert([{
+            auth_user_id: usuarioLogado.id,
+            slug: gerarSlugUnico(nomeBase, usuarioLogado.id),
+            email: usuarioLogado.email || '',
+            nome_completo: nomeBase,
+            nome_operacao: nomeBase,
+            status_autorizacao: 'pendente_pagamento',
+            autorizado_publico: false
+          }])
+          .select()
+          .maybeSingle();
+
+        if (!errCriar && criado) {
+          contratanteAtual = criado;
+        }
+      }
+
       if (!contratanteAtual) {
-        alert('Este usuário não possui perfil de contratante cadastrado. Use a aba "Solicitar Serviço (Cadastro)" ou vincule o usuário na tabela contratantes.');
+        alert('Perfil de contratante não encontrado para este login.');
         return;
       }
 
@@ -937,7 +1161,7 @@
 
     async function criarProduto() {
       if (!contratanteAtual) {
-        return alert('Perfil de contratante não encontrado para este login. Crie uma conta na aba "Solicitar Serviço (Cadastro)" ou vincule o usuário na tabela contratantes.');
+        return alert('Perfil de contratante não encontrado para este login.');
       }
 
       const titulo = document.getElementById('new-titulo').value.trim();
