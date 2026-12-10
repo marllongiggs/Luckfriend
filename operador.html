@@ -158,10 +158,10 @@
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div>
             <span class="text-slate-400">Franquia de Lançamentos:</span>
-            <strong id="info-franquia-lancamentos" class="text-white ml-1">1 lançamento inicial incluído na adesão</strong>
+            <strong id="info-franquia-lancamentos" class="text-white ml-1">Aguardando confirmação da adesão inicial</strong>
           </div>
-          <span id="badge-saldo-lancamentos" class="px-2.5 py-1 rounded font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            Disponível: 1
+          <span id="badge-saldo-lancamentos" class="px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            Aguardando adesão inicial
           </span>
         </div>
 
@@ -413,7 +413,7 @@
       </div>
 
       <p id="srv-aviso-chave" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-lg">
-        O recebedor ainda não configurou a chave Pix do serviço.
+        O recebedor ainda não configurou uma chave Pix válida para o serviço.
       </p>
 
       <div>
@@ -577,6 +577,14 @@
       const infoEl = document.getElementById('info-franquia-lancamentos');
       const badgeEl = document.getElementById('badge-saldo-lancamentos');
       if (!infoEl || !badgeEl) return;
+
+      // Quem ainda não concluiu o 1º pagamento/adesão nunca vê mensagem de saldo esgotado ou taxa de novo lançamento
+      if (!adesaoInicialJaPaga()) {
+        infoEl.innerText = 'Disponível após a confirmação da adesão inicial (1 lançamento incluído)';
+        badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        badgeEl.innerText = 'Aguardando adesão inicial';
+        return;
+      }
 
       const limite = obterLimiteLancamentosContratante();
       const usados = contarLancamentosUtilizados();
@@ -886,9 +894,45 @@
         .slice(0, maxLen);
     }
 
+    // Normaliza chave Pix para o padrão aceito pelo Banco Central / EMV
+    function formatarChavePix(chaveBruta) {
+      const raw = String(chaveBruta || '').trim();
+      if (!raw) return '';
+
+      // E-mail
+      if (raw.includes('@')) {
+        return raw.toLowerCase().replace(/\s+/g, '');
+      }
+
+      // Chave aleatória UUID (8-4-4-4-12)
+      const uuidMatch = raw.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);
+      if (uuidMatch) {
+        return uuidMatch[0].toLowerCase();
+      }
+
+      // Telefone com '+' ou formato brasileiro com DDD + 9 dígitos (10 ou 11 dígitos)
+      const somenteDigitos = raw.replace(/\D/g, '');
+      if (raw.startsWith('+') || (somenteDigitos.length >= 10 && somenteDigitos.length <= 11 && !raw.includes('.') && !raw.includes('/'))) {
+        if (somenteDigitos.startsWith('55') && somenteDigitos.length >= 12) {
+          return `+${somenteDigitos}`;
+        }
+        if (somenteDigitos.length === 10 || somenteDigitos.length === 11) {
+          return `+55${somenteDigitos}`;
+        }
+      }
+
+      // CPF (11 dígitos) ou CNPJ (14 dígitos) ou outra chave alfanumérica sem espaços
+      if (somenteDigitos.length === 11 || somenteDigitos.length === 14) {
+        return somenteDigitos;
+      }
+
+      return raw.replace(/\s+/g, '');
+    }
+
     function emvField(id, value) {
-      const len = String(value.length).padStart(2, '0');
-      return `${id}${len}${value}`;
+      const str = String(value ?? '');
+      const len = String(str.length).padStart(2, '0');
+      return `${id}${len}${str}`;
     }
 
     function crc16Ccitt(payload) {
@@ -904,11 +948,15 @@
     }
 
     function gerarPayloadPixServico(tipo = 'adesao') {
-      const chave = (configPlataforma?.pix_chave || '').replace(/[^a-zA-Z0-9@.+_-]/g, '').trim();
-      const nome = limparTextoPix(configPlataforma?.pix_recebedor, 25) || 'RECEBEDOR';
+      const chave = formatarChavePix(configPlataforma?.pix_chave);
+      if (!chave) return '';
+
+      const nome = limparTextoPix(configPlataforma?.pix_recebedor, 25) || 'COTACLICK';
       const cidade = limparTextoPix(configPlataforma?.pix_cidade, 15) || 'CAMPO GRANDE';
       const valorNumerico = tipo === 'novo_lancamento' ? obterValorTaxaNovoLancamento() : obterValorAdesaoInicial();
-      const valorStr = Number(valorNumerico || 0).toFixed(2);
+      if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) return '';
+
+      const valorStr = Number(valorNumerico).toFixed(2);
       const prefixo = tipo === 'novo_lancamento' ? 'LNC' : 'ADS';
       const txid = limparTextoPix(`${prefixo}${(contratanteAtual?.slug || 'CONTRA').slice(0, 15)}`, 25) || 'SERVICO1';
 
@@ -943,8 +991,9 @@
       }
 
       await carregarConfigPlataforma();
-      const temChave = Boolean((configPlataforma?.pix_chave || '').trim());
       const isNovoLancamento = tipo === 'novo_lancamento';
+      const payload = gerarPayloadPixServico(tipo);
+      const temChaveValida = Boolean(payload);
 
       document.getElementById('srv-titulo-modal').innerText = isNovoLancamento
         ? 'Taxa para Novo Lançamento'
@@ -956,14 +1005,13 @@
       document.getElementById('srv-valor').innerText = formatarMoeda(
         isNovoLancamento ? obterValorTaxaNovoLancamento() : obterValorAdesaoInicial()
       );
-      document.getElementById('srv-aviso-chave').classList.toggle('hidden', temChave);
+      document.getElementById('srv-aviso-chave').classList.toggle('hidden', temChaveValida);
 
       const qrBox = document.getElementById('srv-qr-box');
       const qrContainer = document.getElementById('srv-qrcode-container');
       qrContainer.innerHTML = '';
 
-      if (temChave) {
-        const payload = gerarPayloadPixServico(tipo);
+      if (temChaveValida) {
         document.getElementById('srv-pix-copia-cola').value = payload;
         qrBox.classList.remove('hidden');
         if (typeof QRCode !== 'undefined') {
@@ -1056,7 +1104,12 @@
       }, momentoAceite);
 
       try {
-        const { data: authData, error: authError } = await sb.auth.signUp({ email, password: senha });
+        const redirectUrl = window.location.href.split('#')[0].split('?')[0];
+        const { data: authData, error: authError } = await sb.auth.signUp({
+          email,
+          password: senha,
+          options: { emailRedirectTo: redirectUrl }
+        });
         if (authError) throw authError;
 
         const user = authData.user;
@@ -1217,7 +1270,6 @@
       const btnPixAdesao = document.getElementById('btn-pix-adesao-inicial');
       const btnTaxaLancamento = document.getElementById('btn-taxa-novo-lancamento');
 
-      // Antes do 1º pagamento/liberação: mostra só Pix Adesão Inicial; após pago: mostra só Taxa Novo Lançamento
       if (btnPixAdesao) {
         btnPixAdesao.classList.toggle('hidden', adesaoPaga);
       }
@@ -1423,6 +1475,11 @@
     }
 
     function verificarPermissaoNovoLancamento() {
+      if (!adesaoInicialJaPaga()) {
+        alert('Conclua primeiro o pagamento da adesão inicial para liberar seu 1º lançamento.');
+        abrirModalPixServico('adesao');
+        return false;
+      }
       const limite = obterLimiteLancamentosContratante();
       const usados = contarLancamentosUtilizados();
       if (usados >= limite) {
