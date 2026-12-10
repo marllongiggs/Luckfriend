@@ -284,6 +284,47 @@
           </div>
           <div id="lista-reservas-admin" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
         </div>
+
+        <!-- Recados aos Cotistas via WhatsApp (Todos ou Selecionados) -->
+        <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-emerald-400">Recados aos Cotistas (WhatsApp)</h3>
+              <p class="text-[11px] text-slate-400">Envie avisos, orientações ou recados do produto em foco para todos os cotistas ou apenas para os selecionados</p>
+            </div>
+            <button onclick="carregarCotistasRecados()" class="text-xs text-emerald-400 underline">Atualizar Cotistas</button>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Mensagem / Recado para os Cotistas</label>
+            <textarea id="recado-cotistas-texto" rows="3" placeholder="Escreva aqui o recado para os cotistas (ex: avisos sobre data, comprovante Pix, novidades da campanha)..." class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="alternarSelecaoTodosCotistas(true)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 py-1 rounded text-xs font-semibold">
+                Selecionar Todos
+              </button>
+              <button type="button" onclick="alternarSelecaoTodosCotistas(false)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 px-2.5 py-1 rounded text-xs font-semibold">
+                Limpar Seleção
+              </button>
+              <span id="contador-cotistas-selecionados" class="text-[11px] text-sky-300 font-semibold">0 selecionado(s)</span>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="dispararRecadoWhatsApp('selecionados')" class="bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold">
+                Enviar para Selecionados
+              </button>
+              <button type="button" onclick="dispararRecadoWhatsApp('todos')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold">
+                Enviar para Todos os Cotistas
+              </button>
+            </div>
+          </div>
+
+          <div id="lista-cotistas-recados" class="space-y-2 max-h-64 overflow-y-auto pr-1 pt-1">
+            <p class="text-xs text-slate-400">Selecione ou crie um produto para listar os cotistas.</p>
+          </div>
+        </div>
       </div>
 
       <!-- Aba Relatórios -->
@@ -505,6 +546,8 @@
     let produtoAtual = null;
     let fotosEdicaoAtuais = [];
     let todosNumerosRelatorio = [];
+    let cotistasRecadosLista = [];
+    let cotistasSelecionadosChaves = new Set();
 
     let termoFoiMaximizado = false;
     let termoEstaExpandido = false;
@@ -952,7 +995,6 @@
       if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) return '';
 
       const valorStr = Number(valorNumerico).toFixed(2);
-      // Em Pix estático (01=12), txid "***" é aceito universalmente pelos apps bancários
       const txid = '***';
 
       const gui = emvField('00', 'br.gov.bcb.pix');
@@ -1347,6 +1389,181 @@
       window.open(urlWhats, '_blank');
     }
 
+    function normalizarFoneWhatsApp(fone) {
+      const digitos = String(fone || '').replace(/\D/g, '');
+      if (!digitos) return '';
+      if (digitos.startsWith('55') && digitos.length >= 12) return digitos;
+      if (digitos.length === 10 || digitos.length === 11) return `55${digitos}`;
+      return digitos;
+    }
+
+    async function carregarCotistasRecados() {
+      const box = document.getElementById('lista-cotistas-recados');
+      if (!box) return;
+
+      if (!produtoAtual) {
+        cotistasRecadosLista = [];
+        cotistasSelecionadosChaves.clear();
+        atualizarContadorCotistasSelecionados();
+        box.innerHTML = '<p class="text-xs text-slate-400">Selecione ou crie um produto para listar os cotistas.</p>';
+        return;
+      }
+
+      const { data, error } = await sb
+        .from('numeros')
+        .select('*')
+        .eq('produto_id', produtoAtual.id)
+        .neq('status', 'disponivel')
+        .order('numero', { ascending: true });
+
+      if (error) {
+        console.error(error);
+        box.innerHTML = '<p class="text-xs text-rose-400">Erro ao carregar cotistas.</p>';
+        return;
+      }
+
+      const mapa = new Map();
+      (data || []).forEach(item => {
+        const nome = (item.cliente_nome || '').trim() || 'Cotista';
+        const whats = (item.cliente_whatsapp || '').trim();
+        const foneLimpo = normalizarFoneWhatsApp(whats);
+        const chave = `${nome.toLowerCase()}__${foneLimpo || whats.toLowerCase()}`;
+        if (!mapa.has(chave)) {
+          mapa.set(chave, {
+            chave,
+            nome,
+            whatsapp: whats,
+            foneLimpo,
+            numeros: [],
+            temPago: false,
+            temReservado: false
+          });
+        }
+        const entry = mapa.get(chave);
+        entry.numeros.push(formatarNumeroComTotal(item.numero, produtoAtual.total_numeros));
+        if (item.status === 'pago') entry.temPago = true;
+        if (item.status === 'reservado') entry.temReservado = true;
+      });
+
+      cotistasRecadosLista = Array.from(mapa.values());
+      const chavesValidas = new Set(cotistasRecadosLista.map(c => c.chave));
+      Array.from(cotistasSelecionadosChaves).forEach(k => {
+        if (!chavesValidas.has(k)) cotistasSelecionadosChaves.delete(k);
+      });
+
+      renderizarListaCotistasRecados();
+    }
+
+    function renderizarListaCotistasRecados() {
+      const box = document.getElementById('lista-cotistas-recados');
+      if (!box) return;
+      box.innerHTML = '';
+
+      if (!cotistasRecadosLista.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum cotista encontrado neste produto.</p>';
+        atualizarContadorCotistasSelecionados();
+        return;
+      }
+
+      cotistasRecadosLista.forEach((cotista, idx) => {
+        const checked = cotistasSelecionadosChaves.has(cotista.chave);
+        const statusLabel = cotista.temPago && cotista.temReservado
+          ? 'Pago / Reservado'
+          : (cotista.temPago ? 'Pago' : 'Reservado');
+
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs';
+        row.innerHTML = `
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-[220px]">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSelecaoCotista('${encodeURIComponent(cotista.chave)}', this.checked)" class="w-4 h-4 accent-emerald-500 rounded shrink-0">
+            <div>
+              <div class="font-bold text-white">${cotista.nome} <span class="text-slate-400 font-normal">(${cotista.whatsapp || 'Sem WhatsApp'})</span></div>
+              <div class="text-slate-400">Cotas: <span class="text-emerald-300 font-semibold">${cotista.numeros.map(n => `#${n}`).join(', ')}</span> • ${statusLabel}</div>
+            </div>
+          </label>
+          <button type="button" onclick="enviarRecadoIndividualCotista(${idx})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold shrink-0">
+            Enviar WhatsApp
+          </button>
+        `;
+        box.appendChild(row);
+      });
+
+      atualizarContadorCotistasSelecionados();
+    }
+
+    function toggleSelecaoCotista(chaveEncoded, marcado) {
+      const chave = decodeURIComponent(chaveEncoded);
+      if (marcado) cotistasSelecionadosChaves.add(chave);
+      else cotistasSelecionadosChaves.delete(chave);
+      atualizarContadorCotistasSelecionados();
+    }
+
+    function alternarSelecaoTodosCotistas(marcarTodos) {
+      cotistasSelecionadosChaves.clear();
+      if (marcarTodos) {
+        cotistasRecadosLista.forEach(c => cotistasSelecionadosChaves.add(c.chave));
+      }
+      renderizarListaCotistasRecados();
+    }
+
+    function atualizarContadorCotistasSelecionados() {
+      const el = document.getElementById('contador-cotistas-selecionados');
+      if (!el) return;
+      el.innerText = `${cotistasSelecionadosChaves.size} selecionado(s)`;
+    }
+
+    function montarTextoRecadoParaCotista(cotista, textoBase) {
+      const nomeProd = produtoAtual?.titulo || 'CotaClick';
+      const cotasStr = (cotista.numeros || []).map(n => `#${n}`).join(', ');
+      return `Olá, *${cotista.nome}*! Recado referente a *${nomeProd}* (cotas: ${cotasStr}):\n\n${textoBase}`;
+    }
+
+    function abrirLinkWhatsAppCotista(cotista, textoRecado) {
+      if (!cotista.foneLimpo) return false;
+      const corpo = montarTextoRecadoParaCotista(cotista, textoRecado);
+      const url = `https://api.whatsapp.com/send?phone=${cotista.foneLimpo}&text=${encodeURIComponent(corpo)}`;
+      window.open(url, '_blank');
+      return true;
+    }
+
+    function enviarRecadoIndividualCotista(index) {
+      const cotista = cotistasRecadosLista[index];
+      if (!cotista) return;
+      const texto = (document.getElementById('recado-cotistas-texto')?.value || '').trim();
+      if (!texto) return alert('Digite o recado antes de enviar.');
+      if (!cotista.foneLimpo) return alert(`O cotista ${cotista.nome} não possui número de WhatsApp válido.`);
+      abrirLinkWhatsAppCotista(cotista, texto);
+    }
+
+    function dispararRecadoWhatsApp(modo = 'todos') {
+      const texto = (document.getElementById('recado-cotistas-texto')?.value || '').trim();
+      if (!texto) return alert('Digite o recado antes de enviar.');
+      if (!produtoAtual) return alert('Selecione ou crie um produto em foco.');
+
+      const destinos = modo === 'selecionados'
+        ? cotistasRecadosLista.filter(c => cotistasSelecionadosChaves.has(c.chave))
+        : cotistasRecadosLista;
+
+      if (!destinos.length) {
+        return alert(modo === 'selecionados' ? 'Selecione ao menos um cotista.' : 'Não há cotistas neste produto.');
+      }
+
+      const validos = destinos.filter(c => Boolean(c.foneLimpo));
+      if (!validos.length) {
+        return alert('Nenhum dos cotistas escolhidos possui número de WhatsApp válido.');
+      }
+
+      if (validos.length > 1 && !confirm(`Abrir o WhatsApp para ${validos.length} cotista(s)? O navegador pode pedir permissão para abrir múltiplas abas.`)) {
+        return;
+      }
+
+      validos.forEach((cotista, idx) => {
+        setTimeout(() => {
+          abrirLinkWhatsAppCotista(cotista, texto);
+        }, idx * 350);
+      });
+    }
+
     async function salvarConfiguracaoContratante() {
       if (!contratanteAtual) {
         return alert('Perfil de contratante não encontrado para este login.');
@@ -1387,6 +1604,7 @@
       await carregarPerfilContratante();
       await carregarProdutos();
       await carregarReservasAdmin();
+      await carregarCotistasRecados();
     }
 
     async function alternarAbaOperador(aba) {
@@ -1447,7 +1665,9 @@
 
     async function trocarProdutoFoco(id) {
       produtoAtual = produtos.find(p => p.id === id) || null;
+      cotistasSelecionadosChaves.clear();
       await carregarReservasAdmin();
+      await carregarCotistasRecados();
     }
 
     async function uploadImagemProduto(arquivo) {
@@ -1564,6 +1784,7 @@
         alert(status === 'rascunho' ? 'Rascunho salvo (visível apenas para você)!' : 'Produto publicado! Produto, quantidade de cotas e valores agora estão bloqueados para alteração.');
         await carregarProdutos();
         await carregarReservasAdmin();
+        await carregarCotistasRecados();
       } catch (err) {
         alert('Erro ao salvar produto: ' + err.message);
       } finally {
@@ -1788,6 +2009,7 @@
         alert(jaPublicado ? 'Atualizações permitidas salvas (produto, cotas e valores mantidos bloqueados).' : 'Produto atualizado!');
         await carregarProdutos();
         await carregarReservasAdmin();
+        await carregarCotistasRecados();
       } catch (err) {
         alert('Erro ao salvar edição: ' + err.message);
       } finally {
@@ -1807,6 +2029,7 @@
       if (produtoAtual && produtoAtual.id === id) produtoAtual = null;
       await carregarProdutos();
       await carregarReservasAdmin();
+      await carregarCotistasRecados();
     }
 
     async function carregarReservasAdmin() {
@@ -1881,6 +2104,7 @@
       const { error } = await sb.from('numeros').update({ status: 'pago' }).in('id', ids);
       if (error) return alert('Erro ao confirmar Pix: ' + error.message);
       await carregarReservasAdmin();
+      await carregarCotistasRecados();
     }
 
     async function liberarLote(idsCsv) {
@@ -1891,6 +2115,7 @@
         .in('id', ids);
       if (error) return alert('Erro ao liberar números: ' + error.message);
       await carregarReservasAdmin();
+      await carregarCotistasRecados();
     }
 
     function preencherFiltroCampanhasRelatorio() {
