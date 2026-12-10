@@ -31,7 +31,7 @@
           </span>
           <h1 class="text-xl font-bold text-white tracking-tight">Painel do Operador Contratante</h1>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Monte seus rascunhos, configure seu Pix e acompanhe a liberação pública</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Monte seus rascunhos, configure seu Pix e acompanhe seu plano e liberação</p>
       </div>
       <div class="flex items-center gap-2">
         <a id="link-vitrine-contratante" href="https://cotaclick.vercel.app/" target="_blank" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg text-white font-semibold">
@@ -45,98 +45,121 @@
   </header>
 
   <main class="max-w-5xl mx-auto p-4 pb-16">
-    <!-- Acesso: Login ou Cadastro de Novo Contratante -->
-    <div id="tela-acesso" class="max-w-xl mx-auto mt-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl no-print space-y-5">
-      <div class="flex gap-2 border-b border-slate-800 pb-3">
-        <button id="tab-login" onclick="alternarModoAcesso('login')" class="bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-bold">
-          Já Tenho Conta (Login)
-        </button>
-        <button id="tab-cadastro" onclick="alternarModoAcesso('cadastro')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold border border-slate-700">
-          Solicitar Serviço (Cadastro)
-        </button>
-      </div>
+    <!-- Acesso: Anúncio dos Planos, Login ou Cadastro de Novo Contratante -->
+    <div id="tela-acesso" class="max-w-3xl mx-auto mt-6 space-y-5 no-print">
 
-      <!-- Formulário Login -->
-      <div id="box-login" class="space-y-3">
-        <h2 class="text-lg font-bold text-emerald-400">Entrar no CotaClick</h2>
-        <input id="login-email" type="email" placeholder="E-mail cadastrado" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
-        <input id="login-pass" type="password" placeholder="Sua senha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
-        <button onclick="fazerLogin()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
-          Entrar
-        </button>
-      </div>
-
-      <!-- Formulário Cadastro Completo com Termo Minimizado -->
-      <div id="box-cadastro" class="hidden space-y-3">
-        <h2 class="text-lg font-bold text-emerald-400">Cadastro do Contratante</h2>
-        <p class="text-xs text-slate-400">Campos obrigatórios: <strong class="text-slate-200">Nome completo, CPF, RG e WhatsApp</strong> (além de e-mail e senha para acesso).</p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- Anúncio Público dos Planos na Página Inicial (sem citar Master Admin) -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <label class="block text-[11px] text-slate-300 font-semibold mb-1">Nome Completo *</label>
-            <input id="cad-nome" type="text" required oninput="atualizarTermoComDados()" placeholder="Seu nome completo" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-300 font-semibold mb-1">CPF *</label>
-            <input id="cad-cpf" type="text" required oninput="atualizarTermoComDados()" placeholder="000.000.000-00" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-300 font-semibold mb-1">RG *</label>
-            <input id="cad-rg" type="text" required oninput="atualizarTermoComDados()" placeholder="Número do RG" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-300 font-semibold mb-1">WhatsApp *</label>
-            <input id="cad-telefone" type="tel" required oninput="atualizarTermoComDados()" placeholder="(67) 99999-9999" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">E-mail de Acesso *</label>
-            <input id="cad-email" type="email" required oninput="atualizarTermoComDados()" placeholder="seu@email.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Senha Segura (mín. 6 caracteres) *</label>
-            <input id="cad-senha" type="password" required placeholder="Crie uma senha forte" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <span class="text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded">
+              Planos por Faixa de Campanha
+            </span>
+            <h2 class="text-base font-bold text-white mt-1">Escolha o plano de acordo com o valor total da sua campanha</h2>
+            <p class="text-xs text-slate-400">Cada plano contratado libera 1 lançamento e possui limite máximo de valor permitido para o anúncio.</p>
           </div>
         </div>
 
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Endereço Completo (opcional)</label>
-          <input id="cad-endereco" type="text" oninput="atualizarTermoComDados()" placeholder="Rua, número, bairro, cidade - UF, CEP" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+        <div id="vitrine-planos-inicial" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1"></div>
+      </section>
+
+      <div class="max-w-xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
+        <div class="flex gap-2 border-b border-slate-800 pb-3">
+          <button id="tab-login" onclick="alternarModoAcesso('login')" class="bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-bold">
+            Já Tenho Conta (Login)
+          </button>
+          <button id="tab-cadastro" onclick="alternarModoAcesso('cadastro')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold border border-slate-700">
+            Solicitar Serviço (Cadastro)
+          </button>
         </div>
 
-        <!-- Termo de Adesão: Minimizado por padrão, maximiza ao clicar -->
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
+        <!-- Formulário Login -->
+        <div id="box-login" class="space-y-3">
+          <h2 class="text-lg font-bold text-emerald-400">Entrar no CotaClick</h2>
+          <input id="login-email" type="email" placeholder="E-mail cadastrado" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+          <input id="login-pass" type="password" placeholder="Sua senha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+          <button onclick="fazerLogin()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
+            Entrar
+          </button>
+        </div>
+
+        <!-- Formulário Cadastro Completo com Seleção de Plano e Termo Minimizado -->
+        <div id="box-cadastro" class="hidden space-y-3">
+          <h2 class="text-lg font-bold text-emerald-400">Cadastro do Contratante</h2>
+          <p class="text-xs text-slate-400">Campos obrigatórios: <strong class="text-slate-200">Nome completo, CPF, RG, WhatsApp e Plano</strong> (além de e-mail e senha para acesso).</p>
+
+          <div>
+            <label class="block text-[11px] text-emerald-300 font-semibold mb-1">Plano da Campanha *</label>
+            <select id="cad-plano" onchange="atualizarTermoComDados()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-white"></select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block">Termo de Adesão e Prestação de Serviços</span>
-              <span id="status-leitura-termo" class="text-[10px] text-amber-300">Minimizado — clique em "Maximizar Termo" para ler o inteiro teor</span>
+              <label class="block text-[11px] text-slate-300 font-semibold mb-1">Nome Completo *</label>
+              <input id="cad-nome" type="text" required oninput="atualizarTermoComDados()" placeholder="Seu nome completo" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
             </div>
-            <button id="btn-maximizar-termo" type="button" onclick="alternarMaximizarTermo()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg text-xs shrink-0 transition">
-              Maximizar Termo
-            </button>
+            <div>
+              <label class="block text-[11px] text-slate-300 font-semibold mb-1">CPF *</label>
+              <input id="cad-cpf" type="text" required oninput="atualizarTermoComDados()" placeholder="000.000.000-00" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-300 font-semibold mb-1">RG *</label>
+              <input id="cad-rg" type="text" required oninput="atualizarTermoComDados()" placeholder="Número do RG" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-300 font-semibold mb-1">WhatsApp *</label>
+              <input id="cad-telefone" type="tel" required oninput="atualizarTermoComDados()" placeholder="(67) 99999-9999" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">E-mail de Acesso *</label>
+              <input id="cad-email" type="email" required oninput="atualizarTermoComDados()" placeholder="seu@email.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Senha Segura (mín. 6 caracteres) *</label>
+              <input id="cad-senha" type="password" required placeholder="Crie uma senha forte" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
           </div>
 
-          <div id="box-inteiro-termo" class="hidden max-h-64 overflow-y-auto bg-slate-900/95 border border-slate-700 rounded-lg p-3 text-[11px] text-slate-200 leading-relaxed space-y-2">
-            <pre id="texto-termo-dinamico" class="whitespace-pre-wrap font-sans text-[11px] text-slate-200 leading-relaxed"></pre>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Endereço Completo (opcional)</label>
+            <input id="cad-endereco" type="text" oninput="atualizarTermoComDados()" placeholder="Rua, número, bairro, cidade - UF, CEP" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
 
-          <label id="label-aceite-termo" class="flex items-start gap-2.5 text-xs text-slate-400 pt-1 select-none opacity-60 cursor-not-allowed">
-            <input id="aceite-termo" type="checkbox" disabled onchange="atualizarEstadoBotaoCadastro()" class="mt-0.5 w-4 h-4 accent-emerald-500 rounded shrink-0 cursor-not-allowed">
-            <span>Confirmo que li o inteiro teor maximizado do Termo de Adesão e aceito suas cláusulas (adesão inicial com direito a 1 lançamento, taxa por novos lançamentos definida pelo Master Admin, imutabilidade de produto, cotas e valores após publicação, sem sorteios pela plataforma, sem entrega de prêmios e sem intermediação do valor das cotas). *</span>
-          </label>
+          <!-- Termo de Adesão: Minimizado por padrão, maximiza ao clicar -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block">Termo de Adesão e Prestação de Serviços</span>
+                <span id="status-leitura-termo" class="text-[10px] text-amber-300">Minimizado — clique em "Maximizar Termo" para ler o inteiro teor</span>
+              </div>
+              <button id="btn-maximizar-termo" type="button" onclick="alternarMaximizarTermo()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg text-xs shrink-0 transition">
+                Maximizar Termo
+              </button>
+            </div>
+
+            <div id="box-inteiro-termo" class="hidden max-h-64 overflow-y-auto bg-slate-900/95 border border-slate-700 rounded-lg p-3 text-[11px] text-slate-200 leading-relaxed space-y-2">
+              <pre id="texto-termo-dinamico" class="whitespace-pre-wrap font-sans text-[11px] text-slate-200 leading-relaxed"></pre>
+            </div>
+
+            <label id="label-aceite-termo" class="flex items-start gap-2.5 text-xs text-slate-400 pt-1 select-none opacity-60 cursor-not-allowed">
+              <input id="aceite-termo" type="checkbox" disabled onchange="atualizarEstadoBotaoCadastro()" class="mt-0.5 w-4 h-4 accent-emerald-500 rounded shrink-0 cursor-not-allowed">
+              <span>Confirmo que li o inteiro teor maximizado do Termo de Adesão e aceito suas cláusulas (plano contratado com direito a 1 lançamento dentro do limite de valor do plano, contratação de novo plano para novos lançamentos, imutabilidade de produto, cotas e valores após publicação, sem sorteios pela plataforma, sem entrega de prêmios e sem intermediação do valor das cotas). *</span>
+            </label>
+          </div>
+
+          <p id="aviso-cooldown-cadastro" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5"></p>
+
+          <button id="btn-cadastrar" type="button" onclick="cadastrarContratante()" disabled class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-slate-950 font-extrabold py-2.5 rounded-lg text-sm transition">
+            Criar Conta e Gerar Pix do Plano
+          </button>
         </div>
-
-        <p id="aviso-cooldown-cadastro" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5"></p>
-
-        <button id="btn-cadastrar" type="button" onclick="cadastrarContratante()" disabled class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-slate-950 font-extrabold py-2.5 rounded-lg text-sm transition">
-          Criar Conta e Gerar Pix do Serviço
-        </button>
       </div>
     </div>
 
     <!-- Painel Logado -->
     <div id="area-impressao-pdf" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
 
-      <!-- Status de Autorização e Pagamento do Serviço -->
+      <!-- Status de Autorização e Plano Contratado -->
       <div id="banner-autorizacao" class="rounded-xl p-4 border space-y-4 no-print">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -144,24 +167,25 @@
             <h3 id="titulo-status-conta" class="text-base font-bold text-white mt-1.5"></h3>
             <p id="desc-status-conta" class="text-xs text-slate-300 mt-0.5"></p>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div class="flex flex-wrap gap-2 items-center">
+            <select id="seletor-plano-contratacao" onchange="atualizarBotaoPlanoSelecionado()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white font-semibold"></select>
             <button id="btn-pix-adesao-inicial" onclick="abrirModalPixServico('adesao')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
-              Pix Adesão Inicial
+              Pix do Plano
             </button>
             <button id="btn-taxa-novo-lancamento" onclick="abrirModalPixServico('novo_lancamento')" class="hidden bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
-              Taxa Novo Lançamento
+              Contratar Novo Plano
             </button>
           </div>
         </div>
 
-        <!-- Resumo da Franquia de Lançamentos -->
+        <!-- Resumo do Plano e Limite de Valor do Anúncio -->
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div>
-            <span class="text-slate-400">Franquia de Lançamentos:</span>
-            <strong id="info-franquia-lancamentos" class="text-white ml-1">Aguardando confirmação da adesão inicial</strong>
+            <span class="text-slate-400">Plano e Limite do Anúncio:</span>
+            <strong id="info-franquia-lancamentos" class="text-white ml-1">Aguardando confirmação do plano</strong>
           </div>
           <span id="badge-saldo-lancamentos" class="px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-            Aguardando adesão inicial
+            Aguardando plano
           </span>
         </div>
 
@@ -238,7 +262,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-bold text-sm text-slate-200">Criar Produto (Rascunho ou Publicado)</h3>
             <span class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded">
-              Atenção: depois de publicado, produto, quantidade de cotas e valores não poderão ser modificados.
+              Valor total do anúncio (cota × qtd) não pode ultrapassar o limite do plano contratado; após publicado, fica bloqueado.
             </span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -427,12 +451,12 @@
     </div>
   </main>
 
-  <!-- Modal Pagamento do Serviço (Adesão Inicial ou Taxa de Novo Lançamento) -->
+  <!-- Modal Pagamento do Plano -->
   <div id="modal-pix-servico" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 no-print">
     <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <div>
-          <h3 id="srv-titulo-modal" class="text-lg font-bold text-amber-400">Pagamento do Serviço</h3>
+          <h3 id="srv-titulo-modal" class="text-lg font-bold text-amber-400">Pagamento do Plano</h3>
           <p id="srv-desc" class="text-xs text-slate-400"></p>
         </div>
         <button onclick="fecharModalPixServico()" class="text-slate-400 hover:text-white text-sm">Fechar [X]</button>
@@ -444,7 +468,15 @@
           <span id="srv-recebedor" class="font-bold text-white">—</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-slate-400">Valor Estipulado (Master Admin):</span>
+          <span class="text-slate-400">Plano Selecionado:</span>
+          <span id="srv-plano-nome" class="font-bold text-sky-300">—</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Limite do Anúncio:</span>
+          <span id="srv-limite-anuncio" class="font-bold text-amber-300">R$ 0,00</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Valor do Plano:</span>
           <span id="srv-valor" class="font-extrabold text-emerald-400 text-sm">R$ 0,00</span>
         </div>
       </div>
@@ -454,7 +486,7 @@
       </div>
 
       <p id="srv-aviso-chave" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-lg">
-        O recebedor ainda não configurou uma chave Pix válida para o serviço.
+        O recebedor ainda não configurou uma chave Pix válida para o plano.
       </p>
 
       <div>
@@ -536,7 +568,7 @@
     const SUPABASE_KEY = 'sb_publishable_oDvab4vThZNLle5PLBsWhg_XHFDvFM-';
     const STORAGE_BUCKET = 'produtos-imagens';
     const COTACLICK_BASE_URL = 'https://cotaclick.vercel.app/';
-    const TERMO_VERSAO = '1.1';
+    const TERMO_VERSAO = '2.0';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let usuarioLogado = null;
@@ -568,28 +600,136 @@
       return Number.isFinite(num) ? num : NaN;
     }
 
-    function obterValorAdesaoInicial() {
-      const num = normalizarValorNumerico(configPlataforma?.valor_servico);
-      return Number.isNaN(num) ? 69.90 : num;
+    // Catálogo dos 4 planos por faixa de valor da campanha (valores de contratação estipulados no painel admin)
+    function obterCatalogoPlanos() {
+      const p150 = normalizarValorNumerico(configPlataforma?.plano_150_valor);
+      const p300 = normalizarValorNumerico(configPlataforma?.plano_300_valor);
+      const p500 = normalizarValorNumerico(configPlataforma?.plano_500_valor);
+      const pAcima = normalizarValorNumerico(configPlataforma?.plano_acima_500_valor);
+      const limiteAcima = normalizarValorNumerico(configPlataforma?.plano_acima_500_limite);
+
+      return [
+        {
+          id: 'faixa_1_150',
+          nome: 'Plano R$ 1,00 a R$ 150,00',
+          faixaTexto: 'Campanhas de R$ 1,00 a R$ 150,00',
+          valorPlano: Number.isNaN(p150) ? 29.90 : p150,
+          limiteAnuncio: 150.00,
+          lancamentosPorPlano: 1
+        },
+        {
+          id: 'faixa_150_300',
+          nome: 'Plano R$ 150,01 a R$ 300,00',
+          faixaTexto: 'Campanhas de R$ 150,01 a R$ 300,00',
+          valorPlano: Number.isNaN(p300) ? 49.90 : p300,
+          limiteAnuncio: 300.00,
+          lancamentosPorPlano: 1
+        },
+        {
+          id: 'faixa_300_500',
+          nome: 'Plano R$ 300,01 a R$ 500,00',
+          faixaTexto: 'Campanhas de R$ 300,01 a R$ 500,00',
+          valorPlano: Number.isNaN(p500) ? 79.90 : p500,
+          limiteAnuncio: 500.00,
+          lancamentosPorPlano: 1
+        },
+        {
+          id: 'faixa_acima_500',
+          nome: 'Plano Acima de R$ 500,00',
+          faixaTexto: 'Campanhas acima de R$ 500,00',
+          valorPlano: Number.isNaN(pAcima) ? 119.90 : pAcima,
+          limiteAnuncio: Number.isNaN(limiteAcima) || limiteAcima <= 500 ? 5000.00 : limiteAcima,
+          lancamentosPorPlano: 1
+        }
+      ];
     }
 
-    function obterValorTaxaNovoLancamento() {
-      const candidatos = [
-        configPlataforma?.valor_taxa_lancamento,
-        configPlataforma?.valor_taxa_novo_lancamento,
-        configPlataforma?.valor_novo_lancamento,
-        configPlataforma?.taxa_novo_lancamento,
-        configPlataforma?.taxa_lancamento
-      ];
+    function obterPlanoPorId(planoId) {
+      const planos = obterCatalogoPlanos();
+      return planos.find(p => p.id === planoId) || planos[0];
+    }
 
-      for (const cand of candidatos) {
-        const num = normalizarValorNumerico(cand);
-        if (!Number.isNaN(num) && num >= 0) {
-          return num;
+    function obterPlanoContratadoAtual() {
+      if (contratanteAtual?.plano_id) {
+        return obterPlanoPorId(contratanteAtual.plano_id);
+      }
+      const idSelect = document.getElementById('seletor-plano-contratacao')?.value;
+      return obterPlanoPorId(idSelect || 'faixa_1_150');
+    }
+
+    function renderizarAnuncioPlanosInicial() {
+      const grid = document.getElementById('vitrine-planos-inicial');
+      const selectCad = document.getElementById('cad-plano');
+      const selectPainel = document.getElementById('seletor-plano-contratacao');
+      const planos = obterCatalogoPlanos();
+
+      if (grid) {
+        grid.innerHTML = '';
+        planos.forEach((plano, idx) => {
+          const card = document.createElement('div');
+          card.className = 'bg-slate-950/90 border border-slate-800 hover:border-emerald-500/40 rounded-xl p-3.5 flex flex-col justify-between gap-3 transition';
+          card.innerHTML = `
+            <div class="space-y-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block">Plano ${idx + 1}</span>
+              <h3 class="text-xs font-extrabold text-white leading-snug">${plano.faixaTexto}</h3>
+              <p class="text-[11px] text-slate-400">Valor do anúncio até <strong class="text-amber-300">${formatarMoeda(plano.limiteAnuncio)}</strong></p>
+              <p class="text-[11px] text-slate-400">Inclui <strong class="text-slate-200">1 lançamento</strong></p>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+              <span class="text-sm font-extrabold text-emerald-400">${formatarMoeda(plano.valorPlano)}</span>
+              <button type="button" onclick="escolherPlanoNoCadastro('${plano.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg text-[11px]">
+                Selecionar
+              </button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      if (selectCad) {
+        const valorAnterior = selectCad.value;
+        selectCad.innerHTML = '';
+        planos.forEach(plano => {
+          const opt = document.createElement('option');
+          opt.value = plano.id;
+          opt.textContent = `${plano.faixaTexto} — Plano ${formatarMoeda(plano.valorPlano)} (limite anúncio ${formatarMoeda(plano.limiteAnuncio)})`;
+          selectCad.appendChild(opt);
+        });
+        if (valorAnterior && planos.some(p => p.id === valorAnterior)) {
+          selectCad.value = valorAnterior;
         }
       }
 
-      return 0;
+      if (selectPainel) {
+        const atualId = contratanteAtual?.plano_id || selectPainel.value || planos[0].id;
+        selectPainel.innerHTML = '';
+        planos.forEach(plano => {
+          const opt = document.createElement('option');
+          opt.value = plano.id;
+          opt.textContent = `${plano.faixaTexto} (${formatarMoeda(plano.valorPlano)} • até ${formatarMoeda(plano.limiteAnuncio)})`;
+          if (opt.value === atualId) opt.selected = true;
+          selectPainel.appendChild(opt);
+        });
+      }
+
+      atualizarTermoComDados();
+    }
+
+    function escolherPlanoNoCadastro(planoId) {
+      alternarModoAcesso('cadastro');
+      const selectCad = document.getElementById('cad-plano');
+      if (selectCad) selectCad.value = planoId;
+      atualizarTermoComDados();
+      document.getElementById('box-cadastro')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function atualizarBotaoPlanoSelecionado() {
+      const plano = obterPlanoContratadoAtual();
+      const btn = document.getElementById('btn-pix-adesao-inicial');
+      if (btn && plano) {
+        btn.innerText = `Pix Plano (${formatarMoeda(plano.valorPlano)})`;
+      }
+      atualizarIndicadorFranquiaLancamentos();
     }
 
     function adesaoInicialJaPaga() {
@@ -621,10 +761,12 @@
       const badgeEl = document.getElementById('badge-saldo-lancamentos');
       if (!infoEl || !badgeEl) return;
 
+      const plano = obterPlanoContratadoAtual();
+
       if (!adesaoInicialJaPaga()) {
-        infoEl.innerText = 'Disponível após a confirmação da adesão inicial (1 lançamento incluído)';
+        infoEl.innerText = `${plano.faixaTexto} • Limite máximo do anúncio: ${formatarMoeda(plano.limiteAnuncio)} (1 lançamento)`;
         badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        badgeEl.innerText = 'Aguardando adesão inicial';
+        badgeEl.innerText = `Aguardando pagamento do plano (${formatarMoeda(plano.valorPlano)})`;
         return;
       }
 
@@ -632,14 +774,35 @@
       const usados = contarLancamentosUtilizados();
       const disponiveis = Math.max(0, limite - usados);
 
-      infoEl.innerText = `${usados} de ${limite} lançamento(s) utilizado(s) (adesão inicial dá direito a 1 lançamento)`;
+      infoEl.innerText = `${plano.faixaTexto} • Limite anúncio: ${formatarMoeda(plano.limiteAnuncio)} • ${usados} de ${limite} lançamento(s) utilizado(s)`;
       if (disponiveis > 0) {
         badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        badgeEl.innerText = `Disponível: ${disponiveis}`;
+        badgeEl.innerText = `Disponível: ${disponiveis} (até ${formatarMoeda(plano.limiteAnuncio)})`;
       } else {
         badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        badgeEl.innerText = `Saldo esgotado — pague a taxa de ${formatarMoeda(obterValorTaxaNovoLancamento())} para novo lançamento`;
+        badgeEl.innerText = 'Lançamento utilizado — contrate um novo plano para lançar novamente';
       }
+    }
+
+    function validarLimiteValorAnuncio(valorCota, qtdCotas) {
+      const valorTotalAnuncio = Number(valorCota || 0) * Number(qtdCotas || 0);
+      const plano = obterPlanoContratadoAtual();
+
+      if (!Number.isFinite(valorTotalAnuncio) || valorTotalAnuncio <= 0) {
+        return { ok: false, mensagem: 'Informe valor da cota e quantidade de números válidos.' };
+      }
+
+      if (valorTotalAnuncio > plano.limiteAnuncio) {
+        return {
+          ok: false,
+          mensagem:
+            `O valor total do anúncio (${formatarMoeda(valorTotalAnuncio)}) ultrapassa o limite do seu plano contratado ` +
+            `(${plano.faixaTexto}, máximo de ${formatarMoeda(plano.limiteAnuncio)}). ` +
+            `Ajuste o valor/quantidade de cotas ou contrate um plano compatível.`
+        };
+      }
+
+      return { ok: true, valorTotalAnuncio, plano };
     }
 
     function extrairSegundosErroLimite(mensagem) {
@@ -698,13 +861,15 @@
     }
 
     function obterDadosContratanteFormulario() {
+      const planoSel = obterPlanoPorId(document.getElementById('cad-plano')?.value || 'faixa_1_150');
       return {
         nome_completo: (document.getElementById('cad-nome')?.value || '').trim() || '[Não informado]',
         cpf: (document.getElementById('cad-cpf')?.value || '').trim() || '[Não informado]',
         rg: (document.getElementById('cad-rg')?.value || '').trim() || '[Não informado]',
         telefone: (document.getElementById('cad-telefone')?.value || '').trim() || '[Não informado]',
         email: (document.getElementById('cad-email')?.value || '').trim() || '[Não informado]',
-        endereco: (document.getElementById('cad-endereco')?.value || '').trim() || '[Não informado]'
+        endereco: (document.getElementById('cad-endereco')?.value || '').trim() || '[Não informado]',
+        plano_texto: `${planoSel.faixaTexto} — Plano ${formatarMoeda(planoSel.valorPlano)} (limite anúncio ${formatarMoeda(planoSel.limiteAnuncio)})`
       };
     }
 
@@ -714,8 +879,7 @@
         timeStyle: 'medium'
       });
       const timestampIso = dataHoraReferencia.toISOString();
-      const valorAdesaoFmt = formatarMoeda(obterValorAdesaoInicial());
-      const valorTaxaLancFmt = formatarMoeda(obterValorTaxaNovoLancamento());
+      const planoSel = obterPlanoPorId(document.getElementById('cad-plano')?.value || contratanteAtual?.plano_id || 'faixa_1_150');
 
       return [
         `TERMO DE ADESÃO E PRESTAÇÃO DE SERVIÇOS DE ORGANIZAÇÃO DE COTAS (LEITURA PRÉVIA E ACEITE ELETRÔNICO) — VERSÃO ${TERMO_VERSAO}`,
@@ -730,6 +894,7 @@
         `• WhatsApp: ${dadosContratante.telefone}`,
         `• E-mail: ${dadosContratante.email}`,
         `• Endereço: ${dadosContratante.endereco}`,
+        `• Plano Escolhido: ${dadosContratante.plano_texto || `${planoSel.faixaTexto} (${formatarMoeda(planoSel.valorPlano)})`}`,
         ``,
         `Cláusula 1ª — Do Objeto`,
         `O presente termo tem por objeto a prestação de serviço técnico/administrativo de organização e registro de cotas referente às campanhas/ações de responsabilidade exclusiva do CONTRATANTE na plataforma CotaClick.`,
@@ -743,14 +908,13 @@
         `Cláusula 3ª — Da Responsabilidade do Contratante`,
         `O CONTRATANTE declara ser o único responsável pela legalidade da campanha, pela veracidade das informações divulgadas aos participantes, pela realização do sorteio, pela entrega dos prêmios e pelo atendimento a eventuais participantes ou autoridades. O CONTRATANTE compromete-se a manter o PRESTADOR indene de quaisquer reclamações, demandas judiciais, administrativas ou multas decorrentes da ação promovida pelo CONTRATANTE.`,
         ``,
-        `Cláusula 4ª — Da Adesão Inicial, Franquia de 1 (Um) Lançamento e Taxa de Novos Lançamentos`,
-        `Parágrafo 1º — Adesão Inicial e Direito a 1 (Um) Lançamento: O ingresso do CONTRATANTE na plataforma CotaClick está condicionado à realização do cadastro, ao aceite eletrônico deste Termo e ao pagamento da taxa de adesão inicial estipulada pelo Master Admin (atualmente ${valorAdesaoFmt}), conforme o valor vigente no momento da contratação. Após a confirmação e a liberação da conta pelo Master Admin, o CONTRATANTE terá acesso ao painel operacional e o direito a 1 (um) lançamento inicial de campanha/ação.`,
-        `Parágrafo 2º — Encerramento do Ciclo Inicial: Uma vez concluído o cadastro, efetivado o pagamento da adesão inicial e realizado o primeiro lançamento, considera-se consumida a franquia inicial de lançamento vinculada à adesão. A execução ou o encerramento desse primeiro lançamento não invalida o cadastro ativo do CONTRATANTE nem impede o acesso ao seu histórico, aos registros e aos relatórios disponíveis no sistema.`,
-        `Parágrafo 3º — Contratação de Novos Lançamentos: O CONTRATANTE já cadastrado que desejar publicar ou ativar novos lançamentos adicionais poderá fazê-lo mediante o pagamento de taxa específica por novo lançamento, cujo valor é fixado e atualizado exclusivamente pelo Master Admin (atualmente ${valorTaxaLancFmt}). A liberação de cada novo lançamento ficará sujeita ao pagamento e à confirmação da taxa vigente no momento da solicitação.`,
-        `Parágrafo 4º — Vigência dos Valores: Os valores da adesão inicial e da taxa por novo lançamento são definidos e revisados livremente pelo Master Admin, aplicando-se às novas adesões ou solicitações de lançamento realizadas a partir da atualização do respectivo valor na plataforma, sem efeito retroativo sobre lançamentos já pagos e confirmados.`,
+        `Cláusula 4ª — Dos Planos por Faixa de Valor, Limite do Anúncio e Franquia de 1 Lançamento`,
+        `Parágrafo 1º — Plano Contratado e Limite do Anúncio: O ingresso e a utilização da plataforma ocorrem por plano correspondente à faixa de valor da campanha (${planoSel.faixaTexto}, valor do plano ${formatarMoeda(planoSel.valorPlano)} e limite máximo de valor do anúncio de ${formatarMoeda(planoSel.limiteAnuncio)}). O valor total do anúncio não poderá ultrapassar o limite do plano contratado.`,
+        `Parágrafo 2º — Franquia por Plano: Cada plano contratado dá direito a 1 (um) lançamento de campanha/ação dentro do limite estabelecido para o plano.`,
+        `Parágrafo 3º — Novos Planos para Novos Lançamentos: Para realizar novos lançamentos adicionais, o CONTRATANTE deverá contratar um novo plano correspondente à faixa de valor desejada.`,
         ``,
         `Cláusula 5ª — Da Imutabilidade do Produto, Quantidade de Cotas e Valores Após a Publicação`,
-        `Fica expressamente estabelecido que, enquanto o item estiver em modo Rascunho, o CONTRATANTE poderá editar livremente seus dados. Contudo, imediatamente após a publicação da ação/campanha na plataforma, o produto (título e descrição), a quantidade de cotas e os respectivos valores tornar-se-ão definitivos e imutáveis, não podendo ser alterados pelo CONTRATANTE durante ou após a divulgação pública, garantindo a transparência e a segurança dos participantes.`,
+        `Fica expressamente estabelecido que, enquanto o item estiver em modo Rascunho, o CONTRATANTE poderá editar livremente seus dados dentro do limite do plano. Contudo, imediatamente após a publicação da ação/campanha na plataforma, o produto (título e descrição), a quantidade de cotas e os respectivos valores tornar-se-ão definitivos e imutáveis, não podendo ser alterados pelo CONTRATANTE durante ou após a divulgação pública, garantindo a transparência e a segurança dos participantes.`,
         ``,
         `Cláusula 6ª — Opção de Leitura Prévia, Confirmação e Adesão Automática`,
         `Antes da confirmação definitiva do cadastro, é disponibilizada ao CONTRATANTE a opção de leitura integral deste Termo de Adesão. A adesão ocorre de forma eletrônica, livre e inequívoca no ato do cadastro na plataforma, mediante confirmação expressa de que leu e aceitou integralmente as cláusulas aqui dispostas. Após essa confirmação, o cadastro é concluído e ativado automaticamente, vinculando o CONTRATANTE às regras deste termo com plena validade entre as partes, dispensando assinatura física ou envio de via impressa. O registro eletrônico da leitura/aceite (contendo identificação do usuário, versão do termo, data e hora e demais evidências técnicas disponíveis no sistema) servirá como comprovante da contratação.`,
@@ -844,12 +1008,13 @@
         return;
       }
 
-      btn.innerText = 'Criar Conta e Gerar Pix do Serviço';
+      btn.innerText = 'Criar Conta e Gerar Pix do Plano';
       btn.disabled = !(termoFoiMaximizado && checkAceite.checked);
     }
 
     window.onload = async () => {
       await carregarConfigPlataforma();
+      renderizarAnuncioPlanosInicial();
       atualizarTermoComDados();
       atualizarUIEstadoCadastro();
       const { data: { session } } = await sb.auth.getSession();
@@ -905,25 +1070,18 @@
         .maybeSingle();
 
       configPlataforma = {
-        valor_servico: 69.90,
-        valor_taxa_lancamento: null,
-        descricao_servico: 'Adesão inicial ao CotaClick (inclui 1 lançamento)',
+        valor_servico: 29.90,
+        plano_150_valor: 29.90,
+        plano_300_valor: 49.90,
+        plano_500_valor: 79.90,
+        plano_acima_500_valor: 119.90,
+        plano_acima_500_limite: 5000.00,
+        descricao_servico: 'Plano por faixa de valor da campanha (inclui 1 lançamento)',
         pix_chave: '',
         pix_recebedor: '',
         pix_cidade: 'CAMPO GRANDE',
         ...(data || {})
       };
-
-      const taxaAtual = obterValorTaxaNovoLancamento();
-      if (taxaAtual === 0 && (data?.valor_taxa_lancamento === null || data?.valor_taxa_lancamento === undefined)) {
-        for (const tabelaTaxa of ['config_taxas', 'taxas_plataforma']) {
-          const { data: taxaRow, error } = await sb.from(tabelaTaxa).select('*').limit(1).maybeSingle();
-          if (!error && taxaRow) {
-            configPlataforma = { ...taxaRow, ...configPlataforma };
-            break;
-          }
-        }
-      }
     }
 
     function limparTextoPix(texto, maxLen) {
@@ -985,13 +1143,13 @@
       return crc.toString(16).toUpperCase().padStart(4, '0');
     }
 
-    function gerarPayloadPixServico(tipo = 'adesao') {
+    function gerarPayloadPixServico(planoEscolhido) {
       const chave = formatarChavePix(configPlataforma?.pix_chave);
       if (!chave) return '';
 
       const nome = limparTextoPix(configPlataforma?.pix_recebedor, 25) || 'COTACLICK';
       const cidade = limparTextoPix(configPlataforma?.pix_cidade, 15) || 'CAMPO GRANDE';
-      const valorNumerico = tipo === 'novo_lancamento' ? obterValorTaxaNovoLancamento() : obterValorAdesaoInicial();
+      const valorNumerico = normalizarValorNumerico(planoEscolhido?.valorPlano);
       if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) return '';
 
       const valorStr = Number(valorNumerico).toFixed(2);
@@ -1019,29 +1177,22 @@
     }
 
     async function abrirModalPixServico(tipo = 'adesao') {
-      const adesaoPaga = adesaoInicialJaPaga();
-      if (tipo === 'novo_lancamento' && !adesaoPaga) {
-        return alert('Conclua primeiro o pagamento da adesão inicial para liberar a taxa de novo lançamento.');
-      }
-      if (tipo === 'adesao' && adesaoPaga) {
-        tipo = 'novo_lancamento';
-      }
-
       await carregarConfigPlataforma();
-      const isNovoLancamento = tipo === 'novo_lancamento';
-      const payload = gerarPayloadPixServico(tipo);
+      renderizarAnuncioPlanosInicial();
+
+      const planoSelecionado = obterPlanoContratadoAtual();
+      const payload = gerarPayloadPixServico(planoSelecionado);
       const temChaveValida = Boolean(payload);
 
-      document.getElementById('srv-titulo-modal').innerText = isNovoLancamento
-        ? 'Taxa para Novo Lançamento'
-        : 'Pagamento da Adesão Inicial';
-      document.getElementById('srv-desc').innerText = isNovoLancamento
-        ? 'Pagamento de taxa para liberar +1 lançamento adicional na sua conta já cadastrada'
-        : (configPlataforma?.descricao_servico || 'Adesão inicial ao CotaClick (direito a 1 lançamento)');
+      document.getElementById('srv-titulo-modal').innerText = tipo === 'novo_lancamento'
+        ? 'Contratar Novo Plano'
+        : 'Pagamento do Plano';
+      document.getElementById('srv-desc').innerText =
+        `${planoSelecionado.faixaTexto} • 1 lançamento • Limite do anúncio: ${formatarMoeda(planoSelecionado.limiteAnuncio)}`;
       document.getElementById('srv-recebedor').innerText = configPlataforma?.pix_recebedor || 'Não configurado';
-      document.getElementById('srv-valor').innerText = formatarMoeda(
-        isNovoLancamento ? obterValorTaxaNovoLancamento() : obterValorAdesaoInicial()
-      );
+      document.getElementById('srv-plano-nome').innerText = planoSelecionado.faixaTexto;
+      document.getElementById('srv-limite-anuncio').innerText = formatarMoeda(planoSelecionado.limiteAnuncio);
+      document.getElementById('srv-valor').innerText = formatarMoeda(planoSelecionado.valorPlano);
       document.getElementById('srv-aviso-chave').classList.toggle('hidden', temChaveValida);
 
       const qrBox = document.getElementById('srv-qr-box');
@@ -1108,6 +1259,7 @@
         return alert('Marque a confirmação de leitura e aceite do Termo de Adesão para concluir o cadastro.');
       }
 
+      const planoEscolhido = obterPlanoPorId(document.getElementById('cad-plano')?.value || 'faixa_1_150');
       const nome_completo = document.getElementById('cad-nome').value.trim();
       const cpf = document.getElementById('cad-cpf').value.trim();
       const rg = document.getElementById('cad-rg').value.trim();
@@ -1137,7 +1289,8 @@
         rg,
         telefone,
         email,
-        endereco: endereco || '[Não informado]'
+        endereco: endereco || '[Não informado]',
+        plano_texto: `${planoEscolhido.faixaTexto} — Plano ${formatarMoeda(planoEscolhido.valorPlano)} (limite anúncio ${formatarMoeda(planoEscolhido.limiteAnuncio)})`
       }, momentoAceite);
 
       try {
@@ -1153,7 +1306,7 @@
         if (!user) throw new Error('Conta criada. Verifique seu e-mail para confirmar e fazer login.');
 
         if (!authData.session) {
-          alert('Cadastro enviado! Confirme seu e-mail caso solicitado e faça login para ver o QR Code Pix da adesão inicial.');
+          alert('Cadastro enviado! Confirme seu e-mail caso solicitado e faça login para ver o QR Code Pix do plano escolhido.');
           alternarModoAcesso('login');
           return;
         }
@@ -1172,6 +1325,9 @@
           whatsapp_operador: telefone,
           endereco,
           nome_operacao: nome_completo,
+          plano_id: planoEscolhido.id,
+          plano_limite_anuncio: planoEscolhido.limiteAnuncio,
+          lancamentos_liberados: 1,
           status_autorizacao: 'pendente_pagamento',
           autorizado_publico: false,
           termo_aceito: true,
@@ -1208,6 +1364,8 @@
           if (retry.error) throw retry.error;
           contrCriado = {
             ...retry.data,
+            plano_id: planoEscolhido.id,
+            plano_limite_anuncio: planoEscolhido.limiteAnuncio,
             termo_aceito: true,
             termo_versao: TERMO_VERSAO,
             termo_aceito_em: momentoAceite.toISOString(),
@@ -1258,6 +1416,7 @@
 
       if (!contratanteAtual && usuarioLogado) {
         const nomeBase = (usuarioLogado.email || 'contratante').split('@')[0];
+        const planoDefault = obterPlanoPorId('faixa_1_150');
         const { data: criado, error: errCriar } = await sb
           .from('contratantes')
           .insert([{
@@ -1266,6 +1425,8 @@
             email: usuarioLogado.email || '',
             nome_completo: nomeBase,
             nome_operacao: nomeBase,
+            plano_id: planoDefault.id,
+            plano_limite_anuncio: planoDefault.limiteAnuncio,
             status_autorizacao: 'pendente_pagamento',
             autorizado_publico: false
           }])
@@ -1282,6 +1443,8 @@
         return;
       }
 
+      renderizarAnuncioPlanosInicial();
+
       document.getElementById('cfg-nome-operacao').value = contratanteAtual.nome_operacao || '';
       document.getElementById('cfg-pix-chave').value = contratanteAtual.pix_chave || '';
       document.getElementById('cfg-pix-recebedor').value = contratanteAtual.pix_recebedor || '';
@@ -1291,6 +1454,7 @@
 
       atualizarBannerAutorizacao();
       atualizarLinkVitrine();
+      atualizarBotaoPlanoSelecionado();
       atualizarIndicadorFranquiaLancamentos();
     }
 
@@ -1299,6 +1463,7 @@
       const autorizado = contratanteAtual.status_autorizacao === 'autorizado' && contratanteAtual.autorizado_publico === true;
       const suspenso = contratanteAtual.status_autorizacao === 'suspenso';
       const adesaoPaga = adesaoInicialJaPaga();
+      const plano = obterPlanoContratadoAtual();
 
       const banner = document.getElementById('banner-autorizacao');
       const badge = document.getElementById('badge-status-conta');
@@ -1317,9 +1482,9 @@
       if (autorizado) {
         banner.className = 'rounded-xl p-4 border border-emerald-500/40 bg-emerald-500/10 space-y-4 no-print';
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-emerald-500 text-slate-950';
-        badge.innerText = 'AUTORIZADO PARA O PÚBLICO';
+        badge.innerText = `PLANO ATIVO: ${plano.faixaTexto}`;
         titulo.innerText = 'Sua vitrine CotaClick está liberada para o público';
-        desc.innerText = 'Sua adesão inicial inclui 1 lançamento. Para novos lançamentos, pague a taxa estipulada pelo Master Admin.';
+        desc.innerText = `Limite máximo do anúncio no seu plano: ${formatarMoeda(plano.limiteAnuncio)} (1 lançamento por plano).`;
       } else if (suspenso) {
         banner.className = 'rounded-xl p-4 border border-rose-500/40 bg-rose-500/10 space-y-4 no-print';
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-rose-600 text-white';
@@ -1329,9 +1494,9 @@
       } else {
         banner.className = 'rounded-xl p-4 border border-amber-500/40 bg-amber-500/10 space-y-4 no-print';
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-amber-400 text-slate-950';
-        badge.innerText = 'MODO RASCUNHO (AGUARDANDO AUTORIZAÇÃO)';
+        badge.innerText = 'AGUARDANDO PAGAMENTO DO PLANO';
         titulo.innerText = 'Apenas você pode visualizar seus rascunhos no momento';
-        desc.innerText = `Realize o pagamento da adesão inicial (${formatarMoeda(obterValorAdesaoInicial())}) via QR Code Pix para liberar sua conta e seu 1º lançamento.`;
+        desc.innerText = `Realize o pagamento via QR Code Pix do plano selecionado (${plano.faixaTexto} — ${formatarMoeda(plano.valorPlano)}) para liberar seu lançamento (limite de ${formatarMoeda(plano.limiteAnuncio)}).`;
       }
     }
 
@@ -1690,8 +1855,9 @@
     }
 
     function verificarPermissaoNovoLancamento() {
+      const plano = obterPlanoContratadoAtual();
       if (!adesaoInicialJaPaga()) {
-        alert('Conclua primeiro o pagamento da adesão inicial para liberar seu 1º lançamento.');
+        alert(`Conclua primeiro o pagamento do plano (${plano.faixaTexto}) para liberar seu lançamento.`);
         abrirModalPixServico('adesao');
         return false;
       }
@@ -1699,8 +1865,8 @@
       const usados = contarLancamentosUtilizados();
       if (usados >= limite) {
         alert(
-          `Você já utilizou ${usados} de ${limite} lançamento(s) liberado(s). ` +
-          `Para publicar um novo lançamento, realize o pagamento da taxa de ${formatarMoeda(obterValorTaxaNovoLancamento())} estipulada pelo Master Admin.`
+          `Você já utilizou ${usados} de ${limite} lançamento(s) do seu plano. ` +
+          `Para publicar um novo lançamento, contrate um novo plano.`
         );
         abrirModalPixServico('novo_lancamento');
         return false;
@@ -1723,6 +1889,11 @@
 
       if (!titulo || !arquivos || arquivos.length === 0 || !valor_numero || !total_numeros) {
         return alert('Preencha título, pelo menos uma foto, valor da cota e quantidade de números.');
+      }
+
+      const validacaoLimite = validarLimiteValorAnuncio(valor_numero, total_numeros);
+      if (!validacaoLimite.ok) {
+        return alert(validacaoLimite.mensagem);
       }
 
       if (status === 'ativo') {
@@ -1854,6 +2025,10 @@
       }
 
       if (novoStatus === 'ativo') {
+        const validacaoLimite = validarLimiteValorAnuncio(prodAlvo.valor_numero, prodAlvo.total_numeros);
+        if (!validacaoLimite.ok) {
+          return alert(validacaoLimite.mensagem);
+        }
         if (!verificarPermissaoNovoLancamento()) return;
         const confirmarPub = confirm(
           'Atenção: Depois de publicado, o produto (título e descrição), a quantidade de cotas e os valores NÃO poderão mais ser modificados. Confirmar publicação?'
@@ -1945,6 +2120,13 @@
 
       if (jaPublicado && status === 'rascunho') {
         return alert('Depois de publicado, o produto não pode retornar para rascunho.');
+      }
+
+      if (!jaPublicado) {
+        const validacaoLimite = validarLimiteValorAnuncio(valor_numero, total_numeros);
+        if (!validacaoLimite.ok) {
+          return alert(validacaoLimite.mensagem);
+        }
       }
 
       if (!jaPublicado && prodOriginal.status === 'rascunho' && status === 'ativo') {
