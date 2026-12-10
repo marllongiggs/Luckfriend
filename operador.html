@@ -513,13 +513,41 @@
     let cooldownAteTimestamp = 0;
     let cooldownIntervalo = null;
 
+    function normalizarValorNumerico(valor) {
+      if (valor === null || valor === undefined || valor === '') return NaN;
+      if (typeof valor === 'number') return Number.isFinite(valor) ? valor : NaN;
+      const limpo = String(valor)
+        .replace(/R\$/gi, '')
+        .replace(/\s+/g, '')
+        .replace(/\.(?=\d{3}(?:,|$))/g, '')
+        .replace(',', '.');
+      const num = Number(limpo);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
     function obterValorAdesaoInicial() {
-      return Number(configPlataforma?.valor_servico ?? 69.90);
+      const num = normalizarValorNumerico(configPlataforma?.valor_servico);
+      return Number.isNaN(num) ? 69.90 : num;
     }
 
     function obterValorTaxaNovoLancamento() {
-      const taxa = configPlataforma?.valor_taxa_lancamento ?? configPlataforma?.valor_novo_lancamento ?? configPlataforma?.valor_servico ?? 69.90;
-      return Number(taxa);
+      const candidatos = [
+        configPlataforma?.valor_taxa_lancamento,
+        configPlataforma?.valor_taxa_novo_lancamento,
+        configPlataforma?.valor_novo_lancamento,
+        configPlataforma?.taxa_novo_lancamento,
+        configPlataforma?.taxa_lancamento
+      ];
+
+      for (const cand of candidatos) {
+        const num = normalizarValorNumerico(cand);
+        if (!Number.isNaN(num) && num >= 0) {
+          return num;
+        }
+      }
+
+      // Não faz fallback para valor_servico (adesão inicial) para não misturar as taxas
+      return 0;
     }
 
     function adesaoInicialJaPaga() {
@@ -821,15 +849,33 @@
     }
 
     async function carregarConfigPlataforma() {
-      const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).single();
-      configPlataforma = data || {
+      const { data } = await sb
+        .from('config_plataforma')
+        .select('*')
+        .eq('id', 1)
+        .maybeSingle();
+
+      configPlataforma = {
         valor_servico: 69.90,
-        valor_taxa_lancamento: 69.90,
+        valor_taxa_lancamento: null,
         descricao_servico: 'Adesão inicial ao CotaClick (inclui 1 lançamento)',
         pix_chave: '',
         pix_recebedor: '',
-        pix_cidade: 'CAMPO GRANDE'
+        pix_cidade: 'CAMPO GRANDE',
+        ...(data || {})
       };
+
+      // Se houver tabela específica de taxas no Supabase e valor_taxa_lancamento ainda não veio preenchido, tenta ler lá
+      const taxaAtual = obterValorTaxaNovoLancamento();
+      if (taxaAtual === 0 && (data?.valor_taxa_lancamento === null || data?.valor_taxa_lancamento === undefined)) {
+        for (const tabelaTaxa of ['config_taxas', 'taxas_plataforma']) {
+          const { data: taxaRow, error } = await sb.from(tabelaTaxa).select('*').limit(1).maybeSingle();
+          if (!error && taxaRow) {
+            configPlataforma = { ...taxaRow, ...configPlataforma };
+            break;
+          }
+        }
+      }
     }
 
     function limparTextoPix(texto, maxLen) {
@@ -1168,7 +1214,6 @@
       const desc = document.getElementById('desc-status-conta');
       const btnPixAdesao = document.getElementById('btn-pix-adesao-inicial');
 
-      // Uma vez pago o Pix de adesão inicial, deixa liberado só a Taxa Novo Lançamento
       if (btnPixAdesao) {
         btnPixAdesao.classList.toggle('hidden', adesaoPaga);
       }
@@ -1583,7 +1628,6 @@
       document.getElementById('edit-desc').value = p.descricao || '';
       document.getElementById('edit-img-files').value = '';
 
-      // Bloqueia edição de produto (título e descrição), quantidade de cotas e valores após publicação
       document.getElementById('edit-titulo').disabled = jaPublicado;
       document.getElementById('edit-valor').disabled = jaPublicado;
       document.getElementById('edit-qtd').disabled = jaPublicado;
