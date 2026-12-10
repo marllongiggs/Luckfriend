@@ -3,130 +3,109 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Master Admin — Administração Exclusiva</title>
+  <title>Painel Master Admin — CotaClick</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
 
-  <header class="bg-slate-800 border-b border-slate-700 p-4 sticky top-0 z-20">
+  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 p-4 sticky top-0 z-20">
     <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
       <div>
-        <h1 class="text-xl font-bold text-amber-400">Master Admin</h1>
-        <p class="text-[11px] text-slate-400">Administração exclusiva da plataforma, cobrança do serviço e contas de contratantes</p>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">
+            Master Admin
+          </span>
+          <h1 class="text-xl font-bold text-white tracking-tight">Controle Geral — CotaClick</h1>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-0.5">Configure taxas e Pix, autorize contratantes e gerencie todas as publicações</p>
       </div>
-      <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded text-white font-semibold">
+      <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold">
         Sair
       </button>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto p-4 pb-16">
-    <!-- Login Exclusivo Master -->
-    <div id="master-login" class="max-w-md mx-auto mt-10 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl">
-      <h2 class="text-lg font-bold text-amber-400 mb-1">Acesso Master Admin</h2>
-      <p class="text-xs text-slate-400 mb-4">Entre com a credencial autorizada em <code>admins_master</code>.</p>
-      <input id="master-email" type="email" placeholder="E-mail do Master Admin" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm mb-3">
-      <input id="master-pass" type="password" placeholder="Senha" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-sm mb-4">
-      <button onclick="fazerLoginMaster()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded text-sm">
-        Entrar
+  <main class="max-w-6xl mx-auto p-4 pb-16 space-y-6">
+    <!-- Login Master -->
+    <div id="tela-login-master" class="max-w-md mx-auto mt-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-3">
+      <h2 class="text-lg font-bold text-amber-400">Acesso do Master Admin</h2>
+      <input id="master-email" type="email" placeholder="E-mail do administrador" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+      <input id="master-pass" type="password" placeholder="Senha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+      <button onclick="fazerLoginMaster()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
+        Entrar no Master Admin
       </button>
     </div>
 
-    <!-- Painel Master Logado -->
-    <div id="master-painel" class="hidden space-y-6">
+    <!-- Conteúdo Master -->
+    <div id="painel-master" class="hidden space-y-6">
 
-      <!-- Abas Master -->
-      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
-        <button id="tab-master-geral" onclick="trocarAbaMaster('geral')" class="bg-amber-500 text-slate-950 font-extrabold px-4 py-1.5 rounded-lg text-xs">
-          Recebimento e Contas
-        </button>
-        <button id="tab-master-valores-novo-lancamento" onclick="trocarAbaMaster('taxa_novo_lancamento')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold px-4 py-1.5 rounded-lg text-xs">
-          Taxa de Novo Lançamento
-        </button>
-      </div>
+      <!-- Configuração de Taxas e Recebimento Pix da Plataforma -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="text-base font-bold text-emerald-400">Taxas do Serviço e Chave Pix (Master Admin)</h2>
+          <span class="text-[11px] text-slate-400">Define valores e recebimento da adesão inicial e de novos lançamentos</span>
+        </div>
 
-      <!-- Aba 1: Recebimento e Contas -->
-      <div id="sec-master-geral" class="space-y-6">
-        <!-- Configuração Manual do Recebimento do Serviço -->
-        <section class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-lg space-y-4">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <div>
-              <h2 class="text-base font-bold text-amber-400">Recebimento do Serviço Contratado</h2>
-              <p class="text-xs text-slate-400">Esses dados geram o QR Code Pix e o valor pré-estabelecido para o contratante pagar o serviço.</p>
-            </div>
-            <span class="text-[11px] bg-slate-900 border border-slate-700 text-slate-300 px-3 py-1 rounded-full">
-              Preenchimento Manual
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Valor Pré-Estabelecido (R$)</label>
-              <input id="m-valor-servico" type="number" step="0.01" placeholder="49.90" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Sua Chave Pix</label>
-              <input id="m-pix-chave" type="text" placeholder="CPF, CNPJ, e-mail, tel ou aleatória" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Nome do Recebedor (Pix)</label>
-              <input id="m-pix-recebedor" type="text" placeholder="Seu nome no Pix" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Cidade (Pix)</label>
-              <input id="m-pix-cidade" type="text" placeholder="CAMPO GRANDE" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
-            </div>
-          </div>
-
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Valor Adesão Inicial (R$)</label>
+            <input id="cfg-valor-adesao" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Taxa por Novo Lançamento (R$)</label>
+            <input id="cfg-valor-taxa-lanc" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Chave Pix Recebedora</label>
+            <input id="cfg-pix-chave" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Nome do Recebedor</label>
+            <input id="cfg-pix-recebedor" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Cidade do Recebedor</label>
+            <input id="cfg-pix-cidade" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
             <label class="block text-[11px] text-slate-400 mb-1">Descrição do Serviço</label>
-            <input id="m-desc-servico" type="text" placeholder="Ex: Licença da plataforma de campanhas e vitrine" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+            <input id="cfg-desc-servico" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
+        </div>
 
-          <button id="btn-salvar-servico" onclick="salvarConfigPlataforma()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-2 rounded-lg text-xs">
-            Salvar Dados de Recebimento do Serviço
-          </button>
-        </section>
+        <button id="btn-salvar-config-master" onclick="salvarConfigMaster()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+          Salvar Configurações da Plataforma
+        </button>
+      </section>
 
-        <!-- Administração das Contas Criadas pelos Contratantes -->
-        <section class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-lg space-y-4">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <div>
-              <h2 class="text-base font-bold text-emerald-400">Contas de Contratantes Cadastradas</h2>
-              <p class="text-xs text-slate-400">Apenas contas criadas pelos contratantes. Autorize para liberar a exibição pública.</p>
-            </div>
-            <button onclick="carregarContratantesMaster()" class="bg-slate-700 hover:bg-slate-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold">
-              Atualizar Lista
-            </button>
-          </div>
+      <!-- Contratantes -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="text-base font-bold text-sky-400">Contratantes Cadastrados</h2>
+          <button onclick="carregarContratantes()" class="text-xs text-emerald-400 underline">Atualizar</button>
+        </div>
+        <div id="lista-contratantes-master" class="space-y-2.5"></div>
+      </section>
 
-          <div id="lista-contratantes-master" class="space-y-3"></div>
-        </section>
-      </div>
-
-      <!-- Aba 2: Taxa de Novo Lançamento -->
-      <section id="sec-master-taxa-novo-lancamento" class="hidden bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-lg space-y-4">
+      <!-- Todos os Produtos / Publicações dos Contratantes -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
-            <h2 class="text-base font-bold text-amber-400">Valores — Taxa de Novo Lançamento</h2>
-            <p class="text-xs text-slate-400">Defina o valor cobrado para novos lançamentos após a adesão inicial.</p>
+            <h2 class="text-base font-bold text-amber-400">Todos os Produtos / Publicações (Análise, Autorização e Exclusão)</h2>
+            <p class="text-[11px] text-slate-400">Exibe todos os produtos lançados pelos contratantes, inclusive sem pagamento de taxa prévio, para autorização ou exclusão.</p>
           </div>
-          <span class="text-[11px] bg-slate-900 border border-slate-700 text-slate-300 px-3 py-1 rounded-full">
-            Taxa de Novo Lançamento
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Valor da Taxa de Novo Lançamento (R$)</label>
-            <input id="m-valor-taxa-novo-lancamento" type="number" step="0.01" placeholder="69.90" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm">
+          <div class="flex items-center gap-2">
+            <select id="filtro-status-prod-master" onchange="renderizarProdutosMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
+              <option value="todos">Todos os status</option>
+              <option value="ativo">Publicados / Ativos</option>
+              <option value="rascunho">Rascunhos</option>
+              <option value="concluido">Concluídos</option>
+            </select>
+            <button onclick="carregarProdutosMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
           </div>
         </div>
-
-        <button id="btn-salvar-taxa-novo-lancamento" onclick="salvarConfigPlataforma()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-2 rounded-lg text-xs">
-          Salvar Taxa de Novo Lançamento
-        </button>
+        <div id="lista-produtos-master" class="space-y-2.5"></div>
       </section>
 
     </div>
@@ -137,56 +116,26 @@
     const SUPABASE_KEY = 'sb_publishable_oDvab4vThZNLle5PLBsWhg_XHFDvFM-';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let contratantesLista = [];
+    let contratantes = [];
+    let todosProdutosMaster = [];
+
+    function formatarMoeda(v) {
+      return `R$ ${Number(v || 0).toFixed(2).replace('.', ',')}`;
+    }
 
     window.onload = async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
-        await verificarEAbrirMaster(session.user.id);
+        await abrirPainelMaster();
       }
     };
-
-    function trocarAbaMaster(aba) {
-      const isGeral = aba === 'geral';
-      document.getElementById('sec-master-geral').classList.toggle('hidden', !isGeral);
-      document.getElementById('sec-master-taxa-novo-lancamento').classList.toggle('hidden', isGeral);
-
-      document.getElementById('tab-master-geral').className = isGeral
-        ? 'bg-amber-500 text-slate-950 font-extrabold px-4 py-1.5 rounded-lg text-xs'
-        : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold px-4 py-1.5 rounded-lg text-xs';
-
-      document.getElementById('tab-master-valores-novo-lancamento').className = !isGeral
-        ? 'bg-amber-500 text-slate-950 font-extrabold px-4 py-1.5 rounded-lg text-xs'
-        : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold px-4 py-1.5 rounded-lg text-xs';
-    }
 
     async function fazerLoginMaster() {
       const email = document.getElementById('master-email').value.trim();
       const password = document.getElementById('master-pass').value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return alert('Erro no login: ' + error.message);
-      await verificarEAbrirMaster(data.user.id);
-    }
-
-    async function verificarEAbrirMaster(userId) {
-      const { data: adminRow, error } = await sb
-        .from('admins_master')
-        .select('user_id')
-        .eq('user_id', userId)
-        .maybeSingle();
-
-      if (error || !adminRow) {
-        alert('Este usuário não possui permissão de Master Admin.');
-        await sb.auth.signOut();
-        return;
-      }
-
-      document.getElementById('master-login').classList.add('hidden');
-      document.getElementById('master-painel').classList.remove('hidden');
-      document.getElementById('btn-sair').classList.remove('hidden');
-
-      await carregarConfigPlataforma();
-      await carregarContratantesMaster();
+      await abrirPainelMaster();
     }
 
     async function fazerLogout() {
@@ -194,157 +143,206 @@
       location.reload();
     }
 
-    async function carregarConfigPlataforma() {
-      const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).single();
-      if (!data) return;
-      document.getElementById('m-valor-servico').value = data.valor_servico ?? '';
-      document.getElementById('m-valor-taxa-novo-lancamento').value = data.valor_taxa_lancamento ?? data.valor_servico ?? '';
-      document.getElementById('m-pix-chave').value = data.pix_chave ?? '';
-      document.getElementById('m-pix-recebedor').value = data.pix_recebedor ?? '';
-      document.getElementById('m-pix-cidade').value = data.pix_cidade ?? 'CAMPO GRANDE';
-      document.getElementById('m-desc-servico').value = data.descricao_servico ?? '';
+    async function abrirPainelMaster() {
+      document.getElementById('tela-login-master').classList.add('hidden');
+      document.getElementById('painel-master').classList.remove('hidden');
+      document.getElementById('btn-sair').classList.remove('hidden');
+
+      await carregarConfigMaster();
+      await carregarContratantes();
+      await carregarProdutosMaster();
     }
 
-    async function salvarConfigPlataforma() {
-      const btn = document.getElementById('btn-salvar-servico');
-      const btnTaxa = document.getElementById('btn-salvar-taxa-novo-lancamento');
-      if (btn) {
-        btn.disabled = true;
-        btn.innerText = 'Salvando...';
-      }
-      if (btnTaxa) {
-        btnTaxa.disabled = true;
-        btnTaxa.innerText = 'Salvando...';
-      }
+    async function carregarConfigMaster() {
+      const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).maybeSingle();
+      if (!data) return;
+      document.getElementById('cfg-valor-adesao').value = data.valor_servico ?? 69.90;
+      document.getElementById('cfg-valor-taxa-lanc').value = data.valor_taxa_lancamento ?? 0;
+      document.getElementById('cfg-pix-chave').value = data.pix_chave || '';
+      document.getElementById('cfg-pix-recebedor').value = data.pix_recebedor || '';
+      document.getElementById('cfg-pix-cidade').value = data.pix_cidade || 'CAMPO GRANDE';
+      document.getElementById('cfg-desc-servico').value = data.descricao_servico || '';
+    }
 
-      const payloadCompleto = {
-        valor_servico: parseFloat(document.getElementById('m-valor-servico').value) || 0,
-        valor_taxa_lancamento: parseFloat(document.getElementById('m-valor-taxa-novo-lancamento').value) || 0,
-        pix_chave: document.getElementById('m-pix-chave').value.trim(),
-        pix_recebedor: document.getElementById('m-pix-recebedor').value.trim(),
-        pix_cidade: (document.getElementById('m-pix-cidade').value.trim() || 'CAMPO GRANDE').toUpperCase(),
-        descricao_servico: document.getElementById('m-desc-servico').value.trim(),
-        atualizado_em: new Date().toISOString()
+    async function salvarConfigMaster() {
+      const btn = document.getElementById('btn-salvar-config-master');
+      btn.disabled = true;
+      btn.innerText = 'Salvando...';
+
+      const payload = {
+        id: 1,
+        valor_servico: parseFloat(document.getElementById('cfg-valor-adesao').value || '0'),
+        valor_taxa_lancamento: parseFloat(document.getElementById('cfg-valor-taxa-lanc').value || '0'),
+        pix_chave: document.getElementById('cfg-pix-chave').value.trim(),
+        pix_recebedor: document.getElementById('cfg-pix-recebedor').value.trim(),
+        pix_cidade: (document.getElementById('cfg-pix-cidade').value.trim() || 'CAMPO GRANDE').toUpperCase(),
+        descricao_servico: document.getElementById('cfg-desc-servico').value.trim()
       };
 
-      let { error } = await sb.from('config_plataforma').update(payloadCompleto).eq('id', 1);
-      if (error && String(error.message || '').toLowerCase().includes('valor_taxa_lancamento')) {
-        const { valor_taxa_lancamento: _ignorado, ...payloadBase } = payloadCompleto;
-        const retry = await sb.from('config_plataforma').update(payloadBase).eq('id', 1);
-        error = retry.error;
-      }
+      const { error } = await sb.from('config_plataforma').upsert(payload, { onConflict: 'id' });
+      btn.disabled = false;
+      btn.innerText = 'Salvar Configurações da Plataforma';
 
-      if (btn) {
-        btn.disabled = false;
-        btn.innerText = 'Salvar Dados de Recebimento do Serviço';
-      }
-      if (btnTaxa) {
-        btnTaxa.disabled = false;
-        btnTaxa.innerText = 'Salvar Taxa de Novo Lançamento';
-      }
-
-      if (error) return alert('Erro ao salvar: ' + error.message);
-      alert('Configuração do serviço salva com sucesso!');
+      if (error) return alert('Erro ao salvar configurações: ' + error.message);
+      alert('Configurações salvas!');
     }
 
-    async function carregarContratantesMaster() {
-      const { data, error } = await sb
-        .from('contratantes')
-        .select('*')
-        .order('criado_em', { ascending: false });
-
-      if (error) return alert('Erro ao carregar contratantes: ' + error.message);
-      contratantesLista = data || [];
-      renderizarContratantesMaster();
+    async function carregarContratantes() {
+      const { data, error } = await sb.from('contratantes').select('*').order('id', { ascending: false });
+      if (error) return console.error(error);
+      contratantes = data || [];
+      renderizarContratantes();
     }
 
-    function renderizarContratantesMaster() {
-      const container = document.getElementById('lista-contratantes-master');
-      container.innerHTML = '';
+    function renderizarContratantes() {
+      const box = document.getElementById('lista-contratantes-master');
+      box.innerHTML = '';
 
-      if (!contratantesLista.length) {
-        container.innerHTML = '<p class="text-xs text-slate-400">Nenhuma conta cadastrada por contratantes até o momento.</p>';
+      if (!contratantes.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum contratante cadastrado.</p>';
         return;
       }
 
-      contratantesLista.forEach(c => {
+      contratantes.forEach(c => {
         const autorizado = c.status_autorizacao === 'autorizado' && c.autorizado_publico === true;
-        const badge = autorizado
-          ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500 text-slate-950">AUTORIZADO / PÚBLICO</span>'
-          : (c.status_autorizacao === 'suspenso'
-            ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-rose-600 text-white">SUSPENSO</span>'
-            : '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-400 text-slate-950">PENDENTE / RASCUNHO</span>');
-
-        const card = document.createElement('div');
-        card.className = 'bg-slate-900 border border-slate-700 rounded-xl p-4 space-y-3';
-        card.innerHTML = `
-          <div class="flex flex-wrap justify-between items-start gap-2">
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-sm text-white">${c.nome_completo || 'Sem nome'}</span>
-                ${badge}
-              </div>
-              <p class="text-xs text-slate-400 mt-0.5">E-mail: <span class="text-slate-200">${c.email || '—'}</span> • Telefone: <span class="text-slate-200">${c.telefone || '—'}</span></p>
-              <p class="text-xs text-slate-400">CPF: <span class="text-slate-200">${c.cpf || '—'}</span> • RG: <span class="text-slate-200">${c.rg || '—'}</span></p>
-              <p class="text-xs text-slate-400">Endereço: <span class="text-slate-200">${c.endereco || '—'}</span></p>
-            </div>
-
-            <div class="flex flex-wrap gap-2">
-              <button onclick="autorizarContratante('${c.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg text-xs">
-                Autorizar Público
-              </button>
-              <button onclick="suspenderContratante('${c.id}')" class="bg-rose-700 hover:bg-rose-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs">
-                Suspender / Ocultar
-              </button>
-            </div>
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap justify-between items-center bg-slate-950/80 border border-slate-800 rounded-xl p-3 gap-2 text-xs';
+        row.innerHTML = `
+          <div>
+            <div class="font-bold text-white">${c.nome_completo || c.nome_operacao || c.slug} <span class="text-slate-400 font-normal">(${c.email || ''})</span></div>
+            <div class="text-slate-400">Slug: <span class="text-sky-300">${c.slug}</span> • Status: <strong class="${autorizado ? 'text-emerald-400' : 'text-amber-300'}">${c.status_autorizacao || 'pendente'}</strong></div>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800 text-xs">
-            <span class="text-slate-400">Slug da vitrine:</span>
-            <input id="slug-${c.id}" type="text" value="${c.slug || ''}" class="bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs text-white">
-            <button onclick="salvarSlugContratante('${c.id}')" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-1 rounded text-xs">
-              Salvar Slug
-            </button>
+          <div class="flex gap-2">
+            <button onclick="definirAutorizacaoContratante('${c.id}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Autorizar</button>
+            <button onclick="definirAutorizacaoContratante('${c.id}', false)" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">Bloquear</button>
           </div>
         `;
-        container.appendChild(card);
+        box.appendChild(row);
       });
     }
 
-    async function autorizarContratante(id) {
+    async function definirAutorizacaoContratante(id, liberar) {
       const { error } = await sb
         .from('contratantes')
-        .update({ status_autorizacao: 'autorizado', autorizado_publico: true })
+        .update({
+          status_autorizacao: liberar ? 'autorizado' : 'pendente_pagamento',
+          autorizado_publico: liberar,
+          adesao_paga: liberar
+        })
         .eq('id', id);
-      if (error) return alert('Erro ao autorizar: ' + error.message);
-      await carregarContratantesMaster();
-      alert('Contratante autorizado para exibição pública!');
+
+      if (error) return alert('Erro ao atualizar contratante: ' + error.message);
+      await carregarContratantes();
+      await carregarProdutosMaster();
     }
 
-    async function suspenderContratante(id) {
-      const { error } = await sb
-        .from('contratantes')
-        .update({ status_autorizacao: 'suspenso', autorizado_publico: false })
-        .eq('id', id);
-      if (error) return alert('Erro ao suspender: ' + error.message);
-      await carregarContratantesMaster();
-      alert('Exibição pública suspensa.');
+    // Carrega TODOS os produtos lançados pelos contratantes (mesmo sem pagamento de taxa) para análise/autorização
+    async function carregarProdutosMaster() {
+      const { data, error } = await sb
+        .from('produtos')
+        .select('*')
+        .order('criado_em', { ascending: false });
+
+      if (error) {
+        alert('Erro ao carregar produtos: ' + error.message);
+        return;
+      }
+
+      todosProdutosMaster = data || [];
+      renderizarProdutosMaster();
     }
 
-    async function salvarSlugContratante(id) {
-      const novoSlug = (document.getElementById(`slug-${id}`)?.value || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9-]+/g, '-')
-        .replace(/^-+|-+$/g, '');
+    function renderizarProdutosMaster() {
+      const box = document.getElementById('lista-produtos-master');
+      const filtro = document.getElementById('filtro-status-prod-master')?.value || 'todos';
+      box.innerHTML = '';
 
-      if (!novoSlug) return alert('Informe um slug válido.');
+      const mapaContr = new Map(contratantes.map(c => [c.id, c]));
+      const lista = todosProdutosMaster.filter(p => filtro === 'todos' || p.status === filtro);
 
-      const { error } = await sb.from('contratantes').update({ slug: novoSlug }).eq('id', id);
-      if (error) return alert('Erro ao salvar slug: ' + error.message);
-      await carregarContratantesMaster();
-      alert('Slug atualizado!');
+      if (!lista.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum produto encontrado para o filtro selecionado.</p>';
+        return;
+      }
+
+      lista.forEach(p => {
+        const contr = mapaContr.get(p.contratante_id);
+        const nomeContr = contr?.nome_completo || contr?.nome_operacao || contr?.slug || p.contratante_id;
+        const contrAutorizado = contr?.status_autorizacao === 'autorizado' && contr?.autorizado_publico === true;
+        const imgUrl = p.imagem_url || (Array.isArray(p.imagens_url) ? p.imagens_url[0] : '') || '';
+
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap justify-between items-center bg-slate-950/80 border border-slate-800 rounded-xl p-3 gap-3 text-xs';
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            ${imgUrl ? `<img src="${imgUrl}" class="w-11 h-11 rounded-lg object-cover border border-slate-800">` : ''}
+            <div>
+              <div class="font-bold text-white text-sm">${p.titulo}</div>
+              <div class="text-slate-400">
+                Contratante: <strong class="text-slate-200">${nomeContr}</strong>
+                • Cota: <span class="text-emerald-400 font-semibold">${formatarMoeda(p.valor_numero)}</span>
+                • Qtd: <span class="text-slate-200">${p.total_numeros}</span>
+              </div>
+              <div class="mt-0.5 flex flex-wrap gap-2">
+                <span class="px-2 py-0.5 rounded font-bold ${p.status === 'ativo' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-sky-500/15 text-sky-300'}">
+                  Produto: ${p.status || 'rascunho'}
+                </span>
+                <span class="px-2 py-0.5 rounded font-bold ${contrAutorizado ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
+                  Conta/Taxa: ${contrAutorizado ? 'Autorizado' : 'Pendente / Sem confirmação'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="autorizarProdutoMaster('${p.id}', '${p.contratante_id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
+              Autorizar / Publicar
+            </button>
+            <button onclick="excluirPublicacaoMaster('${p.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
+              Apagar Publicação
+            </button>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    async function autorizarProdutoMaster(produtoId, contratanteId) {
+      if (contratanteId) {
+        const { error: errContr } = await sb
+          .from('contratantes')
+          .update({
+            status_autorizacao: 'autorizado',
+            autorizado_publico: true
+          })
+          .eq('id', contratanteId);
+        if (errContr) return alert('Erro ao autorizar contratante: ' + errContr.message);
+      }
+
+      const { error: errProd } = await sb
+        .from('produtos')
+        .update({ status: 'ativo', ativo: true })
+        .eq('id', produtoId);
+
+      if (errProd) return alert('Erro ao autorizar produto: ' + errProd.message);
+      alert('Produto autorizado e publicado!');
+      await carregarContratantes();
+      await carregarProdutosMaster();
+    }
+
+    async function excluirPublicacaoMaster(produtoId) {
+      const prod = todosProdutosMaster.find(item => item.id === produtoId);
+      const nomeProd = prod?.titulo || 'esta publicação';
+      if (!confirm(`Tem certeza que deseja apagar permanentemente "${nomeProd}" e suas cotas vinculadas?`)) return;
+
+      const { error: errNum } = await sb.from('numeros').delete().eq('produto_id', produtoId);
+      if (errNum) return alert('Erro ao apagar números vinculados: ' + errNum.message);
+
+      const { error: errProd } = await sb.from('produtos').delete().eq('id', produtoId);
+      if (errProd) return alert('Erro ao apagar publicação: ' + errProd.message);
+
+      alert('Publicação apagada com sucesso!');
+      await carregarProdutosMaster();
     }
   </script>
 </body>
