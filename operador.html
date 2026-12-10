@@ -125,6 +125,8 @@
           </label>
         </div>
 
+        <p id="aviso-cooldown-cadastro" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5"></p>
+
         <button id="btn-cadastrar" type="button" onclick="cadastrarContratante()" disabled class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-slate-950 font-extrabold py-2.5 rounded-lg text-sm transition">
           Criar Conta e Gerar Pix do Serviço
         </button>
@@ -478,6 +480,64 @@
     let termoFoiMaximizado = false;
     let termoEstaExpandido = false;
     let dataHoraAceiteCapturada = null;
+    let cadastroEmAndamento = false;
+    let cooldownAteTimestamp = 0;
+    let cooldownIntervalo = null;
+
+    function extrairSegundosErroLimite(mensagem) {
+      const texto = String(mensagem || '');
+      const match = texto.match(/after\s+(\d+)\s+seconds?/i) || texto.match(/(\d+)\s*segundos?/i);
+      return match ? Math.max(1, parseInt(match[1], 10)) : 60;
+    }
+
+    function formatarErroCadastro(err) {
+      const msgBruta = String(err?.message || '');
+      const msgLower = msgBruta.toLowerCase();
+
+      if (
+        msgLower.includes('for security purposes') ||
+        msgLower.includes('you can only request this after') ||
+        msgLower.includes('rate limit') ||
+        msgLower.includes('too many requests') ||
+        msgLower.includes('over_email_send_rate_limit')
+      ) {
+        const seg = extrairSegundosErroLimite(msgBruta);
+        iniciarCooldownCadastro(seg);
+        return `Por segurança, aguarde ${seg} segundo(s) e clique apenas uma vez para concluir o cadastro.`;
+      }
+
+      if (msgLower.includes('user already registered')) {
+        return 'Este e-mail já possui cadastro. Vá na aba "Já Tenho Conta (Login)" para entrar.';
+      }
+
+      if (msgLower.includes('invalid email')) {
+        return 'Informe um endereço de e-mail válido.';
+      }
+
+      return msgBruta || 'Não foi possível concluir o cadastro no momento.';
+    }
+
+    function iniciarCooldownCadastro(segundos) {
+      const totalSeg = Math.max(1, parseInt(segundos || 60, 10));
+      cooldownAteTimestamp = Date.now() + totalSeg * 1000;
+      atualizarUIEstadoCadastro();
+
+      if (cooldownIntervalo) clearInterval(cooldownIntervalo);
+      cooldownIntervalo = setInterval(() => {
+        if (Date.now() >= cooldownAteTimestamp) {
+          cooldownAteTimestamp = 0;
+          clearInterval(cooldownIntervalo);
+          cooldownIntervalo = null;
+        }
+        atualizarUIEstadoCadastro();
+      }, 500);
+    }
+
+    function obterSegundosRestantesCooldown() {
+      if (!cooldownAteTimestamp) return 0;
+      const restanteMs = cooldownAteTimestamp - Date.now();
+      return restanteMs > 0 ? Math.ceil(restanteMs / 1000) : 0;
+    }
 
     function obterDadosContratanteFormulario() {
       return {
@@ -576,12 +636,17 @@
         statusLeitura.className = 'text-[10px] text-emerald-400 font-semibold';
       }
 
-      atualizarEstadoBotaoCadastro();
+      atualizarUIEstadoCadastro();
     }
 
     function atualizarEstadoBotaoCadastro() {
+      atualizarUIEstadoCadastro();
+    }
+
+    function atualizarUIEstadoCadastro() {
       const checkAceite = document.getElementById('aceite-termo');
       const btn = document.getElementById('btn-cadastrar');
+      const avisoCooldown = document.getElementById('aviso-cooldown-cadastro');
       if (!btn || !checkAceite) return;
 
       if (!termoFoiMaximizado) {
@@ -589,13 +654,37 @@
         checkAceite.disabled = true;
       }
 
-      const podeConfirmar = termoFoiMaximizado && checkAceite.checked;
-      btn.disabled = !podeConfirmar;
+      const segundosRestantes = obterSegundosRestantesCooldown();
+
+      if (avisoCooldown) {
+        if (segundosRestantes > 0) {
+          avisoCooldown.classList.remove('hidden');
+          avisoCooldown.innerText = `Limite de segurança ativo: aguarde ${segundosRestantes}s antes de tentar novamente.`;
+        } else {
+          avisoCooldown.classList.add('hidden');
+          avisoCooldown.innerText = '';
+        }
+      }
+
+      if (cadastroEmAndamento) {
+        btn.disabled = true;
+        btn.innerText = 'Cadastrando...';
+        return;
+      }
+
+      if (segundosRestantes > 0) {
+        btn.disabled = true;
+        btn.innerText = `Aguarde ${segundosRestantes}s para tentar novamente`;
+        return;
+      }
+
+      btn.innerText = 'Criar Conta e Gerar Pix do Serviço';
+      btn.disabled = !(termoFoiMaximizado && checkAceite.checked);
     }
 
     window.onload = async () => {
       atualizarTermoComDados();
-      atualizarEstadoBotaoCadastro();
+      atualizarUIEstadoCadastro();
       await carregarConfigPlataforma();
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
@@ -616,7 +705,7 @@
         : 'bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold border border-slate-700';
       if (!isLogin) {
         atualizarTermoComDados();
-        atualizarEstadoBotaoCadastro();
+        atualizarUIEstadoCadastro();
       }
     }
 
@@ -766,6 +855,13 @@
     }
 
     async function cadastrarContratante() {
+      if (cadastroEmAndamento) return;
+
+      const segundosRestantes = obterSegundosRestantesCooldown();
+      if (segundosRestantes > 0) {
+        return alert(`Por segurança, aguarde ${segundosRestantes} segundo(s) antes de tentar novamente.`);
+      }
+
       if (!termoFoiMaximizado) {
         return alert('Clique primeiro em "Maximizar Termo" para abrir e ler o inteiro teor antes de confirmar o cadastro.');
       }
@@ -793,9 +889,8 @@
         return alert('A senha deve ter pelo menos 6 caracteres.');
       }
 
-      const btn = document.getElementById('btn-cadastrar');
-      btn.disabled = true;
-      btn.innerText = 'Cadastrando...';
+      cadastroEmAndamento = true;
+      atualizarUIEstadoCadastro();
 
       const momentoAceite = new Date();
       dataHoraAceiteCapturada = momentoAceite;
@@ -883,11 +978,10 @@
         await mostrarPainelLogado();
         await abrirModalPixServico();
       } catch (err) {
-        alert('Erro no cadastro: ' + err.message);
+        alert('Erro no cadastro: ' + formatarErroCadastro(err));
       } finally {
-        btn.disabled = false;
-        btn.innerText = 'Criar Conta e Gerar Pix do Serviço';
-        atualizarEstadoBotaoCadastro();
+        cadastroEmAndamento = false;
+        atualizarUIEstadoCadastro();
       }
     }
 
