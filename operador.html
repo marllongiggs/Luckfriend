@@ -69,37 +69,37 @@
       <!-- Formulário Cadastro Completo com Termo Minimizado -->
       <div id="box-cadastro" class="hidden space-y-3">
         <h2 class="text-lg font-bold text-emerald-400">Cadastro do Contratante</h2>
-        <p class="text-xs text-slate-400">Preencha seus dados, abra o inteiro teor do termo para leitura e confirme para concluir o cadastro.</p>
+        <p class="text-xs text-slate-400">Campos obrigatórios: <strong class="text-slate-200">Nome completo, CPF, RG e WhatsApp</strong> (além de e-mail e senha para acesso).</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Nome Completo *</label>
-            <input id="cad-nome" type="text" oninput="atualizarTermoComDados()" placeholder="Seu nome completo" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <label class="block text-[11px] text-slate-300 font-semibold mb-1">Nome Completo *</label>
+            <input id="cad-nome" type="text" required oninput="atualizarTermoComDados()" placeholder="Seu nome completo" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
           <div>
-            <label class="block text-[11px] text-slate-400 mb-1">E-mail *</label>
-            <input id="cad-email" type="email" oninput="atualizarTermoComDados()" placeholder="seu@email.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <label class="block text-[11px] text-slate-300 font-semibold mb-1">CPF *</label>
+            <input id="cad-cpf" type="text" required oninput="atualizarTermoComDados()" placeholder="000.000.000-00" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
           <div>
-            <label class="block text-[11px] text-slate-400 mb-1">CPF *</label>
-            <input id="cad-cpf" type="text" oninput="atualizarTermoComDados()" placeholder="000.000.000-00" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <label class="block text-[11px] text-slate-300 font-semibold mb-1">RG *</label>
+            <input id="cad-rg" type="text" required oninput="atualizarTermoComDados()" placeholder="Número do RG" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
           <div>
-            <label class="block text-[11px] text-slate-400 mb-1">RG *</label>
-            <input id="cad-rg" type="text" oninput="atualizarTermoComDados()" placeholder="Número do RG" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <label class="block text-[11px] text-slate-300 font-semibold mb-1">WhatsApp *</label>
+            <input id="cad-telefone" type="tel" required oninput="atualizarTermoComDados()" placeholder="(67) 99999-9999" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
           <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Telefone / WhatsApp *</label>
-            <input id="cad-telefone" type="tel" oninput="atualizarTermoComDados()" placeholder="(67) 99999-9999" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <label class="block text-[11px] text-slate-400 mb-1">E-mail de Acesso *</label>
+            <input id="cad-email" type="email" required oninput="atualizarTermoComDados()" placeholder="seu@email.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Senha Segura (mín. 6 caracteres) *</label>
-            <input id="cad-senha" type="password" placeholder="Crie uma senha forte" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <input id="cad-senha" type="password" required placeholder="Crie uma senha forte" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
         </div>
 
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Endereço Completo *</label>
+          <label class="block text-[11px] text-slate-400 mb-1">Endereço Completo (opcional)</label>
           <input id="cad-endereco" type="text" oninput="atualizarTermoComDados()" placeholder="Rua, número, bairro, cidade - UF, CEP" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
         </div>
 
@@ -482,10 +482,10 @@
     function obterDadosContratanteFormulario() {
       return {
         nome_completo: (document.getElementById('cad-nome')?.value || '').trim() || '[Não informado]',
-        email: (document.getElementById('cad-email')?.value || '').trim() || '[Não informado]',
         cpf: (document.getElementById('cad-cpf')?.value || '').trim() || '[Não informado]',
         rg: (document.getElementById('cad-rg')?.value || '').trim() || '[Não informado]',
         telefone: (document.getElementById('cad-telefone')?.value || '').trim() || '[Não informado]',
+        email: (document.getElementById('cad-email')?.value || '').trim() || '[Não informado]',
         endereco: (document.getElementById('cad-endereco')?.value || '').trim() || '[Não informado]'
       };
     }
@@ -504,11 +504,11 @@
         `PRESTADOR: Marllon Carmo Costa Evangelista, pessoa física, inscrito no CPF sob o nº 019.437.650-81, residente e domiciliado na Rua Ponta das Pedras, 792, Aero Rancho, CEP 79083-830, Campo Grande/MS.`,
         ``,
         `CONTRATANTE (DADOS INCORPORADOS):`,
-        `• Nome/Razão Social: ${dadosContratante.nome_completo}`,
-        `• CPF/CNPJ: ${dadosContratante.cpf}`,
+        `• Nome Completo: ${dadosContratante.nome_completo}`,
+        `• CPF: ${dadosContratante.cpf}`,
         `• RG: ${dadosContratante.rg}`,
+        `• WhatsApp: ${dadosContratante.telefone}`,
         `• E-mail: ${dadosContratante.email}`,
-        `• Telefone/WhatsApp: ${dadosContratante.telefone}`,
         `• Endereço: ${dadosContratante.endereco}`,
         ``,
         `Cláusula 1ª — Do Objeto`,
@@ -776,15 +776,18 @@
       }
 
       const nome_completo = document.getElementById('cad-nome').value.trim();
-      const email = document.getElementById('cad-email').value.trim();
       const cpf = document.getElementById('cad-cpf').value.trim();
       const rg = document.getElementById('cad-rg').value.trim();
       const telefone = document.getElementById('cad-telefone').value.trim();
+      const email = document.getElementById('cad-email').value.trim();
       const senha = document.getElementById('cad-senha').value;
       const endereco = document.getElementById('cad-endereco').value.trim();
 
-      if (!nome_completo || !email || !cpf || !rg || !telefone || !senha || !endereco) {
-        return alert('Preencha todos os campos obrigatórios do cadastro.');
+      if (!nome_completo || !cpf || !rg || !telefone) {
+        return alert('Preencha os campos obrigatórios: Nome completo, CPF, RG e WhatsApp.');
+      }
+      if (!email || !senha) {
+        return alert('Preencha e-mail e senha para criar a conta de acesso.');
       }
       if (senha.length < 6) {
         return alert('A senha deve ter pelo menos 6 caracteres.');
@@ -798,11 +801,11 @@
       dataHoraAceiteCapturada = momentoAceite;
       const termoIncorporado = montarTextoTermoContratacao({
         nome_completo,
-        email,
         cpf,
         rg,
         telefone,
-        endereco
+        email,
+        endereco: endereco || '[Não informado]'
       }, momentoAceite);
 
       try {
@@ -829,6 +832,7 @@
           cpf,
           rg,
           telefone,
+          whatsapp_operador: telefone,
           endereco,
           nome_operacao: nome_completo,
           status_autorizacao: 'pendente_pagamento',
@@ -946,7 +950,7 @@
       document.getElementById('cfg-pix-chave').value = contratanteAtual.pix_chave || '';
       document.getElementById('cfg-pix-recebedor').value = contratanteAtual.pix_recebedor || '';
       document.getElementById('cfg-pix-cidade').value = contratanteAtual.pix_cidade || 'CAMPO GRANDE';
-      document.getElementById('cfg-whats').value = contratanteAtual.whatsapp_operador || '';
+      document.getElementById('cfg-whats').value = contratanteAtual.whatsapp_operador || contratanteAtual.telefone || '';
       document.getElementById('cfg-subtitulo').value = contratanteAtual.subtitulo || '';
 
       atualizarBannerAutorizacao();
