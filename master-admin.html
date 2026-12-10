@@ -310,18 +310,35 @@
     }
 
     async function aprovarSolicitacaoLancamento(solicitacaoId, contratanteId) {
-      const contr = contratantes.find(c => String(c.id) === String(contratanteId));
-      const extrasAtuais = Number(contr?.lancamentos_extras_liberados || 0);
+      if (!contratanteId) {
+        return alert('Solicitação sem contratante vinculado.');
+      }
+
+      const { data: contrBanco, error: errBusca } = await sb
+        .from('contratantes')
+        .select('id, lancamentos_extras_liberados')
+        .eq('id', contratanteId)
+        .maybeSingle();
+
+      if (errBusca) {
+        return alert('Erro ao consultar contratante: ' + errBusca.message);
+      }
+
+      const extrasAtuais = Number(contrBanco?.lancamentos_extras_liberados ?? 0);
       const novoExtras = extrasAtuais + 1;
 
-      if (contratanteId) {
-        const { error: errContr } = await sb
-          .from('contratantes')
-          .update({ lancamentos_extras_liberados: novoExtras })
-          .eq('id', contratanteId);
-        if (errContr) {
-          return alert('Erro ao liberar +1 lançamento para o contratante: ' + errContr.message);
-        }
+      const { data: atualizados, error: errContr } = await sb
+        .from('contratantes')
+        .update({ lancamentos_extras_liberados: novoExtras })
+        .eq('id', contratanteId)
+        .select('id, lancamentos_extras_liberados');
+
+      if (errContr) {
+        return alert('Erro ao liberar +1 lançamento para o contratante: ' + errContr.message);
+      }
+
+      if (!atualizados || atualizados.length === 0) {
+        return alert('Nenhuma linha atualizada em contratantes (verifique permissão/RLS no Supabase para o Master Admin).');
       }
 
       try {
@@ -332,7 +349,7 @@
       } catch (_) {}
 
       atualizarSolicitacaoLocalPorId(solicitacaoId, 'aprovado', null);
-      alert('Solicitação aprovada e +1 lançamento liberado para o contratante!');
+      alert(`Solicitação aprovada! Extras liberados agora: ${novoExtras}.`);
       await carregarContratantes();
       await carregarSolicitacoesMaster();
     }
