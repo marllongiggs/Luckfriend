@@ -52,7 +52,7 @@
   </header>
 
   <main class="max-w-5xl mx-auto p-4 pb-16">
-    <!-- Acesso: Login ou Cadastro de Novo Contratante -->
+    <!-- Acesso: Login, Cadastro, Recuperação de Senha e Confirmação de E-mail -->
     <div id="tela-acesso" class="max-w-xl mx-auto mt-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl no-print space-y-5">
       <div class="flex gap-2 border-b border-slate-800 pb-3">
         <button id="tab-login" onclick="alternarModoAcesso('login')" class="bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-bold">
@@ -68,9 +68,96 @@
         <h2 class="text-lg font-bold text-emerald-400">Entrar no CotaClick</h2>
         <input id="login-email" type="email" placeholder="E-mail cadastrado" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
         <input id="login-pass" type="password" placeholder="Sua senha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
-        <button onclick="fazerLogin()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
+        <div class="flex items-center justify-between text-xs pt-0.5">
+          <button type="button" onclick="abrirConfirmacaoComEmailDigitado()" class="text-slate-400 hover:text-slate-200 underline">
+            Reenviar confirmação de e-mail
+          </button>
+          <button type="button" onclick="alternarModoAcesso('recuperar')" class="text-emerald-400 hover:text-emerald-300 font-semibold underline">
+            Esqueci minha senha
+          </button>
+        </div>
+        <button id="btn-entrar" type="button" onclick="fazerLogin()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
           Entrar
         </button>
+        <div id="login-feedback" class="hidden text-xs rounded-lg p-3 border"></div>
+      </div>
+
+      <!-- Recuperação de Senha: Solicitar Link -->
+      <div id="box-recuperar-senha" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-emerald-400">Recuperar Senha</h2>
+          <button type="button" onclick="alternarModoAcesso('login')" class="text-xs text-slate-400 hover:text-white underline">
+            Voltar ao login
+          </button>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Digite o e-mail da sua conta no <strong class="text-slate-200">CotaClick</strong>. Enviaremos um link de redefinição para você criar uma nova senha.
+        </p>
+        <div>
+          <label class="block text-[11px] text-slate-300 font-semibold mb-1">E-mail cadastrado</label>
+          <input id="rec-email" type="email" placeholder="seu@email.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+        </div>
+        <button id="btn-enviar-recuperacao" type="button" onclick="solicitarRecuperacaoSenha()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
+          Enviar Link de Recuperação
+        </button>
+        <div id="rec-feedback" class="hidden text-xs rounded-lg p-3 border"></div>
+      </div>
+
+      <!-- Redefinição de Senha: Nova Senha após clicar no link do e-mail -->
+      <div id="box-nova-senha" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-emerald-400">Criar Nova Senha</h2>
+          <button type="button" onclick="alternarModoAcesso('login')" class="text-xs text-slate-400 hover:text-white underline">
+            Voltar ao login
+          </button>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Defina uma nova senha para acessar seu painel do <strong class="text-slate-200">CotaClick</strong> (mínimo de 6 caracteres).
+        </p>
+        <div>
+          <label class="block text-[11px] text-slate-300 font-semibold mb-1">Nova senha</label>
+          <input id="nova-senha-1" type="password" placeholder="Mínimo de 6 caracteres" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-300 font-semibold mb-1">Confirmar nova senha</label>
+          <input id="nova-senha-2" type="password" placeholder="Repita a nova senha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+        </div>
+        <button id="btn-salvar-nova-senha" type="button" onclick="confirmarNovaSenha()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
+          Salvar Nova Senha
+        </button>
+        <div id="nova-senha-feedback" class="hidden text-xs rounded-lg p-3 border"></div>
+      </div>
+
+      <!-- Confirmação de E-mail -->
+      <div id="box-confirmar-email" class="hidden space-y-4 py-1">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-lg font-extrabold shrink-0">
+            @
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-white">Confirme seu E-mail</h2>
+            <p class="text-xs text-slate-400">Ativação da conta no CotaClick</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
+          <span class="text-slate-400 block">E-mail para confirmação:</span>
+          <div id="confirm-email-endereco" class="font-bold text-emerald-400 text-sm break-all">—</div>
+          <p class="text-slate-400 leading-relaxed pt-1">
+            Enviamos um link de confirmação para o seu e-mail. Abra a mensagem (verifique também a pasta <strong class="text-slate-200">Spam / Lixo eletrônico</strong>) e clique no link para validar sua conta antes de entrar.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="btn-reenviar-confirmacao" type="button" onclick="reenviarEmailConfirmacao()" class="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold py-2.5 rounded-lg text-xs">
+            Reenviar Link de Confirmação
+          </button>
+          <button type="button" onclick="alternarModoAcesso('login')" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-xs">
+            Já Confirmei — Fazer Login
+          </button>
+        </div>
+
+        <div id="confirm-email-feedback" class="hidden text-xs rounded-lg p-3 border"></div>
       </div>
 
       <!-- Formulário Cadastro Completo com Termo Minimizado -->
@@ -592,6 +679,7 @@
     let solicitacoesExpandidas = false;
     let tipoModalServicoAtual = 'adesao';
     let solicitacaoModalAtual = null;
+    let emailPendenteConfirmacao = '';
 
     let termoFoiMaximizado = false;
     let termoEstaExpandido = false;
@@ -599,6 +687,41 @@
     let cadastroEmAndamento = false;
     let cooldownAteTimestamp = 0;
     let cooldownIntervalo = null;
+
+    function exibirFeedback(elId, tipo, mensagem) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove('hidden');
+      if (tipo === 'sucesso') {
+        el.className = 'text-xs rounded-lg p-3 border bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+      } else if (tipo === 'aviso') {
+        el.className = 'text-xs rounded-lg p-3 border bg-amber-500/10 border-amber-500/30 text-amber-200';
+      } else {
+        el.className = 'text-xs rounded-lg p-3 border bg-rose-500/10 border-rose-500/30 text-rose-300';
+      }
+      el.innerText = mensagem;
+    }
+
+    function limparFeedbacksAcesso() {
+      ['login-feedback', 'rec-feedback', 'nova-senha-feedback', 'confirm-email-feedback'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add('hidden');
+          el.innerText = '';
+        }
+      });
+    }
+
+    function detectarFluxoUrlAuth() {
+      const hash = String(window.location.hash || '').toLowerCase();
+      const search = String(window.location.search || '').toLowerCase();
+      const combinado = `${hash}&${search}`;
+      if (combinado.includes('type=recovery')) return 'recovery';
+      if (combinado.includes('type=signup') || combinado.includes('type=email') || combinado.includes('email_confirm')) {
+        return 'email_confirm';
+      }
+      return null;
+    }
 
     function normalizarValorNumerico(valor) {
       if (valor === null || valor === undefined || valor === '') return NaN;
@@ -927,7 +1050,7 @@
       ) {
         const seg = extrairSegundosErroLimite(msgBruta);
         iniciarCooldownCadastro(seg);
-        return `Por segurança, aguarde ${seg} segundo(s) e clique apenas uma vez para concluir o cadastro.`;
+        return `Por segurança, aguarde ${seg} segundo(s) e clique apenas uma vez para concluir o envio.`;
       }
 
       if (msgLower.includes('user already registered')) {
@@ -938,7 +1061,7 @@
         return 'Informe um endereço de e-mail válido.';
       }
 
-      return msgBruta || 'Não foi possível concluir o cadastro no momento.';
+      return msgBruta || 'Não foi possível concluir a solicitação no momento.';
     }
 
     function iniciarCooldownCadastro(segundos) {
@@ -1114,30 +1237,201 @@
       btn.disabled = !(termoFoiMaximizado && checkAceite.checked);
     }
 
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        if (session?.user) usuarioLogado = session.user;
+        document.getElementById('tela-acesso')?.classList.remove('hidden');
+        document.getElementById('area-impressao-pdf')?.classList.add('hidden');
+        alternarModoAcesso('nova_senha');
+        exibirFeedback('nova-senha-feedback', 'aviso', 'Link de recuperação validado. Digite sua nova senha abaixo.');
+      }
+    });
+
     window.onload = async () => {
       await carregarConfigPlataforma();
       atualizarTermoComDados();
       atualizarUIEstadoCadastro();
+
+      const fluxoUrl = detectarFluxoUrlAuth();
       const { data: { session } } = await sb.auth.getSession();
+
+      if (fluxoUrl === 'recovery') {
+        if (session?.user) usuarioLogado = session.user;
+        document.getElementById('tela-acesso')?.classList.remove('hidden');
+        document.getElementById('area-impressao-pdf')?.classList.add('hidden');
+        alternarModoAcesso('nova_senha');
+        return;
+      }
+
       if (session?.user) {
         usuarioLogado = session.user;
+        if (fluxoUrl === 'email_confirm' && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
         await mostrarPainelLogado();
+        return;
+      }
+
+      if (fluxoUrl === 'email_confirm') {
+        alternarModoAcesso('confirmar_email');
+        exibirFeedback('confirm-email-feedback', 'sucesso', 'E-mail confirmado! Agora faça login com seu e-mail e senha.');
       }
     };
 
     function alternarModoAcesso(modo) {
+      limparFeedbacksAcesso();
+
+      const boxes = {
+        login: document.getElementById('box-login'),
+        cadastro: document.getElementById('box-cadastro'),
+        recuperar: document.getElementById('box-recuperar-senha'),
+        nova_senha: document.getElementById('box-nova-senha'),
+        confirmar_email: document.getElementById('box-confirmar-email')
+      };
+
+      Object.entries(boxes).forEach(([chave, el]) => {
+        if (el) el.classList.toggle('hidden', chave !== modo);
+      });
+
       const isLogin = modo === 'login';
-      document.getElementById('box-login').classList.toggle('hidden', !isLogin);
-      document.getElementById('box-cadastro').classList.toggle('hidden', isLogin);
+      const isCadastro = modo === 'cadastro';
+
       document.getElementById('tab-login').className = isLogin
         ? 'bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-bold'
         : 'bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold border border-slate-700';
-      document.getElementById('tab-cadastro').className = !isLogin
+
+      document.getElementById('tab-cadastro').className = isCadastro
         ? 'bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-bold'
         : 'bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold border border-slate-700';
-      if (!isLogin) {
+
+      if (modo === 'recuperar') {
+        const emailLogin = (document.getElementById('login-email')?.value || '').trim();
+        const recInput = document.getElementById('rec-email');
+        if (emailLogin && recInput && !recInput.value) {
+          recInput.value = emailLogin;
+        }
+      }
+
+      if (modo === 'confirmar_email') {
+        const spanEmail = document.getElementById('confirm-email-endereco');
+        if (spanEmail) {
+          spanEmail.innerText = emailPendenteConfirmacao || 'Informe seu e-mail para reenviar o link';
+        }
+      }
+
+      if (isCadastro) {
         atualizarTermoComDados();
         atualizarUIEstadoCadastro();
+      }
+    }
+
+    function abrirConfirmacaoComEmailDigitado() {
+      const emailDigitado = (document.getElementById('login-email')?.value || document.getElementById('cad-email')?.value || '').trim();
+      if (emailDigitado) {
+        emailPendenteConfirmacao = emailDigitado;
+      }
+      alternarModoAcesso('confirmar_email');
+      if (!emailPendenteConfirmacao) {
+        exibirFeedback('confirm-email-feedback', 'aviso', 'Digite o seu e-mail na tela de login antes de clicar em reenviar.');
+      }
+    }
+
+    async function solicitarRecuperacaoSenha() {
+      const email = (document.getElementById('rec-email')?.value || '').trim();
+      if (!email) {
+        return exibirFeedback('rec-feedback', 'erro', 'Digite o seu e-mail cadastrado.');
+      }
+
+      const btn = document.getElementById('btn-enviar-recuperacao');
+      btn.disabled = true;
+      btn.innerText = 'Enviando...';
+
+      try {
+        const redirectTo = `${window.location.origin}${window.location.pathname}`;
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) throw error;
+
+        exibirFeedback(
+          'rec-feedback',
+          'sucesso',
+          `Enviamos um link de recuperação para ${email}. Confira sua caixa de entrada e a pasta Spam.`
+        );
+      } catch (err) {
+        exibirFeedback('rec-feedback', 'erro', formatarErroCadastro(err));
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Enviar Link de Recuperação';
+      }
+    }
+
+    async function confirmarNovaSenha() {
+      const s1 = document.getElementById('nova-senha-1')?.value || '';
+      const s2 = document.getElementById('nova-senha-2')?.value || '';
+
+      if (s1.length < 6) {
+        return exibirFeedback('nova-senha-feedback', 'erro', 'A nova senha deve ter pelo menos 6 caracteres.');
+      }
+      if (s1 !== s2) {
+        return exibirFeedback('nova-senha-feedback', 'erro', 'As senhas digitadas não são iguais.');
+      }
+
+      const btn = document.getElementById('btn-salvar-nova-senha');
+      btn.disabled = true;
+      btn.innerText = 'Salvando...';
+
+      try {
+        const { data, error } = await sb.auth.updateUser({ password: s1 });
+        if (error) throw error;
+
+        exibirFeedback('nova-senha-feedback', 'sucesso', 'Nova senha salva com sucesso! Abrindo seu painel...');
+        document.getElementById('nova-senha-1').value = '';
+        document.getElementById('nova-senha-2').value = '';
+
+        if (window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+
+        if (data?.user) {
+          usuarioLogado = data.user;
+          setTimeout(() => mostrarPainelLogado(), 600);
+        } else {
+          setTimeout(() => alternarModoAcesso('login'), 800);
+        }
+      } catch (err) {
+        exibirFeedback('nova-senha-feedback', 'erro', err.message || 'Não foi possível redefinir a senha.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Salvar Nova Senha';
+      }
+    }
+
+    async function reenviarEmailConfirmacao() {
+      const email = (emailPendenteConfirmacao || document.getElementById('cad-email')?.value || document.getElementById('login-email')?.value || '').trim();
+      if (!email) {
+        return exibirFeedback('confirm-email-feedback', 'erro', 'Informe seu e-mail no login ou cadastro para reenviar a confirmação.');
+      }
+
+      const btn = document.getElementById('btn-reenviar-confirmacao');
+      btn.disabled = true;
+      btn.innerText = 'Reenviando...';
+
+      try {
+        const emailRedirectTo = `${window.location.origin}${window.location.pathname}`;
+        const { error } = await sb.auth.resend({
+          type: 'signup',
+          email,
+          options: { emailRedirectTo }
+        });
+        if (error) throw error;
+
+        emailPendenteConfirmacao = email;
+        document.getElementById('confirm-email-endereco').innerText = email;
+        exibirFeedback('confirm-email-feedback', 'sucesso', `Link de confirmação reenviado para ${email}.`);
+      } catch (err) {
+        exibirFeedback('confirm-email-feedback', 'erro', formatarErroCadastro(err));
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Reenviar Link de Confirmação';
       }
     }
 
@@ -1417,7 +1711,7 @@
       }, momentoAceite);
 
       try {
-        const redirectUrl = window.location.href.split('#')[0].split('?')[0];
+        const redirectUrl = `${window.location.origin}${window.location.pathname}`;
         const { data: authData, error: authError } = await sb.auth.signUp({
           email,
           password: senha,
@@ -1429,8 +1723,13 @@
         if (!user) throw new Error('Conta criada. Verifique seu e-mail para confirmar e fazer login.');
 
         if (!authData.session) {
-          alert('Cadastro enviado! Confirme seu e-mail caso solicitado e faça login para ver o QR Code Pix da adesão inicial.');
-          alternarModoAcesso('login');
+          emailPendenteConfirmacao = email;
+          alternarModoAcesso('confirmar_email');
+          exibirFeedback(
+            'confirm-email-feedback',
+            'sucesso',
+            `Cadastro criado! Enviamos o link de confirmação para ${email}.`
+          );
           return;
         }
 
@@ -1504,12 +1803,41 @@
     }
 
     async function fazerLogin() {
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-pass').value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return alert('Erro no login: ' + error.message);
-      usuarioLogado = data.user;
-      await mostrarPainelLogado();
+      limparFeedbacksAcesso();
+      const email = (document.getElementById('login-email')?.value || '').trim();
+      const password = document.getElementById('login-pass')?.value || '';
+
+      if (!email || !password) {
+        return exibirFeedback('login-feedback', 'erro', 'Preencha seu e-mail e senha.');
+      }
+
+      const btn = document.getElementById('btn-entrar');
+      btn.disabled = true;
+      btn.innerText = 'Entrando...';
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          const msgLower = String(error.message || '').toLowerCase();
+          if (msgLower.includes('email not confirmed')) {
+            emailPendenteConfirmacao = email;
+            alternarModoAcesso('confirmar_email');
+            exibirFeedback(
+              'confirm-email-feedback',
+              'aviso',
+              'Seu e-mail ainda não foi confirmado. Clique em "Reenviar Link de Confirmação" para receber um novo link.'
+            );
+            return;
+          }
+          return exibirFeedback('login-feedback', 'erro', error.message || 'E-mail ou senha inválidos.');
+        }
+
+        usuarioLogado = data.user;
+        await mostrarPainelLogado();
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Entrar';
+      }
     }
 
     async function fazerLogout() {
