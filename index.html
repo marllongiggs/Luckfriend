@@ -257,7 +257,14 @@
       <input id="cli-nome" type="text" placeholder="Ex: João Silva" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm mb-3">
 
       <label class="block text-xs text-slate-300 mb-1">Seu WhatsApp (com DDD)</label>
-      <input id="cli-whats" type="tel" placeholder="Ex: 67999999999" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm mb-4">
+      <input id="cli-whats" type="tel" placeholder="Ex: 67999999999" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm mb-2">
+
+      <div role="alert" class="mb-4 rounded-xl border border-amber-400/60 bg-amber-500/15 p-3 text-xs text-amber-200 leading-relaxed">
+        <strong class="block text-amber-300 uppercase tracking-wide text-[11px] mb-0.5">
+          ⚠️ Atenção: confira seu WhatsApp antes de confirmar!
+        </strong>
+        Digite o número exato com DDD. Ele é <strong>obrigatório e indispensável</strong> para você receber novas informações, avisos importantes e atualizações sobre a ação/campanha.
+      </div>
 
       <div class="flex gap-2 justify-end">
         <button onclick="fecharModalCheckout()" class="px-4 py-2 text-sm text-slate-400 hover:text-white">Cancelar</button>
