@@ -6,10 +6,22 @@
   <title>Painel Master Admin — CotaClick</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden !important; }
+      #area-relatorio-master, #area-relatorio-master * { visibility: visible !important; }
+      #area-relatorio-master {
+        position: fixed !important; left: 0 !important; top: 0 !important;
+        width: 100% !important; background: #ffffff !important; color: #0f172a !important;
+        padding: 20px !important; margin: 0 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
 
-  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 p-4 sticky top-0 z-20">
+  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 p-4 sticky top-0 z-20 no-print">
     <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
       <div>
         <div class="flex items-center gap-2.5">
@@ -26,113 +38,250 @@
         </div>
         <p class="text-[11px] text-slate-400 mt-0.5">Configure taxas e Pix, aprove solicitações de novo lançamento e gerencie publicações</p>
       </div>
-      <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold">
-        Sair
-      </button>
+      <div class="flex items-center gap-2">
+        <span id="master-usuario-badge" class="hidden text-[11px] text-slate-400 bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-lg"></span>
+        <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold">
+          Sair
+        </button>
+      </div>
     </div>
   </header>
 
   <main class="max-w-6xl mx-auto p-4 pb-16 space-y-6">
+    <!-- Toast / Feedback Global -->
+    <div id="master-toast" class="hidden fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl no-print"></div>
+
     <!-- Login Master -->
-    <div id="tela-login-master" class="max-w-md mx-auto mt-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-3">
+    <div id="tela-login-master" class="max-w-md mx-auto mt-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-3 no-print">
       <h2 class="text-lg font-bold text-amber-400">Acesso do Master Admin</h2>
+      <p class="text-xs text-slate-400">Entre com as credenciais administrativas da plataforma CotaClick.</p>
       <input id="master-email" type="email" placeholder="E-mail do administrador" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
       <input id="master-pass" type="password" placeholder="Senha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
-      <button onclick="fazerLoginMaster()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
+      <button id="btn-login-master" onclick="fazerLoginMaster()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
         Entrar no Master Admin
       </button>
+      <div id="master-login-erro" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2.5"></div>
     </div>
 
     <!-- Conteúdo Master -->
     <div id="painel-master" class="hidden space-y-6">
 
-      <!-- Solicitações de Taxa de Novo Lançamento -->
-      <section class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 space-y-3">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <h2 class="text-base font-bold text-amber-400">Solicitações de Novo Lançamento</h2>
-            <p class="text-[11px] text-slate-400">Contratantes que geraram/pagaram a taxa de novo lançamento aguardam aqui para aprovar (+1 anúncio) ou recusar.</p>
+      <!-- Navegação de Abas -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 no-print">
+        <div class="flex flex-wrap gap-2">
+          <button id="tab-master-operacao" onclick="alternarAbaMaster('operacao')" class="bg-amber-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-extrabold">
+            Operação, Taxas e Publicações
+          </button>
+          <button id="tab-master-relatorios" onclick="alternarAbaMaster('relatorios')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold">
+            Relatório Geral (Contratantes, Anúncios e Arrecadação)
+          </button>
+        </div>
+        <button onclick="atualizarTudoMaster()" class="text-xs text-emerald-400 underline">Atualizar Dados</button>
+      </div>
+
+      <!-- ABA OPERAÇÃO -->
+      <div id="conteudo-master-operacao" class="space-y-6 no-print">
+
+        <!-- Resumo / KPIs -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4">
+            <span class="text-[11px] text-amber-400 uppercase font-bold block">Solicitações Pendentes</span>
+            <span id="kpi-sol-pendentes" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="kpi-taxa-lanc-atual" class="text-[11px] text-slate-400 mt-0.5 block">Taxa lançamento: R$ 0,00</span>
           </div>
-          <div class="flex items-center gap-2">
-            <select id="filtro-status-solicitacao" onchange="renderizarSolicitacoesMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
-              <option value="pendente">Pendentes</option>
-              <option value="todos">Todas</option>
-              <option value="aprovado">Aprovadas</option>
-              <option value="recusado">Recusadas</option>
+          <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4">
+            <span class="text-[11px] text-emerald-400 uppercase font-bold block">Contratantes Autorizados</span>
+            <span id="kpi-contr-autorizados" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="kpi-contr-total" class="text-[11px] text-slate-400 mt-0.5 block">Total cadastrados: 0</span>
+          </div>
+          <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4">
+            <span class="text-[11px] text-sky-400 uppercase font-bold block">Produtos Publicados</span>
+            <span id="kpi-prod-ativos" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="kpi-prod-rascunhos" class="text-[11px] text-slate-400 mt-0.5 block">Rascunhos: 0</span>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+            <span class="text-[11px] text-slate-400 uppercase font-bold block">Adesão Inicial Atual</span>
+            <span id="kpi-adesao-atual" class="text-2xl font-extrabold text-emerald-400 mt-1 block">R$ 0,00</span>
+            <span class="text-[11px] text-slate-400 mt-0.5 block">Inclui 1º lançamento</span>
+          </div>
+        </section>
+
+        <!-- Solicitações de Taxa de Novo Lançamento -->
+        <section class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="text-base font-bold text-amber-400">Solicitações de Novo Lançamento</h2>
+              <p class="text-[11px] text-slate-400">Contratantes que solicitaram/pagaram a taxa de novo lançamento aguardam aqui para aprovar (+1 anúncio) ou recusar.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="filtro-status-solicitacao" onchange="renderizarSolicitacoesMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
+                <option value="pendente">Pendentes</option>
+                <option value="todos">Todas</option>
+                <option value="aprovado">Aprovadas</option>
+                <option value="recusado">Recusadas</option>
+              </select>
+              <button onclick="carregarSolicitacoesMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
+            </div>
+          </div>
+          <div id="lista-solicitacoes-master" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Configuração de Taxas e Recebimento Pix da Plataforma -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h2 class="text-base font-bold text-emerald-400">Taxas do Serviço e Chave Pix (Master Admin)</h2>
+            <span class="text-[11px] text-slate-400">Define valores e recebimento da adesão inicial e de novos lançamentos</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Valor Adesão Inicial (R$)</label>
+              <input id="cfg-valor-adesao" type="number" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Taxa por Novo Lançamento (R$)</label>
+              <input id="cfg-valor-taxa-lanc" type="number" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Chave Pix Recebedora</label>
+              <input id="cfg-pix-chave" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Nome do Recebedor</label>
+              <input id="cfg-pix-recebedor" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Cidade do Recebedor</label>
+              <input id="cfg-pix-cidade" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div class="sm:col-span-2 lg:col-span-3">
+              <label class="block text-[11px] text-slate-400 mb-1">Descrição do Serviço</label>
+              <input id="cfg-desc-servico" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+          </div>
+
+          <button id="btn-salvar-config-master" onclick="salvarConfigMaster()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+            Salvar Configurações da Plataforma
+          </button>
+        </section>
+
+        <!-- Contratantes -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h2 class="text-base font-bold text-sky-400">Contratantes Cadastrados</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="busca-contratante-master" type="text" oninput="renderizarContratantes()" placeholder="Buscar nome, e-mail, slug ou WhatsApp..." class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs w-64">
+              <button onclick="carregarContratantes()" class="text-xs text-emerald-400 underline">Atualizar</button>
+            </div>
+          </div>
+          <div id="lista-contratantes-master" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Todos os Produtos / Publicações dos Contratantes -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="text-base font-bold text-amber-400">Todos os Produtos / Publicações (Análise, Autorização e Exclusão)</h2>
+              <p class="text-[11px] text-slate-400">Exibe todos os produtos lançados pelos contratantes, inclusive sem pagamento de taxa prévio, para autorização ou exclusão.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="busca-produto-master" type="text" oninput="renderizarProdutosMaster()" placeholder="Buscar produto ou contratante..." class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs w-56">
+              <select id="filtro-status-prod-master" onchange="renderizarProdutosMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
+                <option value="todos">Todos os status</option>
+                <option value="ativo">Publicados / Ativos</option>
+                <option value="rascunho">Rascunhos</option>
+                <option value="concluido">Concluídos</option>
+              </select>
+              <button onclick="carregarProdutosMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
+            </div>
+          </div>
+          <div id="lista-produtos-master" class="space-y-2.5"></div>
+        </section>
+
+      </div>
+
+      <!-- ABA RELATÓRIOS -->
+      <div id="area-relatorio-master" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+        <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-emerald-400">Relatório Consolidado da Plataforma CotaClick</h2>
+            <p id="rel-master-subtitulo" class="text-xs text-slate-400 mt-0.5">Gerado em —</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="renderizarRelatorioMaster()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold">
+              Atualizar Relatório
+            </button>
+            <button onclick="window.print()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-extrabold">
+              Exportar / Imprimir PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros do Relatório -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 no-print">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Filtrar Contratante</label>
+            <input id="rel-master-busca" type="text" oninput="renderizarRelatorioMaster()" placeholder="Nome, e-mail, slug ou WhatsApp..." class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Situação do Contratante</label>
+            <select id="rel-master-status" onchange="renderizarRelatorioMaster()" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs">
+              <option value="todos">Todos os contratantes</option>
+              <option value="autorizado">Apenas autorizados / pagos</option>
+              <option value="pendente">Pendentes / não autorizados</option>
+              <option value="suspenso">Suspensos</option>
             </select>
-            <button onclick="carregarSolicitacoesMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
-          </div>
-        </div>
-        <div id="lista-solicitacoes-master" class="space-y-2.5"></div>
-      </section>
-
-      <!-- Configuração de Taxas e Recebimento Pix da Plataforma -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <h2 class="text-base font-bold text-emerald-400">Taxas do Serviço e Chave Pix (Master Admin)</h2>
-          <span class="text-[11px] text-slate-400">Define valores e recebimento da adesão inicial e de novos lançamentos</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Valor Adesão Inicial (R$)</label>
-            <input id="cfg-valor-adesao" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Taxa por Novo Lançamento (R$)</label>
-            <input id="cfg-valor-taxa-lanc" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Chave Pix Recebedora</label>
-            <input id="cfg-pix-chave" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Nome do Recebedor</label>
-            <input id="cfg-pix-recebedor" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Cidade do Recebedor</label>
-            <input id="cfg-pix-cidade" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-          </div>
-          <div class="sm:col-span-2 lg:col-span-3">
-            <label class="block text-[11px] text-slate-400 mb-1">Descrição do Serviço</label>
-            <input id="cfg-desc-servico" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
           </div>
         </div>
 
-        <button id="btn-salvar-config-master" onclick="salvarConfigMaster()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
-          Salvar Configurações da Plataforma
-        </button>
-      </section>
-
-      <!-- Contratantes -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <div class="flex justify-between items-center">
-          <h2 class="text-base font-bold text-sky-400">Contratantes Cadastrados</h2>
-          <button onclick="carregarContratantes()" class="text-xs text-emerald-400 underline">Atualizar</button>
-        </div>
-        <div id="lista-contratantes-master" class="space-y-2.5"></div>
-      </section>
-
-      <!-- Todos os Produtos / Publicações dos Contratantes -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <h2 class="text-base font-bold text-amber-400">Todos os Produtos / Publicações (Análise, Autorização e Exclusão)</h2>
-            <p class="text-[11px] text-slate-400">Exibe todos os produtos lançados pelos contratantes, inclusive sem pagamento de taxa prévio, para autorização ou exclusão.</p>
+        <!-- Cartões de Resumo do Relatório -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+            <span class="text-[11px] text-slate-400 uppercase font-bold block">Contratantes</span>
+            <span id="rel-kpi-qtd-contratantes" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="rel-kpi-detalhe-contratantes" class="text-[11px] text-sky-300 mt-0.5 block">0 autorizados</span>
           </div>
-          <div class="flex items-center gap-2">
-            <select id="filtro-status-prod-master" onchange="renderizarProdutosMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
-              <option value="todos">Todos os status</option>
-              <option value="ativo">Publicados / Ativos</option>
-              <option value="rascunho">Rascunhos</option>
-              <option value="concluido">Concluídos</option>
-            </select>
-            <button onclick="carregarProdutosMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+            <span class="text-[11px] text-slate-400 uppercase font-bold block">Total de Anúncios</span>
+            <span id="rel-kpi-qtd-anuncios" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="rel-kpi-detalhe-anuncios" class="text-[11px] text-amber-300 mt-0.5 block">0 publicados • 0 rascunhos</span>
+          </div>
+          <div class="bg-slate-950/80 border border-emerald-500/30 rounded-xl p-4">
+            <span class="text-[11px] text-emerald-400 uppercase font-bold block">Total Arrecadado (Estimado)</span>
+            <span id="rel-kpi-total-arrecadado" class="text-2xl font-extrabold text-emerald-400 mt-1 block">R$ 0,00</span>
+            <span id="rel-kpi-breakdown-arrecadado" class="text-[11px] text-slate-400 mt-0.5 block">Adesões: R$ 0,00 • Extras: R$ 0,00</span>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+            <span class="text-[11px] text-slate-400 uppercase font-bold block">Taxas Vigentes</span>
+            <span id="rel-kpi-taxas-vigentes" class="text-sm font-extrabold text-white mt-1.5 block">Adesão: R$ 0,00</span>
+            <span id="rel-kpi-taxa-extra-vigente" class="text-xs text-slate-300 mt-0.5 block">Novo lançamento: R$ 0,00</span>
           </div>
         </div>
-        <div id="lista-produtos-master" class="space-y-2.5"></div>
-      </section>
+
+        <!-- Tabela Detalhada por Contratante -->
+        <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-2">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Detalhamento por Contratante</h3>
+            <span class="text-[11px] text-slate-400">Valor calculado com base na adesão confirmada + créditos extras liberados × taxa de novo lançamento</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-2 pr-3">Contratante</th>
+                  <th class="py-2 px-3">Status</th>
+                  <th class="py-2 px-3 text-center">Anúncios Publicados</th>
+                  <th class="py-2 px-3 text-center">Rascunhos</th>
+                  <th class="py-2 px-3 text-center">Total Anúncios</th>
+                  <th class="py-2 px-3 text-center">Extras Liberados</th>
+                  <th class="py-2 pl-3 text-right">Valor Pago / Estimado</th>
+                </tr>
+              </thead>
+              <tbody id="rel-master-tbody" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
 
     </div>
   </main>
@@ -145,9 +294,205 @@
     let contratantes = [];
     let todosProdutosMaster = [];
     let solicitacoesMaster = [];
+    let acaoEmAndamento = false;
+    let toastTimer = null;
+
+    function mostrarToast(mensagem, tipo = 'sucesso') {
+      const el = document.getElementById('master-toast');
+      if (!el) return;
+      el.classList.remove('hidden');
+      if (tipo === 'erro') {
+        el.className = 'fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl bg-rose-950/95 border-rose-500/50 text-rose-200';
+      } else if (tipo === 'aviso') {
+        el.className = 'fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl bg-amber-950/95 border-amber-500/50 text-amber-200';
+      } else {
+        el.className = 'fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl bg-emerald-950/95 border-emerald-500/50 text-emerald-200';
+      }
+      el.innerText = mensagem;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
 
     function formatarMoeda(v) {
       return `R$ ${Number(v || 0).toFixed(2).replace('.', ',')}`;
+    }
+
+    function alternarAbaMaster(aba) {
+      const isRel = aba === 'relatorios';
+      document.getElementById('conteudo-master-operacao')?.classList.toggle('hidden', isRel);
+      document.getElementById('area-relatorio-master')?.classList.toggle('hidden', !isRel);
+
+      document.getElementById('tab-master-operacao').className = !isRel
+        ? 'bg-amber-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-extrabold'
+        : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold';
+
+      document.getElementById('tab-master-relatorios').className = isRel
+        ? 'bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-extrabold'
+        : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold';
+
+      if (isRel) {
+        renderizarRelatorioMaster();
+      }
+    }
+
+    function obterValoresConfigAtuais() {
+      const adesao = parseFloat(document.getElementById('cfg-valor-adesao')?.value || '69.90');
+      const taxaLanc = parseFloat(document.getElementById('cfg-valor-taxa-lanc')?.value || '0');
+      return {
+        valorAdesao: Number.isFinite(adesao) && adesao >= 0 ? adesao : 69.90,
+        valorTaxaLanc: Number.isFinite(taxaLanc) && taxaLanc >= 0 ? taxaLanc : 0
+      };
+    }
+
+    function calcularValorEstimadoContratante(contr, valorAdesao, valorTaxaLanc) {
+      const st = String(contr?.status_autorizacao || '').toLowerCase();
+      const adesaoConfirmada =
+        contr?.adesao_paga === true ||
+        contr?.pix_adesao_pago === true ||
+        contr?.autorizado_publico === true ||
+        st === 'autorizado' ||
+        st === 'ativo' ||
+        st === 'pago';
+
+      const extrasLiberados = Math.max(0, Number(contr?.lancamentos_extras_liberados || 0));
+      const valorAdesaoPago = adesaoConfirmada ? valorAdesao : 0;
+      const valorExtrasPago = extrasLiberados * valorTaxaLanc;
+
+      return {
+        adesaoConfirmada,
+        extrasLiberados,
+        valorAdesaoPago,
+        valorExtrasPago,
+        totalPagoEstimado: valorAdesaoPago + valorExtrasPago
+      };
+    }
+
+    function atualizarKPIs() {
+      const pendentes = solicitacoesMaster.filter(s => String(s.status || 'pendente').toLowerCase() === 'pendente').length;
+      const autorizados = contratantes.filter(c => c.status_autorizacao === 'autorizado' && c.autorizado_publico === true).length;
+      const ativos = todosProdutosMaster.filter(p => p.status === 'ativo').length;
+      const rascunhos = todosProdutosMaster.filter(p => p.status === 'rascunho').length;
+      const { valorAdesao, valorTaxaLanc } = obterValoresConfigAtuais();
+
+      const elPend = document.getElementById('kpi-sol-pendentes');
+      const elTaxa = document.getElementById('kpi-taxa-lanc-atual');
+      const elAut = document.getElementById('kpi-contr-autorizados');
+      const elTotC = document.getElementById('kpi-contr-total');
+      const elAtiv = document.getElementById('kpi-prod-ativos');
+      const elRasc = document.getElementById('kpi-prod-rascunhos');
+      const elAdesao = document.getElementById('kpi-adesao-atual');
+
+      if (elPend) elPend.innerText = pendentes;
+      if (elTaxa) elTaxa.innerText = `Taxa lançamento: ${formatarMoeda(valorTaxaLanc)}`;
+      if (elAut) elAut.innerText = autorizados;
+      if (elTotC) elTotC.innerText = `Total cadastrados: ${contratantes.length}`;
+      if (elAtiv) elAtiv.innerText = ativos;
+      if (elRasc) elRasc.innerText = `Rascunhos: ${rascunhos}`;
+      if (elAdesao) elAdesao.innerText = formatarMoeda(valorAdesao);
+    }
+
+    function renderizarRelatorioMaster() {
+      const busca = (document.getElementById('rel-master-busca')?.value || '').trim().toLowerCase();
+      const statusFiltro = document.getElementById('rel-master-status')?.value || 'todos';
+      const { valorAdesao, valorTaxaLanc } = obterValoresConfigAtuais();
+
+      const produtosPorContratante = new Map();
+      todosProdutosMaster.forEach(p => {
+        const key = String(p.contratante_id || '');
+        if (!produtosPorContratante.has(key)) {
+          produtosPorContratante.set(key, { publicados: 0, rascunhos: 0, concluidos: 0, total: 0 });
+        }
+        const resumo = produtosPorContratante.get(key);
+        resumo.total += 1;
+        if (p.status === 'ativo') resumo.publicados += 1;
+        else if (p.status === 'rascunho') resumo.rascunhos += 1;
+        else if (p.status === 'concluido') resumo.concluidos += 1;
+      });
+
+      const linhas = contratantes
+        .filter(c => {
+          const st = String(c.status_autorizacao || 'pendente_pagamento').toLowerCase();
+          const isAut = c.status_autorizacao === 'autorizado' && c.autorizado_publico === true;
+          const isSusp = st === 'suspenso';
+
+          if (statusFiltro === 'autorizado' && !isAut) return false;
+          if (statusFiltro === 'suspenso' && !isSusp) return false;
+          if (statusFiltro === 'pendente' && (isAut || isSusp)) return false;
+
+          if (!busca) return true;
+          const alvo = `${c.nome_completo || ''} ${c.nome_operacao || ''} ${c.email || ''} ${c.slug || ''} ${c.whatsapp_operador || ''} ${c.telefone || ''}`.toLowerCase();
+          return alvo.includes(busca);
+        })
+        .map(c => {
+          const pStats = produtosPorContratante.get(String(c.id)) || { publicados: 0, rascunhos: 0, concluidos: 0, total: 0 };
+          const financeiro = calcularValorEstimadoContratante(c, valorAdesao, valorTaxaLanc);
+          return { contr: c, pStats, financeiro };
+        });
+
+      let totalContratantes = linhas.length;
+      let totalAutorizados = 0;
+      let totalPublicados = 0;
+      let totalRascunhos = 0;
+      let totalAnuncios = 0;
+      let somaAdesoes = 0;
+      let somaExtras = 0;
+      let totalArrecadado = 0;
+
+      linhas.forEach(({ contr, pStats, financeiro }) => {
+        if (contr.status_autorizacao === 'autorizado' && contr.autorizado_publico === true) totalAutorizados += 1;
+        totalPublicados += pStats.publicados;
+        totalRascunhos += pStats.rascunhos;
+        totalAnuncios += pStats.total;
+        somaAdesoes += financeiro.valorAdesaoPago;
+        somaExtras += financeiro.valorExtrasPago;
+        totalArrecadado += financeiro.totalPagoEstimado;
+      });
+
+      document.getElementById('rel-master-subtitulo').innerText = `Gerado em ${new Date().toLocaleString('pt-BR')}`;
+      document.getElementById('rel-kpi-qtd-contratantes').innerText = totalContratantes;
+      document.getElementById('rel-kpi-detalhe-contratantes').innerText = `${totalAutorizados} autorizado(s)`;
+      document.getElementById('rel-kpi-qtd-anuncios').innerText = totalAnuncios;
+      document.getElementById('rel-kpi-detalhe-anuncios').innerText = `${totalPublicados} publicados • ${totalRascunhos} rascunhos`;
+      document.getElementById('rel-kpi-total-arrecadado').innerText = formatarMoeda(totalArrecadado);
+      document.getElementById('rel-kpi-breakdown-arrecadado').innerText = `Adesões: ${formatarMoeda(somaAdesoes)} • Extras: ${formatarMoeda(somaExtras)}`;
+      document.getElementById('rel-kpi-taxas-vigentes').innerText = `Adesão: ${formatarMoeda(valorAdesao)}`;
+      document.getElementById('rel-kpi-taxa-extra-vigente').innerText = `Novo lançamento: ${formatarMoeda(valorTaxaLanc)}`;
+
+      const tbody = document.getElementById('rel-master-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (!linhas.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-slate-400">Nenhum contratante encontrado para o filtro selecionado.</td></tr>';
+        return;
+      }
+
+      linhas.forEach(({ contr, pStats, financeiro }) => {
+        const nome = contr.nome_completo || contr.nome_operacao || contr.slug || 'Contratante';
+        const stRaw = String(contr.status_autorizacao || 'pendente').toLowerCase();
+        const isAut = contr.status_autorizacao === 'autorizado' && contr.autorizado_publico === true;
+
+        const statusBadge = isAut
+          ? '<span class="px-2 py-0.5 rounded font-bold bg-emerald-500/15 text-emerald-300">Autorizado</span>'
+          : (stRaw === 'suspenso'
+            ? '<span class="px-2 py-0.5 rounded font-bold bg-rose-500/15 text-rose-300">Suspenso</span>'
+            : '<span class="px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300">Pendente</span>');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 pr-3">
+            <div class="font-bold text-white">${nome}</div>
+            <div class="text-[11px] text-slate-400">${contr.email || contr.slug || ''}</div>
+          </td>
+          <td class="py-2.5 px-3">${statusBadge}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-emerald-300">${pStats.publicados}</td>
+          <td class="py-2.5 px-3 text-center text-sky-300">${pStats.rascunhos}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-white">${pStats.total}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-amber-300">${financeiro.extrasLiberados}</td>
+          <td class="py-2.5 pl-3 text-right font-extrabold text-emerald-400">${formatarMoeda(financeiro.totalPagoEstimado)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function lerTodasSolicitacoesLocais() {
@@ -195,16 +540,47 @@
     window.onload = async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
-        await abrirPainelMaster();
+        await abrirPainelMaster(session.user);
       }
     };
 
     async function fazerLoginMaster() {
+      const erroEl = document.getElementById('master-login-erro');
+      if (erroEl) {
+        erroEl.classList.add('hidden');
+        erroEl.innerText = '';
+      }
+
       const email = document.getElementById('master-email').value.trim();
       const password = document.getElementById('master-pass').value;
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return alert('Erro no login: ' + error.message);
-      await abrirPainelMaster();
+      if (!email || !password) {
+        if (erroEl) {
+          erroEl.classList.remove('hidden');
+          erroEl.innerText = 'Informe e-mail e senha do administrador.';
+        }
+        return;
+      }
+
+      const btn = document.getElementById('btn-login-master');
+      btn.disabled = true;
+      btn.innerText = 'Entrando...';
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          if (erroEl) {
+            erroEl.classList.remove('hidden');
+            erroEl.innerText = 'Erro no login: ' + error.message;
+          } else {
+            alert('Erro no login: ' + error.message);
+          }
+          return;
+        }
+        await abrirPainelMaster(data?.user);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Entrar no Master Admin';
+      }
     }
 
     async function fazerLogout() {
@@ -212,15 +588,31 @@
       location.reload();
     }
 
-    async function abrirPainelMaster() {
+    async function abrirPainelMaster(user = null) {
       document.getElementById('tela-login-master').classList.add('hidden');
       document.getElementById('painel-master').classList.remove('hidden');
       document.getElementById('btn-sair').classList.remove('hidden');
 
+      if (user?.email) {
+        const badge = document.getElementById('master-usuario-badge');
+        if (badge) {
+          badge.classList.remove('hidden');
+          badge.innerText = user.email;
+        }
+      }
+
+      await atualizarTudoMaster();
+    }
+
+    async function atualizarTudoMaster() {
       await carregarConfigMaster();
       await carregarContratantes();
       await carregarSolicitacoesMaster();
       await carregarProdutosMaster();
+      atualizarKPIs();
+      if (!document.getElementById('area-relatorio-master')?.classList.contains('hidden')) {
+        renderizarRelatorioMaster();
+      }
     }
 
     async function carregarSolicitacoesMaster() {
@@ -252,6 +644,7 @@
         new Date(b.criado_em || 0) - new Date(a.criado_em || 0)
       );
       renderizarSolicitacoesMaster();
+      atualizarKPIs();
     }
 
     function renderizarSolicitacoesMaster() {
@@ -280,12 +673,14 @@
         const whatsContr = s.contratante_whatsapp || contr?.whatsapp_operador || contr?.telefone || 'Sem WhatsApp';
         const extrasAtuais = Number(contr?.lancamentos_extras_liberados || 0);
         const st = String(s.status || 'pendente').toLowerCase();
+        const jaAprovada = st === 'aprovado' || st === 'aprovada';
+        const jaRecusada = st === 'recusado' || st === 'recusada';
         const dataFmt = s.criado_em ? new Date(s.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
 
         let badge = '<span class="px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300">PENDENTE</span>';
-        if (st === 'aprovado' || st === 'aprovada') {
+        if (jaAprovada) {
           badge = '<span class="px-2 py-0.5 rounded font-bold bg-emerald-500/15 text-emerald-300">APROVADO</span>';
-        } else if (st === 'recusado' || st === 'recusada') {
+        } else if (jaRecusada) {
           badge = '<span class="px-2 py-0.5 rounded font-bold bg-rose-500/15 text-rose-300">RECUSADO</span>';
         }
 
@@ -303,12 +698,18 @@
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button onclick="aprovarSolicitacaoLancamento('${s.id}', '${s.contratante_id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
-              Aprovar e Liberar (+1 Anúncio)
-            </button>
-            <button onclick="recusarSolicitacaoLancamento('${s.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
-              Recusar
-            </button>
+            ${!jaAprovada
+              ? `<button onclick="aprovarSolicitacaoLancamento('${s.id}', '${s.contratante_id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
+                  Aprovar e Liberar (+1 Anúncio)
+                </button>`
+              : `<span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-300 font-bold border border-emerald-500/20">Crédito Liberado</span>`
+            }
+            ${!jaRecusada && !jaAprovada
+              ? `<button onclick="recusarSolicitacaoLancamento('${s.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
+                  Recusar
+                </button>`
+              : ''
+            }
           </div>
         `;
         box.appendChild(row);
@@ -316,74 +717,92 @@
     }
 
     async function aprovarSolicitacaoLancamento(solicitacaoId, contratanteId) {
+      if (acaoEmAndamento) return;
       if (!contratanteId) {
-        return alert('Solicitação sem contratante vinculado.');
+        return mostrarToast('Solicitação sem contratante vinculado.', 'erro');
       }
 
-      const { data: contrBanco, error: errBusca } = await sb
-        .from('contratantes')
-        .select('id, lancamentos_extras_liberados')
-        .eq('id', contratanteId)
-        .maybeSingle();
-
-      if (errBusca) {
-        return alert('Erro ao consultar contratante: ' + errBusca.message);
-      }
-
-      const extrasAtuais = Number(contrBanco?.lancamentos_extras_liberados ?? 0);
-      const novoExtras = extrasAtuais + 1;
-
-      const { data: atualizados, error: errContr } = await sb
-        .from('contratantes')
-        .update({ lancamentos_extras_liberados: novoExtras })
-        .eq('id', contratanteId)
-        .select('id, lancamentos_extras_liberados');
-
-      if (errContr) {
-        return alert('Erro ao liberar +1 lançamento para o contratante: ' + errContr.message);
-      }
-
-      if (!atualizados || atualizados.length === 0) {
-        return alert('Nenhuma linha atualizada em contratantes (verifique permissão/RLS no Supabase para o Master Admin).');
-      }
-
+      acaoEmAndamento = true;
       try {
-        await sb
-          .from('solicitacoes_lancamento')
-          .update({ status: 'aprovado', motivo_recusa: null, atualizado_em: new Date().toISOString() })
-          .eq('id', solicitacaoId);
-      } catch (_) {}
+        const { data: contrBanco, error: errBusca } = await sb
+          .from('contratantes')
+          .select('id, lancamentos_extras_liberados')
+          .eq('id', contratanteId)
+          .maybeSingle();
 
-      atualizarSolicitacaoLocalPorId(solicitacaoId, 'aprovado', null);
-      alert(`Solicitação aprovada! Extras liberados agora: ${novoExtras}.`);
-      await carregarContratantes();
-      await carregarSolicitacoesMaster();
+        if (errBusca) {
+          return mostrarToast('Erro ao consultar contratante: ' + errBusca.message, 'erro');
+        }
+
+        const extrasAtuais = Number(contrBanco?.lancamentos_extras_liberados ?? 0);
+        const novoExtras = extrasAtuais + 1;
+
+        const { data: atualizados, error: errContr } = await sb
+          .from('contratantes')
+          .update({ lancamentos_extras_liberados: novoExtras })
+          .eq('id', contratanteId)
+          .select('id, lancamentos_extras_liberados');
+
+        if (errContr) {
+          return mostrarToast('Erro ao liberar +1 lançamento: ' + errContr.message, 'erro');
+        }
+
+        if (!atualizados || atualizados.length === 0) {
+          return mostrarToast('Nenhuma linha atualizada em contratantes (verifique RLS no Supabase).', 'erro');
+        }
+
+        try {
+          await sb
+            .from('solicitacoes_lancamento')
+            .update({ status: 'aprovado', motivo_recusa: null, atualizado_em: new Date().toISOString() })
+            .eq('id', solicitacaoId);
+        } catch (_) {}
+
+        atualizarSolicitacaoLocalPorId(solicitacaoId, 'aprovado', null);
+        mostrarToast(`Solicitação aprovada! Extras liberados agora: ${novoExtras}.`, 'sucesso');
+        await carregarContratantes();
+        await carregarSolicitacoesMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
     }
 
     async function recusarSolicitacaoLancamento(solicitacaoId) {
-      const motivo = prompt('Informe o motivo da recusa (opcional):') || null;
+      if (acaoEmAndamento) return;
+      const motivo = prompt('Informe o motivo da recusa (opcional):');
+      if (motivo === null) return;
 
+      acaoEmAndamento = true;
       try {
-        await sb
-          .from('solicitacoes_lancamento')
-          .update({ status: 'recusado', motivo_recusa: motivo, atualizado_em: new Date().toISOString() })
-          .eq('id', solicitacaoId);
-      } catch (_) {}
+        const motivoLimpo = motivo.trim() || null;
+        try {
+          await sb
+            .from('solicitacoes_lancamento')
+            .update({ status: 'recusado', motivo_recusa: motivoLimpo, atualizado_em: new Date().toISOString() })
+            .eq('id', solicitacaoId);
+        } catch (_) {}
 
-      atualizarSolicitacaoLocalPorId(solicitacaoId, 'recusado', motivo);
-      alert('Solicitação marcada como recusada.');
-      await carregarSolicitacoesMaster();
+        atualizarSolicitacaoLocalPorId(solicitacaoId, 'recusado', motivoLimpo);
+        mostrarToast('Solicitação marcada como recusada.', 'aviso');
+        await carregarSolicitacoesMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
     }
 
     async function carregarConfigMaster() {
       const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).maybeSingle();
-      if (!data) return;
+      if (!data) {
+        atualizarKPIs();
+        return;
+      }
       document.getElementById('cfg-valor-adesao').value = data.valor_servico ?? 69.90;
       document.getElementById('cfg-valor-taxa-lanc').value = data.valor_taxa_lancamento ?? 0;
       document.getElementById('cfg-pix-chave').value = data.pix_chave || '';
       document.getElementById('cfg-pix-recebedor').value = data.pix_recebedor || '';
       document.getElementById('cfg-pix-cidade').value = data.pix_cidade || 'CAMPO GRANDE';
       document.getElementById('cfg-desc-servico').value = data.descricao_servico || '';
+      atualizarKPIs();
     }
 
     async function salvarConfigMaster() {
@@ -391,73 +810,141 @@
       btn.disabled = true;
       btn.innerText = 'Salvando...';
 
-      const payload = {
-        id: 1,
-        valor_servico: parseFloat(document.getElementById('cfg-valor-adesao').value || '0'),
-        valor_taxa_lancamento: parseFloat(document.getElementById('cfg-valor-taxa-lanc').value || '0'),
-        pix_chave: document.getElementById('cfg-pix-chave').value.trim(),
-        pix_recebedor: document.getElementById('cfg-pix-recebedor').value.trim(),
-        pix_cidade: (document.getElementById('cfg-pix-cidade').value.trim() || 'CAMPO GRANDE').toUpperCase(),
-        descricao_servico: document.getElementById('cfg-desc-servico').value.trim()
-      };
+      try {
+        const payload = {
+          id: 1,
+          valor_servico: parseFloat(document.getElementById('cfg-valor-adesao').value || '0'),
+          valor_taxa_lancamento: parseFloat(document.getElementById('cfg-valor-taxa-lanc').value || '0'),
+          pix_chave: document.getElementById('cfg-pix-chave').value.trim(),
+          pix_recebedor: document.getElementById('cfg-pix-recebedor').value.trim(),
+          pix_cidade: (document.getElementById('cfg-pix-cidade').value.trim() || 'CAMPO GRANDE').toUpperCase(),
+          descricao_servico: document.getElementById('cfg-desc-servico').value.trim()
+        };
 
-      const { error } = await sb.from('config_plataforma').upsert(payload, { onConflict: 'id' });
-      btn.disabled = false;
-      btn.innerText = 'Salvar Configurações da Plataforma';
-
-      if (error) return alert('Erro ao salvar configurações: ' + error.message);
-      alert('Configurações salvas!');
+        const { error } = await sb.from('config_plataforma').upsert(payload, { onConflict: 'id' });
+        if (error) return mostrarToast('Erro ao salvar configurações: ' + error.message, 'erro');
+        atualizarKPIs();
+        if (!document.getElementById('area-relatorio-master')?.classList.contains('hidden')) {
+          renderizarRelatorioMaster();
+        }
+        mostrarToast('Configurações salvas!', 'sucesso');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Salvar Configurações da Plataforma';
+      }
     }
 
     async function carregarContratantes() {
       const { data, error } = await sb.from('contratantes').select('*').order('id', { ascending: false });
-      if (error) return console.error(error);
+      if (error) {
+        console.error(error);
+        mostrarToast('Erro ao carregar contratantes: ' + error.message, 'erro');
+        return;
+      }
       contratantes = data || [];
       renderizarContratantes();
+      atualizarKPIs();
     }
 
     function renderizarContratantes() {
       const box = document.getElementById('lista-contratantes-master');
+      const busca = (document.getElementById('busca-contratante-master')?.value || '').trim().toLowerCase();
       box.innerHTML = '';
 
-      if (!contratantes.length) {
-        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum contratante cadastrado.</p>';
+      const filtrados = contratantes.filter(c => {
+        if (!busca) return true;
+        const alvo = `${c.nome_completo || ''} ${c.nome_operacao || ''} ${c.email || ''} ${c.slug || ''} ${c.whatsapp_operador || ''} ${c.telefone || ''}`.toLowerCase();
+        return alvo.includes(busca);
+      });
+
+      if (!filtrados.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum contratante encontrado.</p>';
         return;
       }
 
-      contratantes.forEach(c => {
+      filtrados.forEach(c => {
         const autorizado = c.status_autorizacao === 'autorizado' && c.autorizado_publico === true;
+        const suspenso = c.status_autorizacao === 'suspenso';
         const extras = Number(c.lancamentos_extras_liberados || 0);
+        const whats = c.whatsapp_operador || c.telefone || 'Sem WhatsApp';
+        const termoOk = c.termo_aceito === true;
+
         const row = document.createElement('div');
         row.className = 'flex flex-wrap justify-between items-center bg-slate-950/80 border border-slate-800 rounded-xl p-3 gap-2 text-xs';
         row.innerHTML = `
           <div>
-            <div class="font-bold text-white">${c.nome_completo || c.nome_operacao || c.slug} <span class="text-slate-400 font-normal">(${c.email || ''})</span></div>
-            <div class="text-slate-400">Slug: <span class="text-sky-300">${c.slug}</span> • Extras liberados: <strong class="text-emerald-300">${extras}</strong> • Status: <strong class="${autorizado ? 'text-emerald-400' : 'text-amber-300'}">${c.status_autorizacao || 'pendente'}</strong></div>
+            <div class="font-bold text-white">${c.nome_completo || c.nome_operacao || c.slug} <span class="text-slate-400 font-normal">(${c.email || 'sem e-mail'})</span></div>
+            <div class="text-slate-400 mt-0.5">
+              Slug: <span class="text-sky-300">${c.slug}</span>
+              • WhatsApp: <span class="text-slate-200">${whats}</span>
+              • Extras liberados: <strong class="text-emerald-300">${extras}</strong>
+              • Termo: <strong class="${termoOk ? 'text-emerald-400' : 'text-amber-300'}">${termoOk ? `Aceito (v${c.termo_versao || '1.1'})` : 'Não registrado'}</strong>
+              • Status: <strong class="${autorizado ? 'text-emerald-400' : (suspenso ? 'text-rose-400' : 'text-amber-300')}">${c.status_autorizacao || 'pendente'}</strong>
+            </div>
           </div>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="ajustarExtrasContratante('${c.id}', -1)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2 py-1.5 rounded-lg font-bold" title="Remover 1 crédito extra">-1</button>
+            <button onclick="ajustarExtrasContratante('${c.id}', 1)" class="bg-sky-700 hover:bg-sky-600 text-white px-2 py-1.5 rounded-lg font-bold" title="Adicionar 1 crédito extra">+1 Extra</button>
             <button onclick="definirAutorizacaoContratante('${c.id}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Autorizar</button>
-            <button onclick="definirAutorizacaoContratante('${c.id}', false)" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">Bloquear</button>
+            <button onclick="definirAutorizacaoContratante('${c.id}', false)" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">Suspender</button>
           </div>
         `;
         box.appendChild(row);
       });
     }
 
-    async function definirAutorizacaoContratante(id, liberar) {
-      const { error } = await sb
-        .from('contratantes')
-        .update({
-          status_autorizacao: liberar ? 'autorizado' : 'pendente_pagamento',
-          autorizado_publico: liberar,
-          adesao_paga: liberar
-        })
-        .eq('id', id);
+    async function ajustarExtrasContratante(id, delta) {
+      if (acaoEmAndamento) return;
+      const contr = contratantes.find(c => String(c.id) === String(id));
+      if (!contr) return;
 
-      if (error) return alert('Erro ao atualizar contratante: ' + error.message);
-      await carregarContratantes();
-      await carregarSolicitacoesMaster();
-      await carregarProdutosMaster();
+      const atual = Number(contr.lancamentos_extras_liberados || 0);
+      const novoValor = Math.max(0, atual + Number(delta || 0));
+
+      acaoEmAndamento = true;
+      try {
+        const { error } = await sb
+          .from('contratantes')
+          .update({ lancamentos_extras_liberados: novoValor })
+          .eq('id', id);
+
+        if (error) return mostrarToast('Erro ao ajustar extras: ' + error.message, 'erro');
+        mostrarToast(`Créditos extras atualizados para ${novoValor}.`, 'sucesso');
+        await carregarContratantes();
+        await carregarSolicitacoesMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
+
+    async function definirAutorizacaoContratante(id, liberar) {
+      if (acaoEmAndamento) return;
+      acaoEmAndamento = true;
+      try {
+        const payload = liberar
+          ? {
+              status_autorizacao: 'autorizado',
+              autorizado_publico: true,
+              adesao_paga: true
+            }
+          : {
+              status_autorizacao: 'suspenso',
+              autorizado_publico: false
+            };
+
+        const { error } = await sb
+          .from('contratantes')
+          .update(payload)
+          .eq('id', id);
+
+        if (error) return mostrarToast('Erro ao atualizar contratante: ' + error.message, 'erro');
+        mostrarToast(liberar ? 'Contratante autorizado para o público!' : 'Contratante suspenso.', liberar ? 'sucesso' : 'aviso');
+        await carregarContratantes();
+        await carregarSolicitacoesMaster();
+        await carregarProdutosMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
     }
 
     async function carregarProdutosMaster() {
@@ -467,21 +954,29 @@
         .order('criado_em', { ascending: false });
 
       if (error) {
-        alert('Erro ao carregar produtos: ' + error.message);
+        mostrarToast('Erro ao carregar produtos: ' + error.message, 'erro');
         return;
       }
 
       todosProdutosMaster = data || [];
       renderizarProdutosMaster();
+      atualizarKPIs();
     }
 
     function renderizarProdutosMaster() {
       const box = document.getElementById('lista-produtos-master');
       const filtro = document.getElementById('filtro-status-prod-master')?.value || 'todos';
+      const busca = (document.getElementById('busca-produto-master')?.value || '').trim().toLowerCase();
       box.innerHTML = '';
 
       const mapaContr = new Map(contratantes.map(c => [c.id, c]));
-      const lista = todosProdutosMaster.filter(p => filtro === 'todos' || p.status === filtro);
+      const lista = todosProdutosMaster.filter(p => {
+        if (filtro !== 'todos' && p.status !== filtro) return false;
+        if (!busca) return true;
+        const contr = mapaContr.get(p.contratante_id);
+        const nomeContr = contr?.nome_completo || contr?.nome_operacao || contr?.slug || '';
+        return `${p.titulo || ''} ${p.descricao || ''} ${nomeContr}`.toLowerCase().includes(busca);
+      });
 
       if (!lista.length) {
         box.innerHTML = '<p class="text-xs text-slate-400">Nenhum produto encontrado para o filtro selecionado.</p>';
@@ -531,41 +1026,54 @@
     }
 
     async function autorizarProdutoMaster(produtoId, contratanteId) {
-      if (contratanteId) {
-        const { error: errContr } = await sb
-          .from('contratantes')
-          .update({
-            status_autorizacao: 'autorizado',
-            autorizado_publico: true
-          })
-          .eq('id', contratanteId);
-        if (errContr) return alert('Erro ao autorizar contratante: ' + errContr.message);
+      if (acaoEmAndamento) return;
+      acaoEmAndamento = true;
+      try {
+        if (contratanteId) {
+          const { error: errContr } = await sb
+            .from('contratantes')
+            .update({
+              status_autorizacao: 'autorizado',
+              autorizado_publico: true,
+              adesao_paga: true
+            })
+            .eq('id', contratanteId);
+          if (errContr) return mostrarToast('Erro ao autorizar contratante: ' + errContr.message, 'erro');
+        }
+
+        const { error: errProd } = await sb
+          .from('produtos')
+          .update({ status: 'ativo', ativo: true })
+          .eq('id', produtoId);
+
+        if (errProd) return mostrarToast('Erro ao autorizar produto: ' + errProd.message, 'erro');
+        mostrarToast('Produto autorizado e publicado!', 'sucesso');
+        await carregarContratantes();
+        await carregarProdutosMaster();
+      } finally {
+        acaoEmAndamento = false;
       }
-
-      const { error: errProd } = await sb
-        .from('produtos')
-        .update({ status: 'ativo', ativo: true })
-        .eq('id', produtoId);
-
-      if (errProd) return alert('Erro ao autorizar produto: ' + errProd.message);
-      alert('Produto autorizado e publicado!');
-      await carregarContratantes();
-      await carregarProdutosMaster();
     }
 
     async function excluirPublicacaoMaster(produtoId) {
+      if (acaoEmAndamento) return;
       const prod = todosProdutosMaster.find(item => item.id === produtoId);
       const nomeProd = prod?.titulo || 'esta publicação';
       if (!confirm(`Tem certeza que deseja apagar permanentemente "${nomeProd}" e suas cotas vinculadas?`)) return;
 
-      const { error: errNum } = await sb.from('numeros').delete().eq('produto_id', produtoId);
-      if (errNum) return alert('Erro ao apagar números vinculados: ' + errNum.message);
+      acaoEmAndamento = true;
+      try {
+        const { error: errNum } = await sb.from('numeros').delete().eq('produto_id', produtoId);
+        if (errNum) return mostrarToast('Erro ao apagar números vinculados: ' + errNum.message, 'erro');
 
-      const { error: errProd } = await sb.from('produtos').delete().eq('id', produtoId);
-      if (errProd) return alert('Erro ao apagar publicação: ' + errProd.message);
+        const { error: errProd } = await sb.from('produtos').delete().eq('id', produtoId);
+        if (errProd) return mostrarToast('Erro ao apagar publicação: ' + errProd.message, 'erro');
 
-      alert('Publicação apagada com sucesso!');
-      await carregarProdutosMaster();
+        mostrarToast('Publicação apagada com sucesso!', 'sucesso');
+        await carregarProdutosMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
     }
   </script>
 </body>
