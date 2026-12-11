@@ -594,13 +594,13 @@
     </div>
   </div>
 
-  <!-- Modal Divulgação Instagram (Arte com Marca d'Água + Legenda) -->
+  <!-- Modal Divulgação Instagram (Foto Inteira com Marca d'Água + Informações Sobrepostas) -->
   <div id="modal-divulgar-instagram" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 overflow-y-auto no-print">
     <div class="bg-slate-900 border border-pink-500/40 rounded-2xl max-w-lg w-full p-6 my-8 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <div>
           <h3 class="text-lg font-bold text-pink-400">Divulgar no Instagram</h3>
-          <p class="text-xs text-slate-400">Foto do produto com marca d'água CotaClick + faixa com dados e link</p>
+          <p class="text-xs text-slate-400">Foto inteira do produto com marca d'água CotaClick e informações sobrepostas</p>
         </div>
         <button onclick="fecharModalInstagram()" class="text-slate-400 hover:text-white text-sm">Fechar [X]</button>
       </div>
@@ -2091,6 +2091,32 @@
       ctx.fillText(str, x, y);
     }
 
+    function desenharTextoSobreposto(ctx, texto, x, y, maxWidth, font, corTexto) {
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = 'left';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+      ctx.lineWidth = 6;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 3;
+
+      let str = String(texto || '');
+      while (str.length > 1 && ctx.measureText(str).width > maxWidth) {
+        str = str.slice(0, -1);
+      }
+      if (str !== String(texto || '') && str.length > 3) {
+        str = `${str.slice(0, -3)}...`;
+      }
+
+      ctx.strokeText(str, x, y);
+      ctx.fillStyle = corTexto;
+      ctx.fillText(str, x, y);
+      ctx.restore();
+    }
+
     async function desenharArteInstagram(produto) {
       const canvas = document.getElementById('canvas-arte-instagram');
       const statusEl = document.getElementById('ig-arte-status');
@@ -2098,8 +2124,6 @@
 
       const ctx = canvas.getContext('2d');
       const size = 1080;
-      const faixaAltura = 250;
-      const fotoAreaAltura = size - faixaAltura;
 
       ctx.clearRect(0, 0, size, size);
       ctx.fillStyle = '#0f172a';
@@ -2109,15 +2133,16 @@
       const fotoUrl = fotos[0] || '';
       let fotoDesenhada = false;
 
+      // Foto do produto por inteira (1080x1080)
       if (fotoUrl) {
         try {
           const imgProd = await carregarImagemCanvas(fotoUrl, true);
-          desenharImagemCover(ctx, imgProd, 0, 0, size, fotoAreaAltura);
+          desenharImagemCover(ctx, imgProd, 0, 0, size, size);
           fotoDesenhada = true;
         } catch (_) {
           try {
             const imgProdFallback = await carregarImagemCanvas(fotoUrl, false);
-            desenharImagemCover(ctx, imgProdFallback, 0, 0, size, fotoAreaAltura);
+            desenharImagemCover(ctx, imgProdFallback, 0, 0, size, size);
             fotoDesenhada = true;
           } catch (__) {
             fotoDesenhada = false;
@@ -2126,19 +2151,19 @@
       }
 
       if (!fotoDesenhada) {
-        const grad = ctx.createLinearGradient(0, 0, size, fotoAreaAltura);
+        const grad = ctx.createLinearGradient(0, 0, size, size);
         grad.addColorStop(0, '#0f172a');
         grad.addColorStop(1, '#1e293b');
         ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, size, fotoAreaAltura);
+        ctx.fillRect(0, 0, size, size);
 
         ctx.fillStyle = '#94a3b8';
         ctx.font = 'bold 34px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(produto.titulo || 'Produto da Campanha', size / 2, fotoAreaAltura / 2);
+        ctx.fillText(produto.titulo || 'Produto da Campanha', size / 2, size / 2);
       }
 
-      // Marca d'água com ./logo.PNG (com fallback para /logo.PNG ou texto)
+      // Marca d'água diagonal com ./logo.PNG sobre a foto inteira
       let logoImg = null;
       for (const caminhoLogo of ['./logo.PNG', '/logo.PNG']) {
         try {
@@ -2148,7 +2173,7 @@
       }
 
       ctx.save();
-      ctx.translate(size / 2, fotoAreaAltura / 2);
+      ctx.translate(size / 2, size / 2);
       ctx.rotate(-0.38);
       ctx.globalAlpha = 0.24;
 
@@ -2157,8 +2182,8 @@
         const aspect = (logoImg.naturalHeight || logoImg.height || 1) / (logoImg.naturalWidth || logoImg.width || 1);
         const lh = Math.max(60, Math.min(150, lw * aspect));
 
-        for (let y = -760; y <= 760; y += Math.max(190, lh + 90)) {
-          for (let x = -760; x <= 760; x += 330) {
+        for (let y = -820; y <= 820; y += Math.max(195, lh + 90)) {
+          for (let x = -820; x <= 820; x += 330) {
             ctx.drawImage(logoImg, x - lw / 2, y - lh / 2, lw, lh);
           }
         }
@@ -2166,61 +2191,52 @@
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 44px sans-serif';
         ctx.textAlign = 'center';
-        for (let y = -700; y <= 700; y += 190) {
-          for (let x = -700; x <= 700; x += 330) {
+        for (let y = -820; y <= 820; y += 195) {
+          for (let x = -820; x <= 820; x += 330) {
             ctx.fillText('COTACLICK', x, y);
           }
         }
       }
       ctx.restore();
 
-      // Faixa inferior com título, valor da cota e link da vitrine
-      ctx.fillStyle = '#090d16';
-      ctx.fillRect(0, fotoAreaAltura, size, faixaAltura);
-
-      ctx.fillStyle = '#10b981';
-      ctx.fillRect(0, fotoAreaAltura, size, 6);
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 40px sans-serif';
-      desenharTextoTruncado(ctx, produto.titulo || 'Campanha CotaClick', 44, fotoAreaAltura + 64, 650);
-
+      // Informações sobrepostas na parte inferior (sem faixa sólida / fundo transparente)
       const valorFmt = formatarMoeda(produto.valor_numero);
-      ctx.font = '900 36px sans-serif';
-      const badgeW = Math.max(210, ctx.measureText(valorFmt).width + 44);
-      const badgeX = size - 44 - badgeW;
-      const badgeY = fotoAreaAltura + 26;
-
-      ctx.fillStyle = '#10b981';
-      ctx.beginPath();
-      ctx.roundRect(badgeX, badgeY, badgeW, 56, 12);
-      ctx.fill();
-
-      ctx.fillStyle = '#020617';
-      ctx.textAlign = 'center';
-      ctx.fillText(valorFmt, badgeX + badgeW / 2, badgeY + 39);
-
       const linkVitrine = obterUrlVitrineContratante() || 'https://cotaclick.vercel.app/';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#34d399';
-      ctx.font = 'bold 26px sans-serif';
-      desenharTextoTruncado(ctx, `Vitrine: ${linkVitrine}`, 44, fotoAreaAltura + 132, size - 88);
 
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 22px sans-serif';
-      desenharTextoTruncado(
+      desenharTextoSobreposto(
         ctx,
-        `CotaClick • ${Number(produto.total_numeros || 0)} cotas • Pix direto com o organizador`,
+        produto.titulo || 'Campanha CotaClick',
         44,
-        fotoAreaAltura + 184,
-        size - 88
+        935,
+        size - 88,
+        '900 42px sans-serif',
+        '#ffffff'
+      );
+
+      desenharTextoSobreposto(
+        ctx,
+        `Cota: ${valorFmt} • ${Number(produto.total_numeros || 0)} cotas`,
+        44,
+        985,
+        size - 88,
+        '800 32px sans-serif',
+        '#34d399'
+      );
+
+      desenharTextoSobreposto(
+        ctx,
+        linkVitrine,
+        44,
+        1032,
+        size - 88,
+        '700 24px sans-serif',
+        '#f8fafc'
       );
 
       if (statusEl) {
         statusEl.innerText = fotoDesenhada
-          ? 'Arte pronta com a foto do produto, marca d’água CotaClick e faixa informativa.'
-          : 'Arte gerada com faixa informativa e marca d’água CotaClick.';
+          ? 'Foto inteira com marca d’água CotaClick e informações sobrepostas.'
+          : 'Imagem gerada com marca d’água CotaClick e informações sobrepostas.';
       }
     }
 
