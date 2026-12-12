@@ -87,6 +87,639 @@
       </div>
     </section>
 
+    <!-- Carrossel de Apresentação na Tela Inicial -->
+    <section class="max-w-5xl mx-auto px-4 pt-10">
+      <!-- INÍCIO DO CARROSSEL DE APRESENTAÇÃO COTACLICK -->
+      <div id="cc-hero-carousel" class="cc-carousel-wrapper" role="region" aria-label="Apresentação CotaClick">
+        <style>
+          .cc-carousel-wrapper {
+            --cc-bg-deep: #040d1a;
+            --cc-bg-card: #08172e;
+            --cc-cyan: #00b4ff;
+            --cc-green: #8ce02c;
+            --cc-emerald: #10b981;
+            --cc-text: #f8fafc;
+            --cc-muted: #94a3b8;
+            --cc-border: rgba(0, 180, 255, 0.22);
+
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            border-radius: 22px;
+            background: radial-gradient(circle at 82% 20%, rgba(0, 180, 255, 0.16), transparent 48%),
+                        radial-gradient(circle at 18% 85%, rgba(140, 224, 44, 0.12), transparent 50%),
+                        linear-gradient(145deg, var(--cc-bg-deep) 0%, var(--cc-bg-card) 100%);
+            border: 1px solid var(--cc-border);
+            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--cc-text);
+            box-sizing: border-box;
+          }
+
+          .cc-carousel-wrapper *,
+          .cc-carousel-wrapper *::before,
+          .cc-carousel-wrapper *::after {
+            box-sizing: border-box;
+          }
+
+          /* Barra de progresso superior */
+          .cc-progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--cc-cyan), var(--cc-green));
+            box-shadow: 0 0 10px var(--cc-cyan);
+            z-index: 10;
+            transition: width 0.1s linear;
+          }
+
+          /* Container dos slides */
+          .cc-slides-track {
+            display: flex;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            width: 100%;
+          }
+
+          .cc-slide {
+            min-width: 100%;
+            padding: 32px 28px 64px 28px;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            align-items: center;
+            gap: 24px;
+          }
+
+          /* Coluna de Texto */
+          .cc-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--cc-green);
+            background: rgba(140, 224, 44, 0.1);
+            border: 1px solid rgba(140, 224, 44, 0.3);
+            margin-bottom: 14px;
+          }
+
+          .cc-badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--cc-green);
+            box-shadow: 0 0 8px var(--cc-green);
+          }
+
+          .cc-title {
+            margin: 0 0 10px 0;
+            font-size: clamp(1.45rem, 3vw, 2.05rem);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+          }
+
+          .cc-title span.cc-hl-cyan {
+            color: var(--cc-cyan);
+          }
+
+          .cc-title span.cc-hl-green {
+            color: var(--cc-green);
+          }
+
+          .cc-desc {
+            margin: 0 0 20px 0;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: var(--cc-muted);
+            max-width: 480px;
+          }
+
+          .cc-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+          }
+
+          .cc-pill {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 11px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: #e2e8f0;
+          }
+
+          /* Coluna Visual (Arte inspirada no vídeo) */
+          .cc-visual-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 220px;
+          }
+
+          /* Anel Neon animado do Slide 1 */
+          .cc-neon-emblem {
+            position: relative;
+            width: 210px;
+            height: 210px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+          }
+
+          .cc-neon-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--cc-cyan);
+            border-right-color: var(--cc-cyan);
+            border-bottom-color: var(--cc-green);
+            box-shadow: 0 0 22px rgba(0, 180, 255, 0.45), inset 0 0 18px rgba(140, 224, 44, 0.25);
+            animation: ccSpin 9s linear infinite;
+          }
+
+          .cc-neon-ring::after {
+            content: "";
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            border: 2px dashed rgba(0, 180, 255, 0.35);
+            animation: ccSpinReverse 14s linear infinite;
+          }
+
+          .cc-logo-wordmark {
+            font-size: 1.65rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            z-index: 2;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+          }
+
+          .cc-logo-wordmark b {
+            color: var(--cc-green);
+          }
+
+          .cc-logo-sub {
+            font-size: 9.5px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #cbd5e1;
+            margin-top: 3px;
+            z-index: 2;
+          }
+
+          .cc-slogan-tag {
+            position: absolute;
+            top: 14px;
+            right: -8px;
+            background: rgba(4, 13, 26, 0.9);
+            border: 1px solid rgba(140, 224, 44, 0.45);
+            color: #fff;
+            font-style: italic;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 12px;
+            line-height: 1.25;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            z-index: 3;
+          }
+
+          /* Mockups ilustrativos internos dos slides 2, 3 e 4 */
+          .cc-mini-card {
+            width: 100%;
+            max-width: 290px;
+            background: #0b192c;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+          }
+
+          .cc-mini-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--cc-muted);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+          }
+
+          .cc-grid-numbers {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+          }
+
+          .cc-num {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 7px 0;
+            border-radius: 7px;
+            background: #16263e;
+            color: #cbd5e1;
+          }
+
+          .cc-num.paid {
+            background: #9f1239;
+            color: #ffe4e6;
+          }
+
+          .cc-num.sel {
+            background: var(--cc-emerald);
+            color: #022c22;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+          }
+
+          .cc-pix-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+          }
+
+          .cc-qr-sim {
+            width: 96px;
+            height: 96px;
+            background: #fff;
+            border-radius: 10px;
+            padding: 8px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 3px;
+          }
+
+          .cc-qr-sim span {
+            background: #040d1a;
+            border-radius: 2px;
+          }
+
+          .cc-qr-sim span:nth-child(3n) {
+            background: transparent;
+          }
+
+          .cc-btn-sim {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 9px;
+            background: var(--cc-emerald);
+            color: #022c22;
+            font-weight: 800;
+            font-size: 11.5px;
+            text-align: center;
+          }
+
+          .cc-kpi-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+          }
+
+          .cc-kpi {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+          }
+
+          .cc-kpi small {
+            display: block;
+            font-size: 10px;
+            color: var(--cc-muted);
+          }
+
+          .cc-kpi strong {
+            font-size: 15px;
+            color: var(--cc-green);
+          }
+
+          /* Controles inferiores (Setas + Bolinhas) */
+          .cc-controls {
+            position: absolute;
+            bottom: 16px;
+            left: 28px;
+            right: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 5;
+          }
+
+          .cc-dots {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+          }
+
+          .cc-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 999px;
+            border: none;
+            background: rgba(255, 255, 255, 0.25);
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.3s ease;
+          }
+
+          .cc-dot.active {
+            width: 26px;
+            background: linear-gradient(90deg, var(--cc-cyan), var(--cc-green));
+            box-shadow: 0 0 10px rgba(0, 180, 255, 0.6);
+          }
+
+          .cc-arrows {
+            display: flex;
+            gap: 8px;
+          }
+
+          .cc-arrow-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, border-color 0.2s;
+          }
+
+          .cc-arrow-btn:hover {
+            background: rgba(0, 180, 255, 0.2);
+            border-color: var(--cc-cyan);
+          }
+
+          @keyframes ccSpin {
+            to { transform: rotate(360deg); }
+          }
+
+          @keyframes ccSpinReverse {
+            to { transform: rotate(-360deg); }
+          }
+
+          /* Responsividade para Celular */
+          @media (max-width: 720px) {
+            .cc-slide {
+              grid-template-columns: 1fr;
+              padding: 24px 20px 62px 20px;
+              text-align: center;
+            }
+            .cc-desc {
+              margin-left: auto;
+              margin-right: auto;
+            }
+            .cc-pills {
+              justify-content: center;
+            }
+            .cc-visual-box {
+              min-height: 185px;
+            }
+            .cc-neon-emblem {
+              width: 175px;
+              height: 175px;
+            }
+            .cc-slogan-tag {
+              top: 2px;
+              right: -4px;
+              font-size: 10px;
+            }
+            .cc-controls {
+              left: 20px;
+              right: 20px;
+            }
+          }
+        </style>
+
+        <!-- Barra de tempo do slide -->
+        <div class="cc-progress-bar" id="ccProgressBar"></div>
+
+        <!-- Faixa de Slides -->
+        <div class="cc-slides-track" id="ccSlidesTrack">
+
+          <!-- SLIDE 1: Identidade Principal -->
+          <section class="cc-slide" aria-label="Slide 1 de 4">
+            <div>
+              <div class="cc-badge"><span class="cc-badge-dot"></span> Plataforma de Campanhas Online</div>
+              <h2 class="cc-title">Sua campanha, <span class="cc-hl-cyan">sua vitrine</span>, <span class="cc-hl-green">seu controle!</span></h2>
+              <p class="cc-desc">Crie campanhas digitais profissionais em poucos cliques, compartilhe seu link exclusivo e acompanhe cada reserva em tempo real direto pelo celular.</p>
+              <div class="cc-pills">
+                <span class="cc-pill">⚡ Link Exclusivo da Loja</span>
+                <span class="cc-pill">📱 100% Mobile</span>
+                <span class="cc-pill">🔒 Gestão Segura</span>
+              </div>
+            </div>
+
+            <div class="cc-visual-box">
+              <div class="cc-neon-emblem">
+                <div class="cc-neon-ring"></div>
+                <div class="cc-slogan-tag">Sua campanha,<br>sua vitrine, seu controle!</div>
+                <svg width="54" height="36" viewBox="0 0 64 42" fill="none" style="z-index:2; margin-bottom:4px;">
+                  <rect x="2" y="4" width="52" height="32" rx="6" stroke="#ffffff" stroke-width="3.5" fill="#08172e"/>
+                  <polygon points="24,11 26.5,17 33,17.5 28,21.8 29.5,28 24,24.6 18.5,28 20,21.8 15,17.5 21.5,17" fill="#8ce02c"/>
+                  <path d="M43 21L59 27L51 30L48 38L43 21Z" fill="#ffffff" stroke="#00b4ff" stroke-width="2"/>
+                </svg>
+                <div class="cc-logo-wordmark">Cota<b>Click</b></div>
+                <div class="cc-logo-sub">Campanhas Online</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SLIDE 2: Vitrine e Seleção de Cotas -->
+          <section class="cc-slide" aria-label="Slide 2 de 4">
+            <div>
+              <div class="cc-badge"><span class="cc-badge-dot"></span> Vitrine Interativa</div>
+              <h2 class="cc-title">Escolha rápida de <span class="cc-hl-green">números livres</span></h2>
+              <p class="cc-desc">Seus participantes visualizam em tempo real quais cotas estão livres, reservadas ou pagas — com botão inteligente de seleção aleatória.</p>
+              <div class="cc-pills">
+                <span class="cc-pill">🟢 Livre</span>
+                <span class="cc-pill">🟡 Reservado</span>
+                <span class="cc-pill">🔴 Pago</span>
+              </div>
+            </div>
+
+            <div class="cc-visual-box">
+              <div class="cc-mini-card">
+                <div class="cc-mini-header">
+                  <span>Vitrine da Campanha</span>
+                  <strong style="color:#8ce02c;">R$ 1,00 / cota</strong>
+                </div>
+                <div class="cc-grid-numbers">
+                  <div class="cc-num">00</div>
+                  <div class="cc-num paid">01</div>
+                  <div class="cc-num sel">02</div>
+                  <div class="cc-num">03</div>
+                  <div class="cc-num paid">04</div>
+                  <div class="cc-num">05</div>
+                  <div class="cc-num sel">06</div>
+                  <div class="cc-num">07</div>
+                  <div class="cc-num paid">08</div>
+                  <div class="cc-num">09</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SLIDE 3: Pagamento Pix + WhatsApp -->
+          <section class="cc-slide" aria-label="Slide 3 de 4">
+            <div>
+              <div class="cc-badge"><span class="cc-badge-dot"></span> Conversão Imediata</div>
+              <h2 class="cc-title">Pix Copia e Cola + <span class="cc-hl-cyan">Comprovante no WhatsApp</span></h2>
+              <p class="cc-desc">Ao reservar, o sistema gera na hora o QR Code Pix do organizador e envia o resumo completo direto para o seu WhatsApp com um toque.</p>
+              <div class="cc-pills">
+                <span class="cc-pill">💠 QR Code Automático</span>
+                <span class="cc-pill">📲 Resumo no WhatsApp</span>
+              </div>
+            </div>
+
+            <div class="cc-visual-box">
+              <div class="cc-mini-card cc-pix-box">
+                <div style="font-size:12px; font-weight:700; color:#10b981;">Pagamento via Pix Instantâneo</div>
+                <div class="cc-qr-sim">
+                  <span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="cc-btn-sim">Enviar Resumo no WhatsApp</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SLIDE 4: Painel do Operador e Relatórios -->
+          <section class="cc-slide" aria-label="Slide 4 de 4">
+            <div>
+              <div class="cc-badge"><span class="cc-badge-dot"></span> Painel do Organizador</div>
+              <h2 class="cc-title">Relatórios, disparos e <span class="cc-hl-green">controle total</span></h2>
+              <p class="cc-desc">Acompanhe faturamento, exporte relatórios em PDF e envie recados em lote ou individuais para os participantes pelo WhatsApp.</p>
+              <div class="cc-pills">
+                <span class="cc-pill">📄 Exportação PDF</span>
+                <span class="cc-pill">💬 Avisos aos Cotistas</span>
+              </div>
+            </div>
+
+            <div class="cc-visual-box">
+              <div class="cc-mini-card">
+                <div class="cc-mini-header">
+                  <span>Painel do Operador</span>
+                  <span style="color:#00b4ff;">● Online</span>
+                </div>
+                <div class="cc-kpi-row">
+                  <div class="cc-kpi">
+                    <small>Cotas Pagas</small>
+                    <strong>42 / 50</strong>
+                  </div>
+                  <div class="cc-kpi">
+                    <small>Arrecadado</small>
+                    <strong>84%</strong>
+                  </div>
+                </div>
+                <div class="cc-btn-sim" style="background:#00b4ff; color:#040d1a;">Atualizar & Exportar PDF</div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Controles de Navegação -->
+        <div class="cc-controls">
+          <div class="cc-dots" id="ccDots">
+            <button type="button" class="cc-dot active" aria-label="Ir para slide 1"></button>
+            <button type="button" class="cc-dot" aria-label="Ir para slide 2"></button>
+            <button type="button" class="cc-dot" aria-label="Ir para slide 3"></button>
+            <button type="button" class="cc-dot" aria-label="Ir para slide 4"></button>
+          </div>
+          <div class="cc-arrows">
+            <button type="button" class="cc-arrow-btn" id="ccPrevBtn" aria-label="Slide anterior">&#10094;</button>
+            <button type="button" class="cc-arrow-btn" id="ccNextBtn" aria-label="Próximo slide">&#10095;</button>
+          </div>
+        </div>
+
+        <script>
+          (function () {
+            const root = document.getElementById('cc-hero-carousel');
+            if (!root) return;
+
+            const track = root.querySelector('#ccSlidesTrack');
+            const dots = Array.from(root.querySelectorAll('.cc-dot'));
+            const prevBtn = root.querySelector('#ccPrevBtn');
+            const nextBtn = root.querySelector('#ccNextBtn');
+            const progressBar = root.querySelector('#ccProgressBar');
+
+            const total = dots.length;
+            const duration = 5500;
+            let current = 0;
+            let startTime = Date.now();
+            let paused = false;
+            let touchStartX = 0;
+
+            function goTo(index) {
+              current = (index + total) % total;
+              track.style.transform = 'translateX(-' + (current * 100) + '%)';
+              dots.forEach((d, i) => d.classList.toggle('active', i === current));
+              startTime = Date.now();
+              if (progressBar) progressBar.style.width = '0%';
+            }
+
+            prevBtn.addEventListener('click', () => goTo(current - 1));
+            nextBtn.addEventListener('click', () => goTo(current + 1));
+            dots.forEach((dot, idx) => dot.addEventListener('click', () => goTo(idx)));
+
+            root.addEventListener('mouseenter', () => { paused = true; });
+            root.addEventListener('mouseleave', () => {
+              paused = false;
+              startTime = Date.now();
+            });
+
+            root.addEventListener('touchstart', (e) => {
+              touchStartX = e.changedTouches[0].screenX;
+              paused = true;
+            }, { passive: true });
+
+            root.addEventListener('touchend', (e) => {
+              const diff = e.changedTouches[0].screenX - touchStartX;
+              if (Math.abs(diff) > 40) {
+                goTo(diff < 0 ? current + 1 : current - 1);
+              }
+              paused = false;
+              startTime = Date.now();
+            }, { passive: true });
+
+            setInterval(() => {
+              if (paused) return;
+              const elapsed = Date.now() - startTime;
+              const pct = Math.min((elapsed / duration) * 100, 100);
+              if (progressBar) progressBar.style.width = pct + '%';
+              if (elapsed >= duration) {
+                goTo(current + 1);
+              }
+            }, 80);
+          })();
+        </script>
+      </div>
+      <!-- FIM DO CARROSSEL DE APRESENTAÇÃO COTACLICK -->
+    </section>
+
     <!-- Como Funciona -->
     <section id="como-funciona" class="max-w-5xl mx-auto px-4 py-14 space-y-8">
       <div class="text-center space-y-2">
