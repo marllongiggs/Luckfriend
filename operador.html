@@ -470,8 +470,61 @@
         </div>
       </div>
 
-      <!-- 4. Aba Pagamentos (Reservas e Pagamentos por Cliente) -->
+      <!-- 4. Aba Pagamentos (Serviço + Reservas e Pagamentos por Cliente) -->
       <div id="conteudo-aba-pagamentos" class="hidden space-y-4 no-print">
+        <!-- Pagamento do Serviço ao Master Admin + Envio Direto via WhatsApp -->
+        <div class="bg-slate-950/80 p-4 rounded-xl border border-amber-500/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-amber-400">Pagamento do Serviço & Solicitação ao Master Admin (WhatsApp)</h3>
+              <p class="text-[11px] text-slate-400">Após pagar o serviço, envie o aviso e a solicitação diretamente para o número indicado pelo Master Admin</p>
+            </div>
+            <span id="status-whats-master-admin" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-slate-900 text-slate-300 border border-slate-800">
+              WhatsApp Master Admin: verificando...
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Situação 1: Primeiro Anúncio / Adesão Inicial -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <strong class="text-white text-sm">1. Primeiro Anúncio (Adesão Inicial)</strong>
+                <span id="badge-status-adesao-aba" class="px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300">Pendente</span>
+              </div>
+              <p class="text-slate-400 leading-relaxed">
+                Valor: <strong id="valor-adesao-aba" class="text-emerald-400">R$ 0,00</strong> • Inclui 1 lançamento inicial após liberação do Master Admin.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" onclick="abrirModalPixServico('adesao')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
+                  Ver Pix Adesão
+                </button>
+                <button type="button" onclick="enviarAvisoSolicitacaoWhatsApp('adesao')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
+                  Enviar Aviso / Solicitação WhatsApp
+                </button>
+              </div>
+            </div>
+
+            <!-- Situação 2: Novo Lançamento -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <strong class="text-white text-sm">2. Novo Lançamento Adicional</strong>
+                <span id="badge-status-lancamento-aba" class="px-2 py-0.5 rounded font-bold bg-sky-500/15 text-sky-300">Taxa do Master Admin</span>
+              </div>
+              <p class="text-slate-400 leading-relaxed">
+                Taxa: <strong id="valor-lancamento-aba" class="text-sky-300">R$ 0,00</strong> • Registra a solicitação e envia o aviso direto no WhatsApp do Master Admin.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" onclick="abrirModalPixServico('novo_lancamento')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
+                  Ver Pix Taxa Lançamento
+                </button>
+                <button type="button" onclick="enviarAvisoSolicitacaoWhatsApp('novo_lancamento')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
+                  Solicitar Novo Lançamento WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
             <div>
@@ -648,6 +701,10 @@
             <span class="text-slate-400">Valor Estipulado (Master Admin):</span>
             <span id="srv-valor" class="font-extrabold text-emerald-400 text-sm">R$ 0,00</span>
           </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">WhatsApp Master Admin:</span>
+            <span id="srv-whats-master" class="font-bold text-sky-300">—</span>
+          </div>
           <div id="srv-status-solicitacao-box" class="hidden pt-1.5 mt-1.5 border-t border-slate-800 flex justify-between items-center">
             <span class="text-slate-400">Solicitação ao Master Admin:</span>
             <span id="srv-status-solicitacao" class="font-bold text-amber-300">Registrada (Aguardando aprovação)</span>
@@ -673,10 +730,10 @@
 
       <div class="px-5 py-3.5 bg-slate-950/95 border-t border-slate-800 space-y-1.5 shrink-0">
         <button id="btn-whats-comprovante-servico" type="button" onclick="comunicarPagamentoServicoWhatsApp()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2">
-          <span>Enviar Comprovante / Comunicar no WhatsApp</span>
+          <span>Enviar Aviso e Solicitação no WhatsApp</span>
         </button>
         <p class="text-[10px] text-slate-400 text-center">
-          Abre o WhatsApp com os dados da solicitação prontos para anexar o comprovante e avisar o Master Admin.
+          Abre diretamente a conversa do WhatsApp do Master Admin com o aviso do pagamento e a solicitação pronta.
         </p>
       </div>
     </div>
@@ -766,7 +823,7 @@
 
         <div>
           <label class="block text-xs text-slate-300 mb-1">Mensagem de Encerramento (aparece abaixo dos números quando encerrar)</label>
-          <textarea id="edit-msg-encerramento" rows="3" placeholder="Ex: Campanha encerrada! Obrigado a todos. Resultado/aviso oficial..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white"></textarea>
+          <textarea id="edit-msg-encerramento" rows="3" placeholder="Ex: Campanha encerrada! O resultado será divulgado hoje às 20h no Instagram..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white"></textarea>
         </div>
 
         <div>
@@ -818,6 +875,53 @@
     let cadastroEmAndamento = false;
     let cooldownAteTimestamp = 0;
     let cooldownIntervalo = null;
+
+    function obterWhatsAppMasterAdminBruto() {
+      const candidatos = [
+        configPlataforma?.whatsapp_admin,
+        configPlataforma?.whatsapp_master,
+        configPlataforma?.telefone_admin,
+        configPlataforma?.celular_admin,
+        configPlataforma?.whatsapp,
+        configPlataforma?.telefone
+      ];
+      for (const c of candidatos) {
+        if (c && String(c).trim()) return String(c).trim();
+      }
+      return '';
+    }
+
+    function atualizarResumoAbaPagamentosServico() {
+      const whatsBruto = obterWhatsAppMasterAdminBruto();
+      const whatsFmt = normalizarFoneWhatsApp(whatsBruto);
+      const badgeMaster = document.getElementById('status-whats-master-admin');
+      const modalMaster = document.getElementById('srv-whats-master');
+      const valorAdesaoEl = document.getElementById('valor-adesao-aba');
+      const valorLancEl = document.getElementById('valor-lancamento-aba');
+      const badgeAdesao = document.getElementById('badge-status-adesao-aba');
+
+      if (badgeMaster) {
+        badgeMaster.innerText = whatsFmt
+          ? `WhatsApp Master Admin: +${whatsFmt}`
+          : 'WhatsApp Master Admin: não configurado';
+      }
+      if (modalMaster) {
+        modalMaster.innerText = whatsFmt ? `+${whatsFmt}` : 'Não configurado';
+      }
+      if (valorAdesaoEl) {
+        valorAdesaoEl.innerText = formatarMoeda(obterValorAdesaoInicial());
+      }
+      if (valorLancEl) {
+        valorLancEl.innerText = formatarMoeda(obterValorTaxaNovoLancamento());
+      }
+      if (badgeAdesao) {
+        const paga = adesaoInicialJaPaga();
+        badgeAdesao.className = paga
+          ? 'px-2 py-0.5 rounded font-bold bg-emerald-500/15 text-emerald-300'
+          : 'px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300';
+        badgeAdesao.innerText = paga ? 'Confirmada' : 'Pendente';
+      }
+    }
 
     function atualizarResumoContaPixSalva() {
       const badge = document.getElementById('badge-status-pix-salvo');
@@ -1065,6 +1169,7 @@
           atualizarBannerAutorizacao();
           atualizarIndicadorFranquiaLancamentos();
           atualizarResumoContaPixSalva();
+          atualizarResumoAbaPagamentosServico();
         }
       } catch (_) {}
 
@@ -1173,28 +1278,53 @@
       }
     }
 
-    function comunicarPagamentoServicoWhatsApp() {
-      const isNovoLancamento = tipoModalServicoAtual === 'novo_lancamento';
+    async function enviarAvisoSolicitacaoWhatsApp(tipo = 'adesao', solRef = null) {
+      await carregarConfigPlataforma();
+
+      const isNovoLancamento = tipo === 'novo_lancamento';
+      let solicitacaoAtiva = solRef || solicitacaoModalAtual;
+
+      if (isNovoLancamento && !solicitacaoAtiva) {
+        await carregarSolicitacoesContratante();
+        solicitacaoAtiva = await registrarSolicitacaoNovoLancamento();
+      }
+
       const valor = formatarMoeda(isNovoLancamento ? obterValorTaxaNovoLancamento() : obterValorAdesaoInicial());
       const nomeContr = contratanteAtual?.nome_completo || contratanteAtual?.nome_operacao || usuarioLogado?.email || 'Contratante';
       const foneContr = contratanteAtual?.whatsapp_operador || contratanteAtual?.telefone || 'Não informado';
-      const codigoSol = solicitacaoModalAtual?.id ? `\n• Código da solicitação: ${solicitacaoModalAtual.id}` : '';
-      const tipoLabel = isNovoLancamento ? 'Taxa de Novo Lançamento' : 'Adesão Inicial';
+      const vitrineLink = obterUrlVitrineContratante();
+      const codigoSol = solicitacaoAtiva?.id ? `\n• Código da solicitação: ${solicitacaoAtiva.id}` : '';
+      const tipoLabel = isNovoLancamento
+        ? 'Novo Lançamento (+1 lançamento adicional)'
+        : 'Primeiro Anúncio / Adesão Inicial (inclui 1 lançamento)';
+      const acaoSolicitada = isNovoLancamento
+        ? 'Solicito a confirmação do pagamento da taxa e a liberação de *+1 novo lançamento* na minha conta.'
+        : 'Solicito a confirmação do pagamento da adesão inicial e a *liberação da minha conta e do 1º lançamento* na plataforma.';
 
       const msg =
-        `Olá Master Admin! Segue a comunicação de pagamento referente ao *CotaClick*:\n\n` +
-        `• Tipo: *${tipoLabel}*\n` +
-        `• Contratante: *${nomeContr}*\n` +
-        `• WhatsApp: ${foneContr}\n` +
-        `• Valor: *${valor}*${codigoSol}\n\n` +
-        `Vou anexar o comprovante Pix para análise e liberação.`;
+        `Olá Master Admin! Segue o *aviso de pagamento e solicitação* no *CotaClick*:\n\n` +
+        `• Referência: *${tipoLabel}*\n` +
+        `• Operador/Contratante: *${nomeContr}*\n` +
+        `• WhatsApp do Operador: ${foneContr}\n` +
+        (vitrineLink ? `• Vitrine: ${vitrineLink}\n` : '') +
+        `• Valor do serviço: *${valor}*${codigoSol}\n\n` +
+        `${acaoSolicitada}\n` +
+        `Em seguida envio o comprovante Pix.`;
 
-      const foneAdmin = normalizarFoneWhatsApp(configPlataforma?.whatsapp_admin || configPlataforma?.whatsapp || '');
-      const url = foneAdmin
-        ? `https://api.whatsapp.com/send?phone=${foneAdmin}&text=${encodeURIComponent(msg)}`
+      const foneMaster = normalizarFoneWhatsApp(obterWhatsAppMasterAdminBruto());
+      if (!foneMaster) {
+        alert('O número de WhatsApp do Master Admin ainda não está configurado em config_plataforma. Abrindo o WhatsApp para você escolher o contato.');
+      }
+
+      const url = foneMaster
+        ? `https://api.whatsapp.com/send?phone=${foneMaster}&text=${encodeURIComponent(msg)}`
         : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
 
       window.open(url, '_blank');
+    }
+
+    async function comunicarPagamentoServicoWhatsApp() {
+      await enviarAvisoSolicitacaoWhatsApp(tipoModalServicoAtual, solicitacaoModalAtual);
     }
 
     function extrairSegundosErroLimite(mensagem) {
@@ -1650,6 +1780,8 @@
           }
         }
       }
+
+      atualizarResumoAbaPagamentosServico();
     }
 
     function limparTextoPix(texto, maxLen) {
@@ -1747,10 +1879,8 @@
     async function abrirModalPixServico(tipo = 'adesao') {
       const adesaoPaga = adesaoInicialJaPaga();
       if (tipo === 'novo_lancamento' && !adesaoPaga) {
-        return alert('Conclua primeiro o pagamento da adesão inicial para liberar a taxa de novo lançamento.');
-      }
-      if (tipo === 'adesao' && adesaoPaga) {
-        tipo = 'novo_lancamento';
+        alert('Conclua primeiro o pagamento da adesão inicial para liberar a taxa de novo lançamento.');
+        tipo = 'adesao';
       }
 
       tipoModalServicoAtual = tipo;
@@ -2060,6 +2190,7 @@
       document.getElementById('cfg-subtitulo').value = contratanteAtual.subtitulo || '';
 
       atualizarResumoContaPixSalva();
+      atualizarResumoAbaPagamentosServico();
       atualizarBannerAutorizacao();
       atualizarLinkVitrine();
       atualizarIndicadorFranquiaLancamentos();
@@ -2679,7 +2810,10 @@
       }
 
       if (aba === 'pix') atualizarResumoContaPixSalva();
-      if (aba === 'pagamentos') await carregarReservasAdmin();
+      if (aba === 'pagamentos') {
+        await carregarConfigPlataforma();
+        await carregarReservasAdmin();
+      }
       if (aba === 'comunicacao') await carregarCotistasRecados();
       if (aba === 'relatorios') await gerarRelatorioCompleto();
     }
