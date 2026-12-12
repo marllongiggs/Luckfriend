@@ -557,49 +557,51 @@
   </main>
 
   <!-- Modal Pagamento do Serviço (Adesão Inicial ou Taxa de Novo Lançamento) -->
-  <div id="modal-pix-servico" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 no-print">
-    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+  <div id="modal-pix-servico" class="hidden fixed inset-0 bg-black/85 flex items-end sm:items-center justify-center p-2 sm:p-4 z-50 no-print">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 px-5 py-4 shrink-0">
         <div>
           <h3 id="srv-titulo-modal" class="text-lg font-bold text-amber-400">Pagamento do Serviço</h3>
           <p id="srv-desc" class="text-xs text-slate-400"></p>
         </div>
-        <button onclick="fecharModalPixServico()" class="text-slate-400 hover:text-white text-sm">Fechar [X]</button>
+        <button type="button" onclick="fecharModalPixServico()" class="text-slate-400 hover:text-white text-sm font-bold">Fechar [X]</button>
       </div>
 
-      <div class="bg-slate-950 rounded-xl p-3.5 border border-slate-800 text-xs space-y-1">
-        <div class="flex justify-between">
-          <span class="text-slate-400">Recebedor:</span>
-          <span id="srv-recebedor" class="font-bold text-white">—</span>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="bg-slate-950 rounded-xl p-3.5 border border-slate-800 text-xs space-y-1">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Recebedor:</span>
+            <span id="srv-recebedor" class="font-bold text-white">—</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Valor Estipulado (Master Admin):</span>
+            <span id="srv-valor" class="font-extrabold text-emerald-400 text-sm">R$ 0,00</span>
+          </div>
+          <div id="srv-status-solicitacao-box" class="hidden pt-1.5 mt-1.5 border-t border-slate-800 flex justify-between items-center">
+            <span class="text-slate-400">Solicitação ao Master Admin:</span>
+            <span id="srv-status-solicitacao" class="font-bold text-amber-300">Registrada (Aguardando aprovação)</span>
+          </div>
         </div>
-        <div class="flex justify-between">
-          <span class="text-slate-400">Valor Estipulado (Master Admin):</span>
-          <span id="srv-valor" class="font-extrabold text-emerald-400 text-sm">R$ 0,00</span>
+
+        <div id="srv-qr-box" class="flex flex-col items-center justify-center bg-white p-4 rounded-xl">
+          <div id="srv-qrcode-container"></div>
         </div>
-        <div id="srv-status-solicitacao-box" class="hidden pt-1.5 mt-1.5 border-t border-slate-800 flex justify-between items-center">
-          <span class="text-slate-400">Solicitação ao Master Admin:</span>
-          <span id="srv-status-solicitacao" class="font-bold text-amber-300">Registrada (Aguardando aprovação)</span>
+
+        <p id="srv-aviso-chave" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-lg">
+          O recebedor ainda não configurou uma chave Pix válida para o serviço.
+        </p>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Pix Copia e Cola</label>
+          <div class="flex gap-2">
+            <input id="srv-pix-copia-cola" type="text" readonly class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+            <button type="button" onclick="copiarPixServico()" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-lg text-xs font-bold shrink-0">Copiar</button>
+          </div>
         </div>
       </div>
 
-      <div id="srv-qr-box" class="flex flex-col items-center justify-center bg-white p-4 rounded-xl">
-        <div id="srv-qrcode-container"></div>
-      </div>
-
-      <p id="srv-aviso-chave" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-lg">
-        O recebedor ainda não configurou uma chave Pix válida para o serviço.
-      </p>
-
-      <div>
-        <label class="block text-[11px] text-slate-400 mb-1">Pix Copia e Cola</label>
-        <div class="flex gap-2">
-          <input id="srv-pix-copia-cola" type="text" readonly class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-          <button onclick="copiarPixServico()" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-lg text-xs font-bold shrink-0">Copiar</button>
-        </div>
-      </div>
-
-      <!-- Ferramenta de envio de WhatsApp para comunicar pagamento / comprovante -->
-      <div class="pt-1 space-y-2">
+      <!-- Rodapé fixo: Ferramenta de envio de WhatsApp para comunicar pagamento / comprovante -->
+      <div class="px-5 py-3.5 bg-slate-950/95 border-t border-slate-800 space-y-1.5 shrink-0">
         <button id="btn-whats-comprovante-servico" type="button" onclick="comunicarPagamentoServicoWhatsApp()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2">
           <span>Enviar Comprovante / Comunicar no WhatsApp</span>
         </button>
@@ -611,22 +613,29 @@
   </div>
 
   <!-- Modal Divulgação Instagram (Foto Inteira com Marca d'Água + Informações Sobrepostas) -->
-  <div id="modal-divulgar-instagram" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 overflow-y-auto no-print">
-    <div class="bg-slate-900 border border-pink-500/40 rounded-2xl max-w-lg w-full p-6 my-8 space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+  <div id="modal-divulgar-instagram" class="hidden fixed inset-0 bg-black/85 flex items-end sm:items-center justify-center p-2 sm:p-4 z-50 no-print">
+    <div class="bg-slate-900 border border-pink-500/40 rounded-2xl max-w-lg w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 px-5 py-4 shrink-0">
         <div>
           <h3 class="text-lg font-bold text-pink-400">Divulgar no Instagram</h3>
           <p class="text-xs text-slate-400">Foto inteira do produto com marca d'água CotaClick e informações sobrepostas</p>
         </div>
-        <button onclick="fecharModalInstagram()" class="text-slate-400 hover:text-white text-sm">Fechar [X]</button>
+        <button type="button" onclick="fecharModalInstagram()" class="text-slate-400 hover:text-white text-sm font-bold">Fechar [X]</button>
       </div>
 
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col items-center justify-center">
-        <canvas id="canvas-arte-instagram" width="1080" height="1080" class="w-full max-w-[340px] aspect-square rounded-lg border border-slate-700 bg-slate-900"></canvas>
-        <p id="ig-arte-status" class="text-[11px] text-slate-400 mt-2 text-center"></p>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col items-center justify-center">
+          <canvas id="canvas-arte-instagram" width="1080" height="1080" class="w-full max-w-[300px] sm:max-w-[340px] aspect-square rounded-lg border border-slate-700 bg-slate-900"></canvas>
+          <p id="ig-arte-status" class="text-[11px] text-slate-400 mt-2 text-center"></p>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Legenda para o Instagram</label>
+          <textarea id="ig-legenda-texto" rows="5" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
+        </div>
       </div>
 
-      <div class="flex flex-wrap gap-2">
+      <div class="px-5 py-3.5 bg-slate-950/95 border-t border-slate-800 flex flex-wrap gap-2 shrink-0">
         <button id="btn-baixar-arte-ig" type="button" onclick="baixarArteInstagramPNG()" class="flex-1 bg-pink-600 hover:bg-pink-500 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs transition">
           Baixar Imagem (PNG)
         </button>
@@ -634,77 +643,74 @@
           Copiar Legenda Pronta
         </button>
       </div>
-
-      <div>
-        <label class="block text-[11px] text-slate-400 mb-1">Legenda para o Instagram</label>
-        <textarea id="ig-legenda-texto" rows="6" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
-      </div>
     </div>
   </div>
 
-  <!-- Modal Editar Produto -->
-  <div id="modal-editar-produto" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 no-print">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+  <!-- Modal Editar Produto (Cabeçalho e Rodapé Fixos + Corpo Rolável no Mobile) -->
+  <div id="modal-editar-produto" class="hidden fixed inset-0 bg-black/85 flex items-end sm:items-center justify-center p-2 sm:p-4 z-50 no-print">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 px-5 py-4 shrink-0">
         <h3 class="text-base font-bold text-sky-400">Editar Produto</h3>
-        <button onclick="fecharModalEditar()" class="text-slate-400 hover:text-white text-sm">Fechar [X]</button>
+        <button type="button" onclick="fecharModalEditar()" class="text-slate-400 hover:text-white text-sm font-bold">Fechar [X]</button>
       </div>
 
-      <input id="edit-prod-id" type="hidden">
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <input id="edit-prod-id" type="hidden">
 
-      <div id="aviso-produto-publicado-bloqueado" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 text-xs text-amber-200 leading-relaxed">
-        <strong>Produto já publicado:</strong> Conforme a norma do CotaClick, depois de publicado, o <strong>produto (título e descrição), a quantidade de cotas e os valores não podem ser modificados</strong>. Você ainda pode ajustar a data de encerramento e a mensagem exibida após o encerramento.
-      </div>
-
-      <div>
-        <label class="block text-xs text-slate-300 mb-1">Título do Produto</label>
-        <input id="edit-titulo" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">Valor da Cota (R$)</label>
-          <input id="edit-valor" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+        <div id="aviso-produto-publicado-bloqueado" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 text-xs text-amber-200 leading-relaxed">
+          <strong>Produto já publicado:</strong> Conforme a norma do CotaClick, depois de publicado, o <strong>produto (título e descrição), a quantidade de cotas e os valores não podem ser modificados</strong>. Você ainda pode ajustar a data de encerramento e a mensagem exibida após o encerramento.
         </div>
+
         <div>
-          <label class="block text-xs text-slate-300 mb-1">Qtd de Cotas</label>
-          <input id="edit-qtd" type="number" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+          <label class="block text-xs text-slate-300 mb-1">Título do Produto</label>
+          <input id="edit-titulo" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Valor da Cota (R$)</label>
+            <input id="edit-valor" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Qtd de Cotas</label>
+            <input id="edit-qtd" type="number" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Encerramento</label>
+            <input id="edit-encerramento" type="date" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Modo do Produto</label>
+            <select id="edit-status" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+              <option value="rascunho">Rascunho (só você vê)</option>
+              <option value="ativo">Publicado</option>
+              <option value="concluido">Concluído</option>
+            </select>
+          </div>
+        </div>
+
         <div>
-          <label class="block text-xs text-slate-300 mb-1">Encerramento</label>
-          <input id="edit-encerramento" type="date" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+          <label class="block text-xs text-slate-300 mb-1">Descrição</label>
+          <input id="edit-desc" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
         </div>
+
         <div>
-          <label class="block text-xs text-slate-300 mb-1">Modo do Produto</label>
-          <select id="edit-status" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
-            <option value="rascunho">Rascunho (só você vê)</option>
-            <option value="ativo">Publicado</option>
-            <option value="concluido">Concluído</option>
-          </select>
+          <label class="block text-xs text-slate-300 mb-1">Mensagem de Encerramento (aparece abaixo dos números quando encerrar)</label>
+          <textarea id="edit-msg-encerramento" rows="3" placeholder="Ex: Campanha encerrada! Obrigado a todos. Resultado/aviso oficial..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Fotos Atuais</label>
+          <div id="edit-fotos-atuais" class="flex flex-wrap gap-2 mb-2"></div>
+
+          <label class="block text-xs text-slate-300 mb-1">Adicionar Novas Fotos</label>
+          <input id="edit-img-files" type="file" accept="image/*" multiple class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-300">
         </div>
       </div>
 
-      <div>
-        <label class="block text-xs text-slate-300 mb-1">Descrição</label>
-        <input id="edit-desc" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
-      </div>
-
-      <div>
-        <label class="block text-xs text-slate-300 mb-1">Mensagem de Encerramento (aparece abaixo dos números quando encerrar)</label>
-        <textarea id="edit-msg-encerramento" rows="3" placeholder="Ex: Campanha encerrada! Obrigado a todos. Resultado/aviso oficial..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white"></textarea>
-      </div>
-
-      <div>
-        <label class="block text-xs text-slate-300 mb-1">Fotos Atuais</label>
-        <div id="edit-fotos-atuais" class="flex flex-wrap gap-2 mb-2"></div>
-
-        <label class="block text-xs text-slate-300 mb-1">Adicionar Novas Fotos</label>
-        <input id="edit-img-files" type="file" accept="image/*" multiple class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-300">
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="fecharModalEditar()" class="px-4 py-2 text-xs text-slate-400 hover:text-white">Cancelar</button>
-        <button id="btn-salvar-edicao" onclick="salvarEdicaoProduto()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-5 py-2 rounded-lg text-xs">
+      <div class="px-5 py-3.5 bg-slate-950/95 border-t border-slate-800 flex justify-end gap-2 shrink-0">
+        <button type="button" onclick="fecharModalEditar()" class="px-4 py-2 text-xs text-slate-400 hover:text-white">Cancelar</button>
+        <button id="btn-salvar-edicao" type="button" onclick="salvarEdicaoProduto()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-5 py-2 rounded-lg text-xs">
           Salvar Alterações
         </button>
       </div>
