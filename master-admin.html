@@ -69,11 +69,14 @@
       <!-- Navegação de Abas -->
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 no-print">
         <div class="flex flex-wrap gap-2">
-          <button id="tab-master-operacao" onclick="alternarAbaMaster('operacao')" class="bg-amber-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-extrabold">
+          <button id="tab-master-operacao" onclick="alternarAbaMaster('operacao')" class="bg-amber-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold">
             Operação, Taxas e Publicações
           </button>
-          <button id="tab-master-relatorios" onclick="alternarAbaMaster('relatorios')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold">
-            Relatório Geral (Contratantes, Anúncios e Arrecadação)
+          <button id="tab-master-contratantes" onclick="alternarAbaMaster('contratantes')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold">
+            Contratantes Cadastrados
+          </button>
+          <button id="tab-master-relatorios" onclick="alternarAbaMaster('relatorios')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold">
+            Relatório Geral
           </button>
         </div>
         <button onclick="atualizarTudoMaster()" class="text-xs text-emerald-400 underline">Atualizar Dados</button>
@@ -165,18 +168,6 @@
           </button>
         </section>
 
-        <!-- Contratantes -->
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <h2 class="text-base font-bold text-sky-400">Contratantes Cadastrados</h2>
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="busca-contratante-master" type="text" oninput="renderizarContratantes()" placeholder="Buscar nome, e-mail, slug ou WhatsApp..." class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs w-64">
-              <button onclick="carregarContratantes()" class="text-xs text-emerald-400 underline">Atualizar</button>
-            </div>
-          </div>
-          <div id="lista-contratantes-master" class="space-y-2.5"></div>
-        </section>
-
         <!-- Todos os Produtos / Publicações dos Contratantes -->
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
@@ -198,6 +189,21 @@
           <div id="lista-produtos-master" class="space-y-2.5"></div>
         </section>
 
+      </div>
+
+      <!-- ABA CONTRATANTES CADASTRADOS -->
+      <div id="area-contratantes-master" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 no-print">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-base font-bold text-sky-400">Contratantes Cadastrados</h2>
+            <p class="text-[11px] text-slate-400">Visualização compacta para gerenciar autorização, suspensão e créditos extras.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="busca-contratante-master" type="text" oninput="renderizarContratantes()" placeholder="Buscar nome, e-mail, slug ou WhatsApp..." class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs w-60">
+            <button onclick="carregarContratantes()" class="text-xs text-emerald-400 underline">Atualizar</button>
+          </div>
+        </div>
+        <div id="lista-contratantes-master" class="space-y-1.5"></div>
       </div>
 
       <!-- ABA RELATÓRIOS -->
@@ -318,19 +324,28 @@
     }
 
     function alternarAbaMaster(aba) {
+      const isOperacao = aba === 'operacao';
+      const isContratantes = aba === 'contratantes';
       const isRel = aba === 'relatorios';
-      document.getElementById('conteudo-master-operacao')?.classList.toggle('hidden', isRel);
+
+      document.getElementById('conteudo-master-operacao')?.classList.toggle('hidden', !isOperacao);
+      document.getElementById('area-contratantes-master')?.classList.toggle('hidden', !isContratantes);
       document.getElementById('area-relatorio-master')?.classList.toggle('hidden', !isRel);
 
-      document.getElementById('tab-master-operacao').className = !isRel
-        ? 'bg-amber-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-extrabold'
-        : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold';
+      const ativaClass = 'bg-amber-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold';
+      const inativaClass = 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold';
 
+      document.getElementById('tab-master-operacao').className = isOperacao ? ativaClass : inativaClass;
+      document.getElementById('tab-master-contratantes').className = isContratantes
+        ? 'bg-sky-400 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold'
+        : inativaClass;
       document.getElementById('tab-master-relatorios').className = isRel
-        ? 'bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-extrabold'
-        : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold';
+        ? 'bg-emerald-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold'
+        : inativaClass;
 
-      if (isRel) {
+      if (isContratantes) {
+        renderizarContratantes();
+      } else if (isRel) {
         renderizarRelatorioMaster();
       }
     }
@@ -848,6 +863,7 @@
 
     function renderizarContratantes() {
       const box = document.getElementById('lista-contratantes-master');
+      if (!box) return;
       const busca = (document.getElementById('busca-contratante-master')?.value || '').trim().toLowerCase();
       box.innerHTML = '';
 
@@ -866,27 +882,33 @@
         const autorizado = c.status_autorizacao === 'autorizado' && c.autorizado_publico === true;
         const suspenso = c.status_autorizacao === 'suspenso';
         const extras = Number(c.lancamentos_extras_liberados || 0);
-        const whats = c.whatsapp_operador || c.telefone || 'Sem WhatsApp';
-        const termoOk = c.termo_aceito === true;
+        const nomeExibicao = c.nome_completo || c.nome_operacao || c.slug || 'Contratante';
+        const whats = c.whatsapp_operador || c.telefone || '';
+
+        const statusTag = autorizado
+          ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300">autorizado</span>'
+          : (suspenso
+            ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-300">suspenso</span>'
+            : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300">${c.status_autorizacao || 'pendente'}</span>`);
 
         const row = document.createElement('div');
-        row.className = 'flex flex-wrap justify-between items-center bg-slate-950/80 border border-slate-800 rounded-xl p-3 gap-2 text-xs';
+        row.className = 'flex flex-col sm:flex-row sm:items-center justify-between bg-slate-950/85 border border-slate-800 rounded-lg px-3 py-2 gap-2 text-xs';
         row.innerHTML = `
-          <div>
-            <div class="font-bold text-white">${c.nome_completo || c.nome_operacao || c.slug} <span class="text-slate-400 font-normal">(${c.email || 'sem e-mail'})</span></div>
-            <div class="text-slate-400 mt-0.5">
-              Slug: <span class="text-sky-300">${c.slug}</span>
-              • WhatsApp: <span class="text-slate-200">${whats}</span>
-              • Extras liberados: <strong class="text-emerald-300">${extras}</strong>
-              • Termo: <strong class="${termoOk ? 'text-emerald-400' : 'text-amber-300'}">${termoOk ? `Aceito (v${c.termo_versao || '1.1'})` : 'Não registrado'}</strong>
-              • Status: <strong class="${autorizado ? 'text-emerald-400' : (suspenso ? 'text-rose-400' : 'text-amber-300')}">${c.status_autorizacao || 'pendente'}</strong>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-white truncate">${nomeExibicao}</span>
+              ${statusTag}
+              <span class="text-[11px] font-semibold text-emerald-300">Extras: ${extras}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 truncate mt-0.5">
+              ${c.email ? `${c.email} • ` : ''}<span class="text-sky-300">${c.slug || ''}</span>${whats ? ` • ${whats}` : ''}
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="ajustarExtrasContratante('${c.id}', -1)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2 py-1.5 rounded-lg font-bold" title="Remover 1 crédito extra">-1</button>
-            <button onclick="ajustarExtrasContratante('${c.id}', 1)" class="bg-sky-700 hover:bg-sky-600 text-white px-2 py-1.5 rounded-lg font-bold" title="Adicionar 1 crédito extra">+1 Extra</button>
-            <button onclick="definirAutorizacaoContratante('${c.id}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Autorizar</button>
-            <button onclick="definirAutorizacaoContratante('${c.id}', false)" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">Suspender</button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="ajustarExtrasContratante('${c.id}', -1)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2 py-1 rounded font-bold text-[11px]" title="Remover 1 crédito extra">-1</button>
+            <button onclick="ajustarExtrasContratante('${c.id}', 1)" class="bg-sky-700 hover:bg-sky-600 text-white px-2 py-1 rounded font-bold text-[11px]" title="Adicionar 1 crédito extra">+1</button>
+            <button onclick="definirAutorizacaoContratante('${c.id}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold text-[11px]">Autorizar</button>
+            <button onclick="definirAutorizacaoContratante('${c.id}', false)" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded font-bold text-[11px]">Suspender</button>
           </div>
         `;
         box.appendChild(row);
@@ -924,8 +946,7 @@
         const payload = liberar
           ? {
               status_autorizacao: 'autorizado',
-              autorizado_publico: true,
-              adesao_paga: true
+              autorizado_publico: true
             }
           : {
               status_autorizacao: 'suspenso',
@@ -1034,8 +1055,7 @@
             .from('contratantes')
             .update({
               status_autorizacao: 'autorizado',
-              autorizado_publico: true,
-              adesao_paga: true
+              autorizado_publico: true
             })
             .eq('id', contratanteId);
           if (errContr) return mostrarToast('Erro ao autorizar contratante: ' + errContr.message, 'erro');
