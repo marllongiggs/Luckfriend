@@ -217,14 +217,19 @@
           <div id="lista-solicitacoes-master" class="space-y-2.5"></div>
         </section>
 
-        <!-- Configuração de Taxas e Recebimento Pix da Plataforma -->
+        <!-- Configuração de Taxas, Recebimento Pix e WhatsApp do Master Admin -->
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <h2 class="text-base font-bold text-emerald-400">Taxas do Serviço e Chave Pix (Master Admin)</h2>
-            <span class="text-[11px] text-slate-400">Define valores e recebimento da adesão inicial e de novos lançamentos</span>
+            <div>
+              <h2 class="text-base font-bold text-emerald-400">Taxas do Serviço, Chave Pix e WhatsApp (Master Admin)</h2>
+              <p class="text-[11px] text-slate-400">Define valores, recebimento e o número de WhatsApp que receberá os avisos e solicitações dos operadores</p>
+            </div>
+            <span id="badge-whats-master-salvo" class="text-[11px] font-bold px-2.5 py-1 rounded bg-slate-950 text-emerald-400 border border-slate-800">
+              WhatsApp: não configurado
+            </span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">Valor Adesão Inicial (R$)</label>
               <input id="cfg-valor-adesao" type="number" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
@@ -234,6 +239,10 @@
               <input id="cfg-valor-taxa-lanc" type="number" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
             </div>
             <div>
+              <label class="block text-[11px] text-slate-400 mb-1">WhatsApp Master Admin (DDI+DDD)</label>
+              <input id="cfg-whatsapp-admin" type="text" placeholder="Ex: 5567999999999" class="w-full bg-slate-950 border border-emerald-500/40 rounded-lg p-2 text-sm text-white">
+            </div>
+            <div>
               <label class="block text-[11px] text-slate-400 mb-1">Chave Pix Recebedora</label>
               <input id="cfg-pix-chave" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
             </div>
@@ -241,6 +250,9 @@
               <label class="block text-[11px] text-slate-400 mb-1">Nome do Recebedor</label>
               <input id="cfg-pix-recebedor" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
             </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">Cidade do Recebedor</label>
               <input id="cfg-pix-cidade" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
@@ -391,6 +403,35 @@
     let solicitacoesMaster = [];
     let acaoEmAndamento = false;
     let toastTimer = null;
+    let colunasConfigDisponiveis = null;
+
+    function normalizarFoneWhatsApp(fone) {
+      const digitos = String(fone || '').replace(/\D/g, '');
+      if (!digitos) return '';
+      if (digitos.startsWith('55') && digitos.length >= 12) return digitos;
+      if (digitos.length === 10 || digitos.length === 11) return `55${digitos}`;
+      return digitos;
+    }
+
+    function obterWhatsAppConfig(cfg) {
+      if (!cfg) return '';
+      return (
+        cfg.whatsapp_admin ||
+        cfg.whatsapp_master ||
+        cfg.telefone_admin ||
+        cfg.celular_admin ||
+        cfg.whatsapp ||
+        cfg.telefone ||
+        ''
+      );
+    }
+
+    function atualizarBadgeWhatsMaster(valor) {
+      const el = document.getElementById('badge-whats-master-salvo');
+      if (!el) return;
+      const fmt = normalizarFoneWhatsApp(valor);
+      el.innerText = fmt ? `WhatsApp Salvo: +${fmt}` : 'WhatsApp: não configurado';
+    }
 
     function escaparHtml(v) {
       return String(v ?? '')
@@ -1005,11 +1046,16 @@
     async function carregarConfigMaster() {
       const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).maybeSingle();
       if (!data) {
+        atualizarBadgeWhatsMaster('');
         atualizarKPIs();
         return;
       }
+      colunasConfigDisponiveis = Object.keys(data);
       document.getElementById('cfg-valor-adesao').value = data.valor_servico ?? 69.90;
       document.getElementById('cfg-valor-taxa-lanc').value = data.valor_taxa_lancamento ?? 0;
+      const whatsAtual = obterWhatsAppConfig(data);
+      document.getElementById('cfg-whatsapp-admin').value = whatsAtual;
+      atualizarBadgeWhatsMaster(whatsAtual);
       document.getElementById('cfg-pix-chave').value = data.pix_chave || '';
       document.getElementById('cfg-pix-recebedor').value = data.pix_recebedor || '';
       document.getElementById('cfg-pix-cidade').value = data.pix_cidade || 'CAMPO GRANDE';
@@ -1023,7 +1069,8 @@
       btn.innerText = 'Salvando...';
 
       try {
-        const payload = {
+        const whatsNormalizado = normalizarFoneWhatsApp(document.getElementById('cfg-whatsapp-admin')?.value || '');
+        const basePayload = {
           id: 1,
           valor_servico: parseFloat(document.getElementById('cfg-valor-adesao').value || '0'),
           valor_taxa_lancamento: parseFloat(document.getElementById('cfg-valor-taxa-lanc').value || '0'),
@@ -1033,13 +1080,37 @@
           descricao_servico: document.getElementById('cfg-desc-servico').value.trim()
         };
 
-        const { error } = await sb.from('config_plataforma').upsert(payload, { onConflict: 'id' });
-        if (error) return mostrarToast('Erro ao salvar configurações: ' + error.message, 'erro');
+        const camposWhats = ['whatsapp_admin', 'whatsapp_master', 'telefone_admin', 'celular_admin'];
+        const payloadCompleto = { ...basePayload };
+        if (colunasConfigDisponiveis && colunasConfigDisponiveis.length > 0) {
+          camposWhats.forEach(col => {
+            if (colunasConfigDisponiveis.includes(col)) payloadCompleto[col] = whatsNormalizado;
+          });
+          if (!camposWhats.some(col => colunasConfigDisponiveis.includes(col))) {
+            payloadCompleto.whatsapp_admin = whatsNormalizado;
+          }
+        } else {
+          payloadCompleto.whatsapp_admin = whatsNormalizado;
+        }
+
+        const { error } = await sb.from('config_plataforma').upsert(payloadCompleto, { onConflict: 'id' });
+        if (error) {
+          if (String(error.message || '').toLowerCase().includes('column')) {
+            const retry = await sb.from('config_plataforma').upsert(basePayload, { onConflict: 'id' });
+            if (retry.error) return mostrarToast('Erro ao salvar configurações: ' + retry.error.message, 'erro');
+            atualizarBadgeWhatsMaster(whatsNormalizado);
+            mostrarToast('Taxas e Pix salvos. Crie a coluna "whatsapp_admin" (text) em config_plataforma para salvar o WhatsApp.', 'aviso');
+            return;
+          }
+          return mostrarToast('Erro ao salvar configurações: ' + error.message, 'erro');
+        }
+
+        atualizarBadgeWhatsMaster(whatsNormalizado);
         atualizarKPIs();
         if (!document.getElementById('area-relatorio-master')?.classList.contains('hidden')) {
           renderizarRelatorioMaster();
         }
-        mostrarToast('Configurações salvas!', 'sucesso');
+        mostrarToast('Configurações e WhatsApp do Master Admin salvos!', 'sucesso');
       } finally {
         btn.disabled = false;
         btn.innerText = 'Salvar Configurações da Plataforma';
