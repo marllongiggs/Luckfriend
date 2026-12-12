@@ -242,7 +242,7 @@
     <!-- Painel Logado -->
     <div id="area-impressao-pdf" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
 
-      <!-- Status de Autorização e Pagamento do Serviço -->
+      <!-- Acima de tudo: Situação da Conta, Solicitação de Novo Lançamento (Master Admin) e Link Exclusivo da Vitrine -->
       <div id="banner-autorizacao" class="rounded-xl p-4 border space-y-4 no-print">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -271,7 +271,7 @@
           </span>
         </div>
 
-        <!-- Status das Solicitações de Taxa de Novo Lançamento (Minimizado por padrão) -->
+        <!-- Status das Solicitações de Taxa de Novo Lançamento (Master Admin) -->
         <div id="box-status-solicitacoes-lancamento" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -290,6 +290,7 @@
           </div>
         </div>
 
+        <!-- Link Exclusivo da Vitrine -->
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs">
             <span class="text-slate-400 block">Link exclusivo da sua vitrine CotaClick (visível ao público após autorização):</span>
@@ -301,28 +302,71 @@
         </div>
       </div>
 
-      <!-- Abas -->
+      <!-- Navegação em Abas Subdivididas -->
       <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3 no-print">
-        <div class="flex flex-wrap gap-2">
-          <button id="aba-gestao" onclick="alternarAbaOperador('gestao')" class="bg-emerald-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-bold">
-            Rascunhos, Pix e Reservas
+        <div class="flex flex-wrap gap-1.5 sm:gap-2">
+          <button id="aba-pix" onclick="alternarAbaOperador('pix')" class="bg-emerald-500 text-slate-950 px-3 py-1.5 rounded-lg text-xs font-bold">
+            Minha Conta Pix
           </button>
-          <button id="aba-relatorios" onclick="alternarAbaOperador('relatorios')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold">
-            Relatórios (Tela e PDF)
+          <button id="aba-cadastrar-produto" onclick="alternarAbaOperador('cadastrar_produto')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold">
+            Produtos Cadastrados
+          </button>
+          <button id="aba-produtos-publicados" onclick="alternarAbaOperador('produtos_publicados')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold">
+            Produtos Publicados
+          </button>
+          <button id="aba-pagamentos" onclick="alternarAbaOperador('pagamentos')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold">
+            Pagamentos
+          </button>
+          <button id="aba-comunicacao" onclick="alternarAbaOperador('comunicacao')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold">
+            Comunicação / Cotistas
+          </button>
+          <button id="aba-relatorios" onclick="alternarAbaOperador('relatorios')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold">
+            Relatórios (PDF)
           </button>
         </div>
 
-        <div class="flex items-center gap-2 text-xs">
+        <div id="box-seletor-foco" class="hidden items-center gap-2 text-xs">
           <span class="text-slate-400">Produto em foco:</span>
           <select id="seletor-produto-foco" onchange="trocarProdutoFoco(this.value)" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white font-semibold"></select>
         </div>
       </div>
 
-      <div id="conteudo-aba-gestao" class="space-y-6 no-print">
-        <!-- Dados de Recebimento Pix do Contratante -->
+      <!-- 1. Aba Minha Conta Pix -->
+      <div id="conteudo-aba-pix" class="space-y-4 no-print">
+        <div class="bg-slate-950/80 p-4 rounded-xl border border-emerald-500/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-emerald-400">Informações Salvas da Minha Conta Pix</h3>
+              <p class="text-[11px] text-slate-400">Resumo do Pix de recebimento e da vitrine atualmente salvos no sistema</p>
+            </div>
+            <span id="badge-status-pix-salvo" class="text-[11px] font-bold px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700">
+              Verificando...
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
+              <span class="text-slate-400 block text-[11px]">Chave Pix Salva</span>
+              <strong id="resumo-pix-chave" class="text-emerald-300 break-all mt-0.5 block">Não cadastrada</strong>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
+              <span class="text-slate-400 block text-[11px]">Recebedor Salvo</span>
+              <strong id="resumo-pix-recebedor" class="text-white mt-0.5 block">Não cadastrado</strong>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
+              <span class="text-slate-400 block text-[11px]">Cidade / WhatsApp Salvos</span>
+              <strong id="resumo-pix-cidade-whats" class="text-white mt-0.5 block">—</strong>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 sm:col-span-2 lg:col-span-3">
+              <span class="text-slate-400 block text-[11px]">Título e Subtítulo da Vitrine Salvos</span>
+              <strong id="resumo-vitrine-info" class="text-slate-200 mt-0.5 block">—</strong>
+            </div>
+          </div>
+        </div>
+
         <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-bold text-sm text-emerald-400">Meu Pix de Recebimento e Dados da Vitrine</h3>
+            <h3 class="font-bold text-sm text-white">Editar Meu Pix de Recebimento e Dados da Vitrine</h3>
             <span class="text-[11px] text-slate-400">Usado quando seus clientes pagarem as cotas</span>
           </div>
 
@@ -357,11 +401,16 @@
             Salvar Meu Pix e Vitrine
           </button>
         </div>
+      </div>
 
-        <!-- Criar Produto (Rascunho ou Publicado) -->
+      <!-- 2. Aba Produtos Cadastrados (Criar Produtos) -->
+      <div id="conteudo-aba-cadastrar-produto" class="hidden space-y-4 no-print">
         <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-bold text-sm text-slate-200">Criar Produto (Rascunho ou Publicado)</h3>
+            <div>
+              <h3 class="font-bold text-sm text-emerald-400">Cadastrar Novo Produto (Rascunho ou Publicado)</h3>
+              <p class="text-[11px] text-slate-400">Cadastre seu produto aqui e gerencie seus itens publicados na aba "Produtos Publicados".</p>
+            </div>
             <span class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded">
               Atenção: depois de publicado, produto, quantidade de cotas e valores não poderão ser modificados.
             </span>
@@ -391,30 +440,52 @@
             <label class="block text-[10px] text-slate-400 mb-1">Mensagem de Encerramento (exibida na vitrine abaixo dos números quando encerrar)</label>
             <textarea id="new-msg-encerramento" rows="2" placeholder="Ex: Campanha encerrada! O resultado será divulgado hoje às 20h no Instagram..." class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white"></textarea>
           </div>
-          <button id="btn-criar-produto" onclick="criarProduto()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-xs font-bold">
-            Salvar Produto
-          </button>
-        </div>
-
-        <!-- Lista de Produtos do Contratante -->
-        <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800">
-          <div class="flex justify-between items-center mb-3">
-            <h3 class="font-bold text-sm text-slate-200">Meus Produtos e Rascunhos</h3>
-            <button onclick="carregarProdutos()" class="text-xs text-emerald-400 underline">Atualizar</button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="btn-criar-produto" onclick="criarProduto()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-xs font-bold">
+              Salvar Produto
+            </button>
+            <button type="button" onclick="alternarAbaOperador('produtos_publicados')" class="text-xs text-emerald-400 hover:text-emerald-300 underline font-semibold">
+              Ver Meus Produtos Publicados / Rascunhos →
+            </button>
           </div>
-          <div id="lista-produtos-admin" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
         </div>
+      </div>
 
-        <!-- Reservas e Pagamentos por Cliente -->
+      <!-- 3. Aba Produtos Publicados (Meus Produtos) -->
+      <div id="conteudo-aba-produtos-publicados" class="hidden space-y-4 no-print">
         <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800">
-          <div class="flex justify-between items-center mb-3">
-            <h3 class="font-bold text-sm text-slate-200">Reservas e Pagamentos por Cliente</h3>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div>
+              <h3 class="font-bold text-sm text-slate-200">Meus Produtos</h3>
+              <p class="text-[11px] text-slate-400">Produtos publicados, concluídos e rascunhos salvos na sua conta</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="alternarAbaOperador('cadastrar_produto')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+                + Novo Produto
+              </button>
+              <button onclick="carregarProdutos()" class="text-xs text-emerald-400 underline">Atualizar</button>
+            </div>
+          </div>
+          <div id="lista-produtos-admin" class="space-y-2.5 max-h-[28rem] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- 4. Aba Pagamentos (Reservas e Pagamentos por Cliente) -->
+      <div id="conteudo-aba-pagamentos" class="hidden space-y-4 no-print">
+        <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div>
+              <h3 class="font-bold text-sm text-slate-200">Reservas e Pagamentos por Cliente</h3>
+              <p class="text-[11px] text-slate-400">Confirme pagamentos Pix ou libere cotas do produto selecionado no foco</p>
+            </div>
             <button onclick="carregarReservasAdmin()" class="text-xs text-emerald-400 underline">Atualizar Lista</button>
           </div>
-          <div id="lista-reservas-admin" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+          <div id="lista-reservas-admin" class="space-y-3 max-h-[30rem] overflow-y-auto pr-1"></div>
         </div>
+      </div>
 
-        <!-- Recados aos Cotistas via WhatsApp (Todos ou Selecionados) -->
+      <!-- 5. Aba Comunicação / Cotistas (Recados aos Cotistas WhatsApp) -->
+      <div id="conteudo-aba-comunicacao" class="hidden space-y-4 no-print">
         <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
@@ -450,13 +521,13 @@
             </div>
           </div>
 
-          <div id="lista-cotistas-recados" class="space-y-2 max-h-64 overflow-y-auto pr-1 pt-1">
+          <div id="lista-cotistas-recados" class="space-y-2 max-h-72 overflow-y-auto pr-1 pt-1">
             <p class="text-xs text-slate-400">Selecione ou crie um produto para listar os cotistas.</p>
           </div>
         </div>
       </div>
 
-      <!-- Aba Relatórios -->
+      <!-- 6. Aba Relatórios -->
       <div id="conteudo-aba-relatorios" class="hidden space-y-5">
         <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-950/70 p-4 rounded-xl border border-slate-800">
           <div>
@@ -600,7 +671,6 @@
         </div>
       </div>
 
-      <!-- Rodapé fixo: Ferramenta de envio de WhatsApp para comunicar pagamento / comprovante -->
       <div class="px-5 py-3.5 bg-slate-950/95 border-t border-slate-800 space-y-1.5 shrink-0">
         <button id="btn-whats-comprovante-servico" type="button" onclick="comunicarPagamentoServicoWhatsApp()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2">
           <span>Enviar Comprovante / Comunicar no WhatsApp</span>
@@ -612,7 +682,7 @@
     </div>
   </div>
 
-  <!-- Modal Divulgação Instagram (Foto Inteira com Marca d'Água + Informações Sobrepostas) -->
+  <!-- Modal Divulgação Instagram -->
   <div id="modal-divulgar-instagram" class="hidden fixed inset-0 bg-black/85 flex items-end sm:items-center justify-center p-2 sm:p-4 z-50 no-print">
     <div class="bg-slate-900 border border-pink-500/40 rounded-2xl max-w-lg w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 px-5 py-4 shrink-0">
@@ -646,7 +716,7 @@
     </div>
   </div>
 
-  <!-- Modal Editar Produto (Cabeçalho e Rodapé Fixos + Corpo Rolável no Mobile) -->
+  <!-- Modal Editar Produto -->
   <div id="modal-editar-produto" class="hidden fixed inset-0 bg-black/85 flex items-end sm:items-center justify-center p-2 sm:p-4 z-50 no-print">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 px-5 py-4 shrink-0">
@@ -740,6 +810,7 @@
     let tipoModalServicoAtual = 'adesao';
     let solicitacaoModalAtual = null;
     let emailPendenteConfirmacao = '';
+    let abaAtivaOperador = 'pix';
 
     let termoFoiMaximizado = false;
     let termoEstaExpandido = false;
@@ -747,6 +818,40 @@
     let cadastroEmAndamento = false;
     let cooldownAteTimestamp = 0;
     let cooldownIntervalo = null;
+
+    function atualizarResumoContaPixSalva() {
+      const badge = document.getElementById('badge-status-pix-salvo');
+      const chaveEl = document.getElementById('resumo-pix-chave');
+      const recEl = document.getElementById('resumo-pix-recebedor');
+      const cidWhatsEl = document.getElementById('resumo-pix-cidade-whats');
+      const vitrineEl = document.getElementById('resumo-vitrine-info');
+      if (!chaveEl || !recEl || !cidWhatsEl || !vitrineEl || !badge) return;
+
+      const chave = (contratanteAtual?.pix_chave || '').trim();
+      const recebedor = (contratanteAtual?.pix_recebedor || '').trim();
+      const cidade = (contratanteAtual?.pix_cidade || '').trim();
+      const whats = (contratanteAtual?.whatsapp_operador || contratanteAtual?.telefone || '').trim();
+      const nomeOp = (contratanteAtual?.nome_operacao || '').trim();
+      const subtitulo = (contratanteAtual?.subtitulo || '').trim();
+
+      chaveEl.innerText = chave || 'Não cadastrada';
+      recEl.innerText = recebedor || 'Não cadastrado';
+      cidWhatsEl.innerText = `${cidade || 'Cidade não definida'} • ${whats || 'WhatsApp não definido'}`;
+
+      if (nomeOp || subtitulo) {
+        vitrineEl.innerText = `${nomeOp || 'Sem título'}${subtitulo ? ` — ${subtitulo}` : ''}`;
+      } else {
+        vitrineEl.innerText = 'Dados da vitrine ainda não personalizados';
+      }
+
+      if (chave && recebedor) {
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        badge.innerText = 'Pix Salvo e Configurado';
+      } else {
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        badge.innerText = 'Pix Pendente de Configuração';
+      }
+    }
 
     function exibirFeedback(elId, tipo, mensagem) {
       const el = document.getElementById(elId);
@@ -959,6 +1064,7 @@
           contratanteAtual = { ...contratanteAtual, ...contrFresh };
           atualizarBannerAutorizacao();
           atualizarIndicadorFranquiaLancamentos();
+          atualizarResumoContaPixSalva();
         }
       } catch (_) {}
 
@@ -1953,6 +2059,7 @@
       document.getElementById('cfg-whats').value = contratanteAtual.whatsapp_operador || contratanteAtual.telefone || '';
       document.getElementById('cfg-subtitulo').value = contratanteAtual.subtitulo || '';
 
+      atualizarResumoContaPixSalva();
       atualizarBannerAutorizacao();
       atualizarLinkVitrine();
       atualizarIndicadorFranquiaLancamentos();
@@ -2516,6 +2623,7 @@
 
       if (error) return alert('Erro ao salvar: ' + error.message);
       contratanteAtual = data;
+      atualizarResumoContaPixSalva();
       alert('Configurações salvas!');
     }
 
@@ -2528,22 +2636,52 @@
       await carregarProdutos();
       await carregarReservasAdmin();
       await carregarCotistasRecados();
+      await alternarAbaOperador(abaAtivaOperador);
     }
 
     async function alternarAbaOperador(aba) {
-      const isGestao = aba === 'gestao';
-      document.getElementById('conteudo-aba-gestao').classList.toggle('hidden', !isGestao);
-      document.getElementById('conteudo-aba-relatorios').classList.toggle('hidden', isGestao);
+      abaAtivaOperador = aba;
 
-      document.getElementById('aba-gestao').className = isGestao
-        ? 'bg-emerald-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-bold'
-        : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold';
+      const mapaConteudos = {
+        pix: document.getElementById('conteudo-aba-pix'),
+        cadastrar_produto: document.getElementById('conteudo-aba-cadastrar-produto'),
+        produtos_publicados: document.getElementById('conteudo-aba-produtos-publicados'),
+        pagamentos: document.getElementById('conteudo-aba-pagamentos'),
+        comunicacao: document.getElementById('conteudo-aba-comunicacao'),
+        relatorios: document.getElementById('conteudo-aba-relatorios')
+      };
 
-      document.getElementById('aba-relatorios').className = !isGestao
-        ? 'bg-emerald-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-bold'
-        : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold';
+      Object.entries(mapaConteudos).forEach(([chave, el]) => {
+        if (el) el.classList.toggle('hidden', chave !== aba);
+      });
 
-      if (!isGestao) await gerarRelatorioCompleto();
+      const mapaBotoes = {
+        pix: document.getElementById('aba-pix'),
+        cadastrar_produto: document.getElementById('aba-cadastrar-produto'),
+        produtos_publicados: document.getElementById('aba-produtos-publicados'),
+        pagamentos: document.getElementById('aba-pagamentos'),
+        comunicacao: document.getElementById('aba-comunicacao'),
+        relatorios: document.getElementById('aba-relatorios')
+      };
+
+      Object.entries(mapaBotoes).forEach(([chave, btn]) => {
+        if (!btn) return;
+        btn.className = chave === aba
+          ? 'bg-emerald-500 text-slate-950 px-3 py-1.5 rounded-lg text-xs font-bold'
+          : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold';
+      });
+
+      const boxFoco = document.getElementById('box-seletor-foco');
+      if (boxFoco) {
+        const precisaFoco = aba === 'pagamentos' || aba === 'comunicacao';
+        boxFoco.classList.toggle('hidden', !precisaFoco);
+        boxFoco.classList.toggle('flex', precisaFoco);
+      }
+
+      if (aba === 'pix') atualizarResumoContaPixSalva();
+      if (aba === 'pagamentos') await carregarReservasAdmin();
+      if (aba === 'comunicacao') await carregarCotistasRecados();
+      if (aba === 'relatorios') await gerarRelatorioCompleto();
     }
 
     async function carregarProdutos() {
@@ -2751,6 +2889,7 @@
         await carregarProdutos();
         await carregarReservasAdmin();
         await carregarCotistasRecados();
+        await alternarAbaOperador('produtos_publicados');
       } catch (err) {
         alert('Erro ao salvar produto: ' + err.message);
       } finally {
