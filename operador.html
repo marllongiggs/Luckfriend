@@ -387,6 +387,10 @@
             </div>
           </div>
           <input id="new-desc" type="text" placeholder="Descrição do produto" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Mensagem de Encerramento (exibida na vitrine abaixo dos números quando encerrar)</label>
+            <textarea id="new-msg-encerramento" rows="2" placeholder="Ex: Campanha encerrada! O resultado será divulgado hoje às 20h no Instagram..." class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white"></textarea>
+          </div>
           <button id="btn-criar-produto" onclick="criarProduto()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-xs font-bold">
             Salvar Produto
           </button>
@@ -649,7 +653,7 @@
       <input id="edit-prod-id" type="hidden">
 
       <div id="aviso-produto-publicado-bloqueado" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 text-xs text-amber-200 leading-relaxed">
-        <strong>Produto já publicado:</strong> Conforme a norma do CotaClick, depois de publicado, o <strong>produto (título e descrição), a quantidade de cotas e os valores não podem ser modificados</strong>.
+        <strong>Produto já publicado:</strong> Conforme a norma do CotaClick, depois de publicado, o <strong>produto (título e descrição), a quantidade de cotas e os valores não podem ser modificados</strong>. Você ainda pode ajustar a data de encerramento e a mensagem exibida após o encerramento.
       </div>
 
       <div>
@@ -683,6 +687,11 @@
       <div>
         <label class="block text-xs text-slate-300 mb-1">Descrição</label>
         <input id="edit-desc" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Mensagem de Encerramento (aparece abaixo dos números quando encerrar)</label>
+        <textarea id="edit-msg-encerramento" rows="3" placeholder="Ex: Campanha encerrada! Obrigado a todos. Resultado/aviso oficial..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white"></textarea>
       </div>
 
       <div>
@@ -2006,11 +2015,18 @@
 
     function formatarDataEncerramento(dataStr) {
       if (!dataStr) return '';
-      const partes = String(dataStr).split('T')[0].split('-');
+      const str = String(dataStr);
+      if (str.includes('T')) {
+        const dt = new Date(str);
+        if (!Number.isNaN(dt.getTime())) {
+          return dt.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        }
+      }
+      const partes = str.split('T')[0].split('-');
       if (partes.length === 3) {
         return `${partes[2]}/${partes[1]}/${partes[0]}`;
       }
-      return dataStr;
+      return str;
     }
 
     function compartilharCotaWhatsApp(produtoId) {
@@ -2090,17 +2106,6 @@
       const sx = x + (w - sw) / 2;
       const sy = y + (h - sh) / 2;
       ctx.drawImage(img, sx, sy, sw, sh);
-    }
-
-    function desenharTextoTruncado(ctx, texto, x, y, maxWidth) {
-      let str = String(texto || '');
-      while (str.length > 1 && ctx.measureText(str).width > maxWidth) {
-        str = str.slice(0, -1);
-      }
-      if (str !== String(texto || '') && str.length > 3) {
-        str = `${str.slice(0, -3)}...`;
-      }
-      ctx.fillText(str, x, y);
     }
 
     function desenharTextoSobreposto(ctx, texto, x, y, maxWidth, font, corTexto) {
@@ -2620,6 +2625,60 @@
       return true;
     }
 
+    async function inserirProdutoComFallbackColunas(payloadBase, extras = {}) {
+      const candidato1 = { ...payloadBase, ...extras };
+      let res = await sb.from('produtos').insert([candidato1]).select().single();
+      if (!res.error) return res;
+
+      const msg = String(res.error.message || '').toLowerCase();
+      if (msg.includes('mensagem_encerramento') || msg.includes('data_encerramento')) {
+        const semExtras = { ...payloadBase };
+        if (extras.data_encerramento && !msg.includes('data_encerramento')) {
+          semExtras.data_encerramento = extras.data_encerramento;
+        }
+        if (extras.mensagem_encerramento && !msg.includes('mensagem_encerramento')) {
+          semExtras.mensagem_encerramento = extras.mensagem_encerramento;
+        }
+        const retry = await sb.from('produtos').insert([semExtras]).select().single();
+        if (!retry.error && retry.data) {
+          return {
+            data: { ...retry.data, ...extras },
+            error: null
+          };
+        }
+        return retry;
+      }
+
+      return res;
+    }
+
+    async function atualizarProdutoComFallbackColunas(id, payloadBase, extras = {}) {
+      const candidato1 = { ...payloadBase, ...extras };
+      let res = await sb.from('produtos').update(candidato1).eq('id', id).select().single();
+      if (!res.error) return res;
+
+      const msg = String(res.error.message || '').toLowerCase();
+      if (msg.includes('mensagem_encerramento') || msg.includes('data_encerramento')) {
+        const semExtras = { ...payloadBase };
+        if (extras.data_encerramento && !msg.includes('data_encerramento')) {
+          semExtras.data_encerramento = extras.data_encerramento;
+        }
+        if (extras.mensagem_encerramento && !msg.includes('mensagem_encerramento')) {
+          semExtras.mensagem_encerramento = extras.mensagem_encerramento;
+        }
+        const retry = await sb.from('produtos').update(semExtras).eq('id', id).select().single();
+        if (!retry.error && retry.data) {
+          return {
+            data: { ...retry.data, ...extras },
+            error: null
+          };
+        }
+        return retry;
+      }
+
+      return res;
+    }
+
     async function criarProduto() {
       if (!contratanteAtual) {
         return alert('Perfil de contratante não encontrado para este login.');
@@ -2630,6 +2689,7 @@
       const valor_numero = parseFloat(document.getElementById('new-valor').value);
       const total_numeros = parseInt(document.getElementById('new-qtd').value);
       const data_encerramento = document.getElementById('new-encerramento').value || null;
+      const mensagem_encerramento = (document.getElementById('new-msg-encerramento')?.value || '').trim() || null;
       const status = document.getElementById('new-status').value;
       const descricao = document.getElementById('new-desc').value.trim();
 
@@ -2651,7 +2711,7 @@
 
       try {
         const urlsFotos = await uploadMultiplasImagens(arquivos);
-        const payloadInsert = {
+        const payloadBase = {
           contratante_id: contratanteAtual.id,
           titulo,
           valor_numero,
@@ -2662,27 +2722,12 @@
           status,
           ativo: status === 'ativo'
         };
-        if (data_encerramento) {
-          payloadInsert.data_encerramento = data_encerramento;
-        }
 
-        let { data: inserido, error } = await sb
-          .from('produtos')
-          .insert([payloadInsert])
-          .select()
-          .single();
+        const extras = {};
+        if (data_encerramento) extras.data_encerramento = data_encerramento;
+        if (mensagem_encerramento) extras.mensagem_encerramento = mensagem_encerramento;
 
-        if (error && data_encerramento && String(error.message || '').toLowerCase().includes('data_encerramento')) {
-          delete payloadInsert.data_encerramento;
-          const retry = await sb
-            .from('produtos')
-            .insert([payloadInsert])
-            .select()
-            .single();
-          inserido = retry.data ? { ...retry.data, data_encerramento } : null;
-          error = retry.error;
-        }
-
+        const { data: inserido, error } = await inserirProdutoComFallbackColunas(payloadBase, extras);
         if (error) throw error;
 
         document.getElementById('new-titulo').value = '';
@@ -2690,6 +2735,9 @@
         document.getElementById('new-valor').value = '';
         document.getElementById('new-qtd').value = '';
         document.getElementById('new-encerramento').value = '';
+        if (document.getElementById('new-msg-encerramento')) {
+          document.getElementById('new-msg-encerramento').value = '';
+        }
         document.getElementById('new-desc').value = '';
 
         if (inserido) produtoAtual = inserido;
@@ -2740,13 +2788,13 @@
             <img src="${fotos[0] || ''}" class="w-10 h-10 rounded object-cover">
             <div>
               <div class="font-bold text-white">${p.titulo}</div>
-              <div class="text-slate-400">${formatarMoeda(p.valor_numero)} • ${p.total_numeros} cotas${encFmt ? ` • Encerra: ${encFmt}` : ''} • <span class="${badgeCor} font-semibold">${badgeTexto}</span></div>
+              <div class="text-slate-400">${formatarMoeda(p.valor_numero)} • ${p.total_numeros} cotas${encFmt ? ` • Encerra: ${encFmt}` : ''}${p.mensagem_encerramento ? ' • Com msg encerramento' : ''} • <span class="${badgeCor} font-semibold">${badgeTexto}</span></div>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button onclick="compartilharCotaWhatsApp('${p.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-2.5 py-1 rounded font-extrabold">WhatsApp Cota</button>
             <button onclick="abrirDivulgacaoInstagram('${p.id}')" class="bg-pink-600 hover:bg-pink-500 text-white px-2.5 py-1 rounded font-bold">Instagram</button>
-            <button onclick="abrirModalEditar('${p.id}')" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded font-bold">${isRascunho ? 'Editar' : 'Detalhes / Fotos'}</button>
+            <button onclick="abrirModalEditar('${p.id}')" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded font-bold">${isRascunho ? 'Editar' : 'Encerramento / Fotos'}</button>
             ${isRascunho
               ? `<button onclick="alterarStatusProduto('${p.id}', 'ativo')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold">Publicar</button>`
               : `<span class="bg-slate-800 text-slate-400 px-2.5 py-1 rounded font-semibold border border-slate-700">Publicado (Fixo)</span>`
@@ -2819,6 +2867,7 @@
       document.getElementById('edit-encerramento').value = p.data_encerramento ? String(p.data_encerramento).split('T')[0] : '';
       document.getElementById('edit-status').value = p.status || 'rascunho';
       document.getElementById('edit-desc').value = p.descricao || '';
+      document.getElementById('edit-msg-encerramento').value = p.mensagem_encerramento || '';
       document.getElementById('edit-img-files').value = '';
 
       document.getElementById('edit-titulo').disabled = jaPublicado;
@@ -2853,6 +2902,7 @@
       const total_numeros = jaPublicado ? Number(prodOriginal.total_numeros) : parseInt(document.getElementById('edit-qtd').value, 10);
       const descricao = jaPublicado ? (prodOriginal.descricao || '') : document.getElementById('edit-desc').value.trim();
       const data_encerramento = document.getElementById('edit-encerramento').value || null;
+      const mensagem_encerramento = (document.getElementById('edit-msg-encerramento')?.value || '').trim() || null;
       const status = document.getElementById('edit-status').value;
       const arquivosNovos = document.getElementById('edit-img-files').files;
 
@@ -2881,7 +2931,7 @@
         const listaFinalFotos = [...fotosEdicaoAtuais, ...urlsNovas].filter(Boolean);
         if (listaFinalFotos.length === 0) throw new Error('O produto precisa de ao menos uma foto.');
 
-        const payloadUpdate = jaPublicado
+        const payloadBase = jaPublicado
           ? {
               status: status === 'rascunho' ? prodOriginal.status : status,
               ativo: status === 'ativo',
@@ -2899,27 +2949,16 @@
               imagens_url: listaFinalFotos
             };
 
-        if (data_encerramento) {
-          payloadUpdate.data_encerramento = data_encerramento;
-        }
+        const extras = {
+          data_encerramento,
+          mensagem_encerramento
+        };
 
-        let { error } = await sb
-          .from('produtos')
-          .update(payloadUpdate)
-          .eq('id', id);
-
-        if (error && data_encerramento && String(error.message || '').toLowerCase().includes('data_encerramento')) {
-          delete payloadUpdate.data_encerramento;
-          const retry = await sb
-            .from('produtos')
-            .update(payloadUpdate)
-            .eq('id', id);
-          error = retry.error;
-        }
-
+        const { error } = await atualizarProdutoComFallbackColunas(id, payloadBase, extras);
         if (error) throw error;
+
         fecharModalEditar();
-        alert(jaPublicado ? 'Atualizações permitidas salvas (produto, cotas e valores mantidos bloqueados).' : 'Produto atualizado!');
+        alert(jaPublicado ? 'Atualizações salvas (produto, cotas e valores mantidos bloqueados).' : 'Produto atualizado!');
         await carregarProdutos();
         await carregarReservasAdmin();
         await carregarCotistasRecados();
