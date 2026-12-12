@@ -51,6 +51,94 @@
     <!-- Toast / Feedback Global -->
     <div id="master-toast" class="hidden fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl no-print"></div>
 
+    <!-- Modal Detalhes do Contratante -->
+    <div id="modal-info-contratante" onclick="if(event.target === this) fecharModalInfoContratante()" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 no-print">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-sky-400">Informações do Contratante</h3>
+            <p id="info-contr-sub" class="text-[11px] text-slate-400"></p>
+          </div>
+          <button type="button" onclick="fecharModalInfoContratante()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg font-bold">Fechar</button>
+        </div>
+        <div id="info-contr-conteudo" class="space-y-2 text-xs"></div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button id="btn-info-editar-contr" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-xs">
+            Editar Cadastro
+          </button>
+          <button type="button" onclick="fecharModalInfoContratante()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3.5 py-1.5 rounded-lg text-xs">
+            Concluir
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Editar Contratante -->
+    <div id="modal-editar-contratante" onclick="if(event.target === this) fecharModalEditarContratante()" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 no-print">
+      <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-amber-400">Editar Cadastro do Contratante</h3>
+            <p id="edit-contr-id-label" class="text-[11px] text-slate-400"></p>
+          </div>
+          <button type="button" onclick="fecharModalEditarContratante()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg font-bold">Fechar</button>
+        </div>
+
+        <input id="edit-contr-id" type="hidden">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Nome Completo</label>
+            <input id="edit-contr-nome-completo" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Nome da Operação / Vitrine</label>
+            <input id="edit-contr-nome-operacao" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">E-mail</label>
+            <input id="edit-contr-email" type="email" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Slug (URL da Vitrine)</label>
+            <input id="edit-contr-slug" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">WhatsApp do Operador / Telefone</label>
+            <input id="edit-contr-whats" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Créditos Extras Liberados</label>
+            <input id="edit-contr-extras" type="number" min="0" step="1" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Status de Autorização</label>
+            <select id="edit-contr-status" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+              <option value="autorizado">autorizado</option>
+              <option value="pendente_pagamento">pendente_pagamento</option>
+              <option value="pendente">pendente</option>
+              <option value="suspenso">suspenso</option>
+            </select>
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-200">
+              <input id="edit-contr-publico" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-emerald-500">
+              <span>Autorizado para exibição pública</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" onclick="fecharModalEditarContratante()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-lg text-xs">
+            Cancelar
+          </button>
+          <button id="btn-salvar-editar-contr" type="button" onclick="salvarEdicaoContratante()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+            Salvar Alterações
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Login Master -->
     <div id="tela-login-master" class="max-w-md mx-auto mt-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-3 no-print">
       <h2 class="text-lg font-bold text-amber-400">Acesso do Master Admin</h2>
@@ -172,14 +260,15 @@
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h2 class="text-base font-bold text-amber-400">Todos os Produtos / Publicações (Análise, Autorização e Exclusão)</h2>
-              <p class="text-[11px] text-slate-400">Exibe todos os produtos lançados pelos contratantes, inclusive sem pagamento de taxa prévio, para autorização ou exclusão.</p>
+              <h2 class="text-base font-bold text-amber-400">Todos os Produtos / Publicações (Análise, Autorização, Suspensão e Exclusão)</h2>
+              <p class="text-[11px] text-slate-400">Exibe todos os produtos lançados pelos contratantes para autorizar, suspender da vitrine ou apagar.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <input id="busca-produto-master" type="text" oninput="renderizarProdutosMaster()" placeholder="Buscar produto ou contratante..." class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs w-56">
               <select id="filtro-status-prod-master" onchange="renderizarProdutosMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
                 <option value="todos">Todos os status</option>
                 <option value="ativo">Publicados / Ativos</option>
+                <option value="suspenso">Suspensos</option>
                 <option value="rascunho">Rascunhos</option>
                 <option value="concluido">Concluídos</option>
               </select>
@@ -196,7 +285,7 @@
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
             <h2 class="text-base font-bold text-sky-400">Contratantes Cadastrados</h2>
-            <p class="text-[11px] text-slate-400">Visualização compacta para gerenciar autorização, suspensão e créditos extras.</p>
+            <p class="text-[11px] text-slate-400">Lista compacta com acesso rápido a informações completas, edição de cadastro, créditos extras e status.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="busca-contratante-master" type="text" oninput="renderizarContratantes()" placeholder="Buscar nome, e-mail, slug ou WhatsApp..." class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs w-60">
@@ -303,6 +392,15 @@
     let acaoEmAndamento = false;
     let toastTimer = null;
 
+    function escaparHtml(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function mostrarToast(mensagem, tipo = 'sucesso') {
       const el = document.getElementById('master-toast');
       if (!el) return;
@@ -347,6 +445,105 @@
         renderizarContratantes();
       } else if (isRel) {
         renderizarRelatorioMaster();
+      }
+    }
+
+    function abrirModalInfoContratante(id) {
+      const c = contratantes.find(item => String(item.id) === String(id));
+      if (!c) return;
+
+      const qtdAnuncios = todosProdutosMaster.filter(p => String(p.contratante_id) === String(c.id)).length;
+      const criadosEm = c.criado_em || c.created_at || '';
+      const dataFmt = criadosEm ? new Date(criadosEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'Não informada';
+
+      document.getElementById('info-contr-sub').innerText = `ID: ${c.id}`;
+      document.getElementById('info-contr-conteudo').innerHTML = `
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div><span class="text-slate-400 block text-[11px]">Nome Completo</span><strong class="text-white">${escaparHtml(c.nome_completo || '—')}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">Nome da Operação</span><strong class="text-white">${escaparHtml(c.nome_operacao || '—')}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">E-mail</span><strong class="text-sky-300">${escaparHtml(c.email || '—')}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">Slug (Vitrine)</span><strong class="text-emerald-300">${escaparHtml(c.slug || '—')}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">WhatsApp / Telefone</span><strong class="text-white">${escaparHtml(c.whatsapp_operador || c.telefone || '—')}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">Status / Público</span><strong class="text-amber-300">${escaparHtml(c.status_autorizacao || 'pendente')} • ${c.autorizado_publico ? 'Público' : 'Privado'}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">Créditos Extras</span><strong class="text-emerald-400">${Number(c.lancamentos_extras_liberados || 0)}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">Anúncios / Cadastro</span><strong class="text-white">${qtdAnuncios} anúncio(s) • ${escaparHtml(dataFmt)}</strong></div>
+        </div>
+      `;
+
+      const btnEditar = document.getElementById('btn-info-editar-contr');
+      btnEditar.onclick = () => {
+        fecharModalInfoContratante();
+        abrirModalEditarContratante(c.id);
+      };
+
+      document.getElementById('modal-info-contratante').classList.remove('hidden');
+    }
+
+    function fecharModalInfoContratante() {
+      document.getElementById('modal-info-contratante')?.classList.add('hidden');
+    }
+
+    function abrirModalEditarContratante(id) {
+      const c = contratantes.find(item => String(item.id) === String(id));
+      if (!c) return;
+
+      document.getElementById('edit-contr-id').value = c.id;
+      document.getElementById('edit-contr-id-label').innerText = `ID: ${c.id}`;
+      document.getElementById('edit-contr-nome-completo').value = c.nome_completo || '';
+      document.getElementById('edit-contr-nome-operacao').value = c.nome_operacao || '';
+      document.getElementById('edit-contr-email').value = c.email || '';
+      document.getElementById('edit-contr-slug').value = c.slug || '';
+      document.getElementById('edit-contr-whats').value = c.whatsapp_operador || c.telefone || '';
+      document.getElementById('edit-contr-extras').value = Number(c.lancamentos_extras_liberados || 0);
+      document.getElementById('edit-contr-status').value = c.status_autorizacao || 'pendente_pagamento';
+      document.getElementById('edit-contr-publico').checked = c.autorizado_publico === true;
+
+      document.getElementById('modal-editar-contratante').classList.remove('hidden');
+    }
+
+    function fecharModalEditarContratante() {
+      document.getElementById('modal-editar-contratante')?.classList.add('hidden');
+    }
+
+    async function salvarEdicaoContratante() {
+      if (acaoEmAndamento) return;
+      const id = document.getElementById('edit-contr-id').value;
+      if (!id) return;
+
+      const btn = document.getElementById('btn-salvar-editar-contr');
+      btn.disabled = true;
+      btn.innerText = 'Salvando...';
+      acaoEmAndamento = true;
+
+      try {
+        const extrasNum = Math.max(0, parseInt(document.getElementById('edit-contr-extras').value || '0', 10) || 0);
+        const payload = {
+          nome_completo: document.getElementById('edit-contr-nome-completo').value.trim() || null,
+          nome_operacao: document.getElementById('edit-contr-nome-operacao').value.trim() || null,
+          email: document.getElementById('edit-contr-email').value.trim() || null,
+          slug: document.getElementById('edit-contr-slug').value.trim() || null,
+          whatsapp_operador: document.getElementById('edit-contr-whats').value.trim() || null,
+          lancamentos_extras_liberados: extrasNum,
+          status_autorizacao: document.getElementById('edit-contr-status').value,
+          autorizado_publico: document.getElementById('edit-contr-publico').checked
+        };
+
+        const { error } = await sb
+          .from('contratantes')
+          .update(payload)
+          .eq('id', id);
+
+        if (error) return mostrarToast('Erro ao salvar cadastro: ' + error.message, 'erro');
+
+        fecharModalEditarContratante();
+        mostrarToast('Cadastro do contratante atualizado!', 'sucesso');
+        await carregarContratantes();
+        await carregarSolicitacoesMaster();
+        await carregarProdutosMaster();
+      } finally {
+        acaoEmAndamento = false;
+        btn.disabled = false;
+        btn.innerText = 'Salvar Alterações';
       }
     }
 
@@ -496,8 +693,8 @@
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td class="py-2.5 pr-3">
-            <div class="font-bold text-white">${nome}</div>
-            <div class="text-[11px] text-slate-400">${contr.email || contr.slug || ''}</div>
+            <div class="font-bold text-white">${escaparHtml(nome)}</div>
+            <div class="text-[11px] text-slate-400">${escaparHtml(contr.email || contr.slug || '')}</div>
           </td>
           <td class="py-2.5 px-3">${statusBadge}</td>
           <td class="py-2.5 px-3 text-center font-bold text-emerald-300">${pStats.publicados}</td>
@@ -703,13 +900,13 @@
         row.className = 'flex flex-wrap justify-between items-center bg-slate-950/90 border border-slate-800 rounded-xl p-3 gap-3 text-xs';
         row.innerHTML = `
           <div>
-            <div class="font-bold text-white text-sm">${nomeContr} <span class="text-slate-400 font-normal">(${whatsContr})</span></div>
+            <div class="font-bold text-white text-sm">${escaparHtml(nomeContr)} <span class="text-slate-400 font-normal">(${escaparHtml(whatsContr)})</span></div>
             <div class="text-slate-400 mt-0.5">
               Taxa: <strong class="text-emerald-400">${formatarMoeda(s.valor_taxa)}</strong>
               • Anúncios extras atuais: <strong class="text-sky-300">${extrasAtuais}</strong>
-              ${dataFmt ? `• Enviado em: ${dataFmt}` : ''}
+              ${dataFmt ? `• Enviado em: ${escaparHtml(dataFmt)}` : ''}
             </div>
-            <div class="mt-1">${badge} ${s.motivo_recusa ? `<span class="text-rose-300 ml-2">Motivo: ${s.motivo_recusa}</span>` : ''}</div>
+            <div class="mt-1">${badge} ${s.motivo_recusa ? `<span class="text-rose-300 ml-2">Motivo: ${escaparHtml(s.motivo_recusa)}</span>` : ''}</div>
           </div>
 
           <div class="flex flex-wrap gap-2">
@@ -889,22 +1086,24 @@
           ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300">autorizado</span>'
           : (suspenso
             ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-300">suspenso</span>'
-            : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300">${c.status_autorizacao || 'pendente'}</span>`);
+            : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300">${escaparHtml(c.status_autorizacao || 'pendente')}</span>`);
 
         const row = document.createElement('div');
         row.className = 'flex flex-col sm:flex-row sm:items-center justify-between bg-slate-950/85 border border-slate-800 rounded-lg px-3 py-2 gap-2 text-xs';
         row.innerHTML = `
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-bold text-white truncate">${nomeExibicao}</span>
+              <span class="font-bold text-white truncate">${escaparHtml(nomeExibicao)}</span>
               ${statusTag}
               <span class="text-[11px] font-semibold text-emerald-300">Extras: ${extras}</span>
             </div>
             <div class="text-[11px] text-slate-400 truncate mt-0.5">
-              ${c.email ? `${c.email} • ` : ''}<span class="text-sky-300">${c.slug || ''}</span>${whats ? ` • ${whats}` : ''}
+              ${c.email ? `${escaparHtml(c.email)} • ` : ''}<span class="text-sky-300">${escaparHtml(c.slug || '')}</span>${whats ? ` • ${escaparHtml(whats)}` : ''}
             </div>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
+          <div class="flex flex-wrap items-center gap-1 shrink-0">
+            <button onclick="abrirModalInfoContratante('${c.id}')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 px-2 py-1 rounded font-bold text-[11px]">Info</button>
+            <button onclick="abrirModalEditarContratante('${c.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2 py-1 rounded font-bold text-[11px]">Editar</button>
             <button onclick="ajustarExtrasContratante('${c.id}', -1)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2 py-1 rounded font-bold text-[11px]" title="Remover 1 crédito extra">-1</button>
             <button onclick="ajustarExtrasContratante('${c.id}', 1)" class="bg-sky-700 hover:bg-sky-600 text-white px-2 py-1 rounded font-bold text-[11px]" title="Adicionar 1 crédito extra">+1</button>
             <button onclick="definirAutorizacaoContratante('${c.id}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold text-[11px]">Autorizar</button>
@@ -990,11 +1189,11 @@
       const busca = (document.getElementById('busca-produto-master')?.value || '').trim().toLowerCase();
       box.innerHTML = '';
 
-      const mapaContr = new Map(contratantes.map(c => [c.id, c]));
+      const mapaContr = new Map(contratantes.map(c => [String(c.id), c]));
       const lista = todosProdutosMaster.filter(p => {
         if (filtro !== 'todos' && p.status !== filtro) return false;
         if (!busca) return true;
-        const contr = mapaContr.get(p.contratante_id);
+        const contr = mapaContr.get(String(p.contratante_id));
         const nomeContr = contr?.nome_completo || contr?.nome_operacao || contr?.slug || '';
         return `${p.titulo || ''} ${p.descricao || ''} ${nomeContr}`.toLowerCase().includes(busca);
       });
@@ -1005,26 +1204,31 @@
       }
 
       lista.forEach(p => {
-        const contr = mapaContr.get(p.contratante_id);
+        const contr = mapaContr.get(String(p.contratante_id));
         const nomeContr = contr?.nome_completo || contr?.nome_operacao || contr?.slug || p.contratante_id;
         const contrAutorizado = contr?.status_autorizacao === 'autorizado' && contr?.autorizado_publico === true;
         const imgUrl = p.imagem_url || (Array.isArray(p.imagens_url) ? p.imagens_url[0] : '') || '';
+        const stProd = String(p.status || 'rascunho').toLowerCase();
+
+        const badgeProdClass = stProd === 'ativo'
+          ? 'bg-emerald-500/15 text-emerald-300'
+          : (stProd === 'suspenso' ? 'bg-rose-500/15 text-rose-300' : 'bg-sky-500/15 text-sky-300');
 
         const row = document.createElement('div');
         row.className = 'flex flex-wrap justify-between items-center bg-slate-950/80 border border-slate-800 rounded-xl p-3 gap-3 text-xs';
         row.innerHTML = `
           <div class="flex items-center gap-3">
-            ${imgUrl ? `<img src="${imgUrl}" class="w-11 h-11 rounded-lg object-cover border border-slate-800">` : ''}
+            ${imgUrl ? `<img src="${escaparHtml(imgUrl)}" class="w-11 h-11 rounded-lg object-cover border border-slate-800">` : ''}
             <div>
-              <div class="font-bold text-white text-sm">${p.titulo}</div>
+              <div class="font-bold text-white text-sm">${escaparHtml(p.titulo)}</div>
               <div class="text-slate-400">
-                Contratante: <strong class="text-slate-200">${nomeContr}</strong>
+                Contratante: <strong class="text-slate-200">${escaparHtml(nomeContr)}</strong>
                 • Cota: <span class="text-emerald-400 font-semibold">${formatarMoeda(p.valor_numero)}</span>
-                • Qtd: <span class="text-slate-200">${p.total_numeros}</span>
+                • Qtd: <span class="text-slate-200">${escaparHtml(p.total_numeros)}</span>
               </div>
               <div class="mt-0.5 flex flex-wrap gap-2">
-                <span class="px-2 py-0.5 rounded font-bold ${p.status === 'ativo' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-sky-500/15 text-sky-300'}">
-                  Produto: ${p.status || 'rascunho'}
+                <span class="px-2 py-0.5 rounded font-bold ${badgeProdClass}">
+                  Produto: ${escaparHtml(p.status || 'rascunho')}
                 </span>
                 <span class="px-2 py-0.5 rounded font-bold ${contrAutorizado ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
                   Conta/Taxa: ${contrAutorizado ? 'Autorizado' : 'Pendente / Sem confirmação'}
@@ -1036,6 +1240,9 @@
           <div class="flex flex-wrap gap-2">
             <button onclick="autorizarProdutoMaster('${p.id}', '${p.contratante_id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
               Autorizar / Publicar
+            </button>
+            <button onclick="suspenderProdutoMaster('${p.id}')" class="bg-amber-600 hover:bg-amber-500 text-slate-950 px-3 py-1.5 rounded-lg font-bold">
+              Suspender
             </button>
             <button onclick="excluirPublicacaoMaster('${p.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
               Apagar Publicação
@@ -1069,6 +1276,27 @@
         if (errProd) return mostrarToast('Erro ao autorizar produto: ' + errProd.message, 'erro');
         mostrarToast('Produto autorizado e publicado!', 'sucesso');
         await carregarContratantes();
+        await carregarProdutosMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
+
+    async function suspenderProdutoMaster(produtoId) {
+      if (acaoEmAndamento) return;
+      const prod = todosProdutosMaster.find(item => String(item.id) === String(produtoId));
+      const nomeProd = prod?.titulo || 'este anúncio';
+      if (!confirm(`Suspender "${nomeProd}"? O anúncio deixará de aparecer na vitrine pública.`)) return;
+
+      acaoEmAndamento = true;
+      try {
+        const { error: errProd } = await sb
+          .from('produtos')
+          .update({ status: 'suspenso', ativo: false })
+          .eq('id', produtoId);
+
+        if (errProd) return mostrarToast('Erro ao suspender anúncio: ' + errProd.message, 'erro');
+        mostrarToast('Anúncio suspenso da vitrine pública.', 'aviso');
         await carregarProdutosMaster();
       } finally {
         acaoEmAndamento = false;
