@@ -10,7 +10,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     .bg-vitrine-logo1 {
-      background-image: url('./logo1.PNG');
+      background-image: url('./logo1.PNG'), url('./logo1.png');
       background-position: center center;
       background-repeat: no-repeat;
       background-size: cover;
@@ -19,7 +19,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col relative">
 
-  <!-- Plano de fundo com logo1.PNG -->
+  <!-- Plano de fundo com logo1.PNG / logo1.png -->
   <div aria-hidden="true" class="fixed inset-0 z-0 pointer-events-none bg-vitrine-logo1 opacity-35"></div>
   <div aria-hidden="true" class="fixed inset-0 z-0 pointer-events-none bg-slate-950/70"></div>
 
@@ -35,7 +35,13 @@
       <div>
         <div class="flex items-center gap-2">
           <a href="index.html" title="Ir para a página inicial do CotaClick" class="inline-flex items-center shrink-0 rounded-lg bg-slate-950/80 border border-slate-700/80 hover:border-emerald-400/60 px-2 py-1 transition">
-            <img src="./logo.PNG" alt="CotaClick" class="h-7 sm:h-8 w-auto object-contain rounded" onerror="this.replaceWith(Object.assign(document.createElement('span'), { className: 'text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 px-1', textContent: 'CotaClick' }))">
+            <img
+              id="hdr-logo-img"
+              src="./logo.PNG"
+              alt="CotaClick"
+              class="h-7 sm:h-8 w-auto object-contain rounded"
+              onerror="if (!this.dataset.triedLower) { this.dataset.triedLower = '1'; this.src = './logo.png'; } else { this.replaceWith(Object.assign(document.createElement('span'), { className: 'text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 px-1', textContent: 'CotaClick' })); }"
+            >
           </a>
           <h1 id="hdr-titulo" class="text-lg sm:text-xl font-bold text-white tracking-tight">CotaClick</h1>
         </div>
@@ -77,12 +83,12 @@
 
         <!-- Acesso rápido por código da vitrine -->
         <div class="max-w-md mx-auto pt-4">
-          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex items-center gap-2">
+          <form onsubmit="event.preventDefault(); abrirVitrinePorCodigo();" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex items-center gap-2">
             <input id="input-codigo-vitrine" type="text" placeholder="Digite o código da vitrine (ex: joao-a1b2c3)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
-            <button type="button" onclick="abrirVitrinePorCodigo()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-4 py-2 rounded-xl text-xs shrink-0 transition">
+            <button type="submit" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-4 py-2 rounded-xl text-xs shrink-0 transition">
               Abrir Vitrine
             </button>
-          </div>
+          </form>
         </div>
       </div>
     </section>
@@ -124,7 +130,6 @@
             box-sizing: border-box;
           }
 
-          /* Barra de progresso superior */
           .cc-progress-bar {
             position: absolute;
             top: 0;
@@ -137,7 +142,6 @@
             transition: width 0.1s linear;
           }
 
-          /* Container dos slides */
           .cc-slides-track {
             display: flex;
             transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
@@ -153,7 +157,6 @@
             gap: 24px;
           }
 
-          /* Coluna de Texto */
           .cc-badge {
             display: inline-flex;
             align-items: center;
@@ -218,7 +221,6 @@
             color: #e2e8f0;
           }
 
-          /* Coluna Visual (Arte inspirada no vídeo) */
           .cc-visual-box {
             position: relative;
             display: flex;
@@ -227,7 +229,6 @@
             min-height: 220px;
           }
 
-          /* Anel Neon animado do Slide 1 */
           .cc-neon-emblem {
             position: relative;
             width: 210px;
@@ -297,7 +298,6 @@
             z-index: 3;
           }
 
-          /* Mockups ilustrativos internos dos slides 2, 3 e 4 */
           .cc-mini-card {
             width: 100%;
             max-width: 290px;
@@ -410,7 +410,6 @@
             color: var(--cc-green);
           }
 
-          /* Controles inferiores (Setas + Bolinhas) */
           .cc-controls {
             position: absolute;
             bottom: 16px;
@@ -478,7 +477,6 @@
             to { transform: rotate(-360deg); }
           }
 
-          /* Responsividade para Celular */
           @media (max-width: 720px) {
             .cc-slide {
               grid-template-columns: 1fr;
@@ -511,13 +509,9 @@
           }
         </style>
 
-        <!-- Barra de tempo do slide -->
         <div class="cc-progress-bar" id="ccProgressBar"></div>
 
-        <!-- Faixa de Slides -->
         <div class="cc-slides-track" id="ccSlidesTrack">
-
-          <!-- SLIDE 1: Identidade Principal -->
           <section class="cc-slide" aria-label="Slide 1 de 4">
             <div>
               <div class="cc-badge"><span class="cc-badge-dot"></span> Plataforma de Campanhas Online</div>
@@ -545,7 +539,6 @@
             </div>
           </section>
 
-          <!-- SLIDE 2: Vitrine e Seleção de Cotas -->
           <section class="cc-slide" aria-label="Slide 2 de 4">
             <div>
               <div class="cc-badge"><span class="cc-badge-dot"></span> Vitrine Interativa</div>
@@ -580,7 +573,6 @@
             </div>
           </section>
 
-          <!-- SLIDE 3: Pagamento Pix + WhatsApp -->
           <section class="cc-slide" aria-label="Slide 3 de 4">
             <div>
               <div class="cc-badge"><span class="cc-badge-dot"></span> Conversão Imediata</div>
@@ -606,7 +598,6 @@
             </div>
           </section>
 
-          <!-- SLIDE 4: Painel do Operador e Relatórios -->
           <section class="cc-slide" aria-label="Slide 4 de 4">
             <div>
               <div class="cc-badge"><span class="cc-badge-dot"></span> Painel do Organizador</div>
@@ -638,10 +629,8 @@
               </div>
             </div>
           </section>
-
         </div>
 
-        <!-- Controles de Navegação -->
         <div class="cc-controls">
           <div class="cc-dots" id="ccDots">
             <button type="button" class="cc-dot active" aria-label="Ir para slide 1"></button>
@@ -672,6 +661,10 @@
             let startTime = Date.now();
             let paused = false;
             let touchStartX = 0;
+
+            function isVisible() {
+              return !root.closest('#landing-cotaclick')?.classList.contains('hidden');
+            }
 
             function goTo(index) {
               current = (index + total) % total;
@@ -706,7 +699,10 @@
             }, { passive: true });
 
             setInterval(() => {
-              if (paused) return;
+              if (paused || !isVisible()) {
+                startTime = Date.now();
+                return;
+              }
               const elapsed = Date.now() - startTime;
               const pct = Math.min((elapsed / duration) * 100, 100);
               if (progressBar) progressBar.style.width = pct + '%';
@@ -1057,6 +1053,8 @@
       contratanteAtual = null;
       produtos = [];
       produtoAtual = null;
+      selecionados.clear();
+      atualizarBarraCheckout();
       document.getElementById('hdr-badge-slug').classList.add('hidden');
       document.getElementById('aviso-contratante-texto').innerText = msg;
       document.getElementById('aviso-contratante').classList.remove('hidden');
@@ -1158,6 +1156,8 @@
         container.innerHTML = '<p class="text-slate-400 text-sm col-span-full">Nenhum produto publicado no momento para esta conta.</p>';
         document.getElementById('area-produto').classList.add('hidden');
         produtoAtual = null;
+        selecionados.clear();
+        atualizarBarraCheckout();
         return;
       }
 
@@ -1503,16 +1503,32 @@
       document.getElementById('modal-pix').classList.remove('hidden');
     }
 
-    function copiarPix() {
+    async function copiarPix() {
       const input = document.getElementById('pix-copia-cola');
       if (!input?.value) {
         mostrarToast('Não há código Pix disponível para copiar.', 'erro');
         return;
       }
-      input.select();
-      input.setSelectionRange(0, 99999);
-      navigator.clipboard?.writeText(input.value);
-      mostrarToast('Código Pix Copia e Cola copiado!');
+
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(input.value);
+          mostrarToast('Código Pix Copia e Cola copiado!');
+          return;
+        }
+      } catch (_) {}
+
+      try {
+        input.select();
+        input.setSelectionRange(0, 99999);
+        const ok = document.execCommand('copy');
+        if (ok) {
+          mostrarToast('Código Pix Copia e Cola copiado!');
+          return;
+        }
+      } catch (_) {}
+
+      mostrarToast('Selecione e copie o código Pix manualmente.', 'erro');
     }
 
     function enviarComprovanteWhatsApp() {
@@ -1578,16 +1594,22 @@
       const numerosTexto = listaNumeros.map(n => formatarNumero(n)).join(', ');
       const whatsOperador = (contratanteAtual?.whatsapp_operador || '').replace(/\D/g, '');
 
-      const mensagem = `Olá! Acabei de reservar números no CotaClick:%0A%0A` +
-        `*Produto:* ${encodeURIComponent(produtoAtual.titulo)}%0A` +
-        `*Cliente:* ${encodeURIComponent(nome)}%0A` +
-        `*WhatsApp:* ${whatsDigitos}%0A` +
-        `*Quantidade:* ${listaNumeros.length} número(s)%0A` +
-        `*Números:* ${encodeURIComponent(numerosTexto)}%0A` +
-        `*Valor Total:* ${encodeURIComponent(totalFormatado)}%0A%0A` +
-        `Segue o comprovante do pagamento via Pix para baixa no sistema!`;
+      const textoMensagem = [
+        'Olá! Acabei de reservar números no CotaClick:',
+        '',
+        `*Produto:* ${produtoAtual.titulo}`,
+        `*Cliente:* ${nome}`,
+        `*WhatsApp:* ${whatsDigitos}`,
+        `*Quantidade:* ${listaNumeros.length} número(s)`,
+        `*Números:* ${numerosTexto}`,
+        `*Valor Total:* ${totalFormatado}`,
+        '',
+        'Segue o comprovante do pagamento via Pix para baixa no sistema!'
+      ].join('\n');
 
-      const urlWhats = whatsOperador ? `https://wa.me/${whatsOperador}?text=${mensagem}` : '';
+      const urlWhats = whatsOperador
+        ? `https://wa.me/${whatsOperador}?text=${encodeURIComponent(textoMensagem)}`
+        : '';
       atualizarEstadoBotaoWhatsApp(urlWhats);
 
       selecionados.clear();
