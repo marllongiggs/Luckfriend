@@ -543,7 +543,7 @@
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
             <div>
               <h3 class="font-bold text-sm text-slate-200">Reservas e Pagamentos por Cliente</h3>
-              <p class="text-[11px] text-slate-400">Confirme pagamentos Pix ou libere cotas do produto selecionado no foco</p>
+              <p class="text-[11px] text-slate-400">Confirme pagamentos Pix, emita comprovante PNG ou libere cotas do produto selecionado no foco</p>
             </div>
             <button onclick="carregarReservasAdmin()" class="text-xs text-emerald-400 underline">Atualizar Lista</button>
           </div>
@@ -557,7 +557,7 @@
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
               <h3 class="font-bold text-sm text-emerald-400">Recados aos Cotistas (WhatsApp)</h3>
-              <p class="text-[11px] text-slate-400">Envie avisos, orientações ou recados do produto em foco para todos os cotistas ou apenas para os selecionados</p>
+              <p class="text-[11px] text-slate-400">Envie avisos, comprovantes ou recados do produto em foco para todos os cotistas ou apenas para os selecionados</p>
             </div>
             <button onclick="carregarCotistasRecados()" class="text-xs text-emerald-400 underline">Atualizar Cotistas</button>
           </div>
@@ -693,6 +693,43 @@
       </div>
     </div>
   </main>
+
+  <!-- Modal Comprovante do Cotista (Imagem PNG + Texto + WhatsApp) -->
+  <div id="modal-comprovante-cotista" class="hidden fixed inset-0 bg-black/85 flex items-end sm:items-center justify-center p-2 sm:p-4 z-50 no-print">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-lg w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 px-5 py-4 shrink-0">
+        <div>
+          <h3 class="text-lg font-bold text-emerald-400">Comprovante do Cotista (PNG)</h3>
+          <p class="text-xs text-slate-400">Nome, número(s) da(s) cota(s) e situação do pagamento prontos para baixar ou enviar</p>
+        </div>
+        <button type="button" onclick="fecharModalComprovanteCotista()" class="text-slate-400 hover:text-white text-sm font-bold">Fechar [X]</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col items-center justify-center">
+          <canvas id="canvas-comprovante-cotista" width="1080" height="1280" class="w-full max-w-[300px] sm:max-w-[340px] rounded-xl border border-slate-700 bg-slate-950 shadow-lg"></canvas>
+          <p id="cmp-cotista-resumo-linha" class="text-[11px] text-slate-300 mt-2.5 text-center"></p>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Resumo em Texto (opcional para copiar ou enviar)</label>
+          <textarea id="cmp-cotista-texto" rows="6" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-950/95 border-t border-slate-800 flex flex-wrap gap-2 shrink-0">
+        <button type="button" onclick="baixarComprovantePNG()" class="flex-1 min-w-[140px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 px-3.5 rounded-xl text-xs transition">
+          Baixar Imagem (PNG)
+        </button>
+        <button type="button" onclick="copiarTextoComprovanteCotista()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold py-2.5 px-3.5 rounded-xl text-xs transition">
+          Copiar Texto
+        </button>
+        <button id="btn-cmp-enviar-whats" type="button" onclick="enviarComprovanteCotistaWhatsApp()" class="flex-1 min-w-[140px] bg-sky-600 hover:bg-sky-500 text-white font-extrabold py-2.5 px-3.5 rounded-xl text-xs transition">
+          Enviar no WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Pagamento do Serviço (Adesão Inicial ou Taxa de Novo Lançamento) -->
   <div id="modal-pix-servico" class="hidden fixed inset-0 bg-black/85 flex items-end sm:items-center justify-center p-2 sm:p-4 z-50 no-print">
@@ -883,12 +920,390 @@
     let emailPendenteConfirmacao = '';
     let abaAtivaOperador = 'pix';
 
+    let reservasGruposCache = new Map();
+    let comprovanteAtualObj = null;
+
     let termoFoiMaximizado = false;
     let termoEstaExpandido = false;
     let dataHoraAceiteCapturada = null;
     let cadastroEmAndamento = false;
     let cooldownAteTimestamp = 0;
     let cooldownIntervalo = null;
+
+    function gerarCodigoComprovante(prodId, nome, numeros) {
+      const base = `${prodId || 'CC'}-${nome || 'COT'}-${(numeros || []).join(',')}`;
+      let hash = 0;
+      for (let i = 0; i < base.length; i++) {
+        hash = ((hash << 5) - hash) + base.charCodeAt(i);
+        hash |= 0;
+      }
+      const sufixo = Math.abs(hash).toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
+      return `CMP-${sufixo}`;
+    }
+
+    function resolverSituacaoCotista(itens) {
+      const temPago = (itens || []).some(i => i.status === 'pago');
+      const temReservado = (itens || []).some(i => i.status === 'reservado');
+
+      if (temPago && !temReservado) {
+        return {
+          status: 'pago',
+          curto: 'PAGO',
+          descricao: 'Pagamento confirmado',
+          corBadge: '#10b981',
+          bgBadge: 'rgba(16, 185, 129, 0.16)',
+          bordaBadge: 'rgba(16, 185, 129, 0.45)'
+        };
+      }
+      if (temPago && temReservado) {
+        return {
+          status: 'parcial',
+          curto: 'PARCIAL',
+          descricao: 'Parte paga e parte reservada',
+          corBadge: '#38bdf8',
+          bgBadge: 'rgba(56, 189, 248, 0.16)',
+          bordaBadge: 'rgba(56, 189, 248, 0.45)'
+        };
+      }
+      return {
+        status: 'reservado',
+        curto: 'RESERVADO',
+        descricao: 'Aguardando confirmação do pagamento',
+        corBadge: '#fbbf24',
+        bgBadge: 'rgba(251, 191, 36, 0.16)',
+        bordaBadge: 'rgba(251, 191, 36, 0.45)'
+      };
+    }
+
+    function desenharTextoTruncado(ctx, texto, x, y, maxWidth, font, cor, align = 'left') {
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = align;
+      ctx.fillStyle = cor;
+      let str = String(texto || '');
+      while (str.length > 1 && ctx.measureText(str).width > maxWidth) {
+        str = str.slice(0, -1);
+      }
+      if (str !== String(texto || '') && str.length > 3) {
+        str = `${str.slice(0, -3)}...`;
+      }
+      ctx.fillText(str, x, y);
+      ctx.restore();
+    }
+
+    function desenharCaixaArredondada(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.save();
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function desenharComprovantePNG(dados) {
+      const canvas = document.getElementById('canvas-comprovante-cotista');
+      if (!canvas || !dados) return;
+
+      const ctx = canvas.getContext('2d');
+      const W = 1080;
+      const H = 1280;
+      canvas.width = W;
+      canvas.height = H;
+
+      ctx.clearRect(0, 0, W, H);
+      const gradBg = ctx.createLinearGradient(0, 0, 0, H);
+      gradBg.addColorStop(0, '#020617');
+      gradBg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = gradBg;
+      ctx.fillRect(0, 0, W, H);
+
+      desenharCaixaArredondada(ctx, 48, 48, W - 96, H - 96, 36, '#0f172a', '#1e293b');
+
+      // Cabeçalho
+      desenharCaixaArredondada(ctx, 48, 48, W - 96, 150, 36, '#020617', '#1e293b');
+      desenharTextoTruncado(
+        ctx,
+        dados.operacao || 'COTACLICK',
+        92,
+        112,
+        620,
+        '900 26px sans-serif',
+        '#34d399'
+      );
+      desenharTextoTruncado(
+        ctx,
+        'COMPROVANTE DO COTISTA',
+        92,
+        158,
+        620,
+        '900 38px sans-serif',
+        '#ffffff'
+      );
+
+      // Selo de Situação no topo direito
+      const sit = dados.situacao;
+      desenharCaixaArredondada(ctx, W - 340, 88, 248, 70, 20, sit.bgBadge, sit.bordaBadge);
+      desenharTextoTruncado(
+        ctx,
+        sit.curto,
+        W - 216,
+        134,
+        216,
+        '900 28px sans-serif',
+        sit.corBadge,
+        'center'
+      );
+
+      // Bloco 1: Situação do Pagamento
+      desenharCaixaArredondada(ctx, 88, 232, W - 176, 136, 24, sit.bgBadge, sit.bordaBadge);
+      desenharTextoTruncado(
+        ctx,
+        'SITUAÇÃO DO PAGAMENTO',
+        124,
+        280,
+        W - 248,
+        '800 20px sans-serif',
+        '#cbd5e1'
+      );
+      desenharTextoTruncado(
+        ctx,
+        `${sit.curto} — ${sit.descricao.toUpperCase()}`,
+        124,
+        332,
+        W - 248,
+        '900 32px sans-serif',
+        sit.corBadge
+      );
+
+      // Bloco 2: Nome do Cotista
+      desenharCaixaArredondada(ctx, 88, 398, W - 176, 172, 24, '#020617', '#1e293b');
+      desenharTextoTruncado(
+        ctx,
+        'NOME DO COTISTA',
+        124,
+        448,
+        W - 248,
+        '800 20px sans-serif',
+        '#94a3b8'
+      );
+      desenharTextoTruncado(
+        ctx,
+        dados.nome || 'Cotista',
+        124,
+        504,
+        W - 248,
+        '900 42px sans-serif',
+        '#ffffff'
+      );
+      if (dados.whatsapp) {
+        desenharTextoTruncado(
+          ctx,
+          `WhatsApp: ${dados.whatsapp}`,
+          124,
+          546,
+          W - 248,
+          '700 22px sans-serif',
+          '#38bdf8'
+        );
+      }
+
+      // Bloco 3: Número(s) da(s) Cota(s)
+      desenharCaixaArredondada(ctx, 88, 600, W - 176, 260, 24, '#020617', '#1e293b');
+      desenharTextoTruncado(
+        ctx,
+        `NÚMERO(S) DA(S) COTA(S) (${dados.numerosFmt.length} ${dados.numerosFmt.length === 1 ? 'COTA' : 'COTAS'})`,
+        124,
+        650,
+        W - 248,
+        '800 20px sans-serif',
+        '#94a3b8'
+      );
+
+      const cotasTexto = dados.numerosFmt.map(n => `#${n}`).join(', ') || '—';
+      ctx.save();
+      ctx.font = '900 34px sans-serif';
+      ctx.fillStyle = '#ffffff';
+      const palavras = cotasTexto.split(' ');
+      let linhaAtual = '';
+      let yCota = 706;
+      let linhasUsadas = 0;
+      for (const palavra of palavras) {
+        const teste = linhaAtual ? `${linhaAtual} ${palavra}` : palavra;
+        if (ctx.measureText(teste).width > W - 248 && linhaAtual) {
+          ctx.fillText(linhaAtual, 124, yCota);
+          linhaAtual = palavra;
+          yCota += 44;
+          linhasUsadas += 1;
+          if (linhasUsadas >= 3) break;
+        } else {
+          linhaAtual = teste;
+        }
+      }
+      if (linhaAtual && linhasUsadas < 3) {
+        ctx.fillText(linhaAtual, 124, yCota);
+      }
+      ctx.restore();
+
+      // Bloco 4: Campanha, Valor e Código
+      desenharCaixaArredondada(ctx, 88, 890, W - 176, 224, 24, '#020617', '#1e293b');
+      desenharTextoTruncado(ctx, 'CAMPANHA / PRODUTO:', 124, 938, 300, '700 20px sans-serif', '#94a3b8');
+      desenharTextoTruncado(ctx, dados.produtoTitulo || 'Campanha', W - 124, 938, 560, '800 22px sans-serif', '#f8fafc', 'right');
+
+      desenharTextoTruncado(ctx, 'VALOR TOTAL:', 124, 988, 300, '700 20px sans-serif', '#94a3b8');
+      desenharTextoTruncado(ctx, formatarMoeda(dados.valorTotal), W - 124, 988, 560, '900 28px sans-serif', '#34d399', 'right');
+
+      desenharTextoTruncado(ctx, 'CÓDIGO:', 124, 1038, 300, '700 20px sans-serif', '#94a3b8');
+      desenharTextoTruncado(ctx, dados.codigo, W - 124, 1038, 560, '800 22px monospace', '#38bdf8', 'right');
+
+      desenharTextoTruncado(ctx, 'EMISSÃO:', 124, 1086, 300, '700 20px sans-serif', '#94a3b8');
+      desenharTextoTruncado(ctx, dados.emitidoEm, W - 124, 1086, 560, '700 20px sans-serif', '#cbd5e1', 'right');
+
+      // Rodapé
+      desenharTextoTruncado(
+        ctx,
+        'CotaClick — Comprovante digital gerado no Painel do Operador',
+        W / 2,
+        1182,
+        W - 160,
+        '700 20px sans-serif',
+        '#64748b',
+        'center'
+      );
+    }
+
+    function abrirComprovanteCotista(nome, whatsapp, itens, produtoRef = null) {
+      const prod = produtoRef || produtoAtual;
+      const listaItens = Array.isArray(itens) ? itens : [];
+      const totalProd = Number(prod?.total_numeros || 100);
+      const valorCota = Number(prod?.valor_numero || 0);
+      const numerosFmt = listaItens.map(i => formatarNumeroComTotal(i.numero, totalProd));
+      const valorTotal = listaItens.length * valorCota;
+      const situacao = resolverSituacaoCotista(listaItens);
+      const nomeLimpo = (nome || 'Cotista').trim() || 'Cotista';
+      const whatsLimpo = (whatsapp || '').trim();
+      const codigo = gerarCodigoComprovante(prod?.id, nomeLimpo, numerosFmt);
+      const emitidoEm = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      const operacao = contratanteAtual?.nome_operacao || contratanteAtual?.nome_completo || 'CotaClick';
+      const produtoTitulo = prod?.titulo || 'Campanha';
+
+      const textoResumo = [
+        `✅ *COMPROVANTE DE COTA — ${operacao}*`,
+        `• *Cotista:* ${nomeLimpo}`,
+        whatsLimpo ? `• *WhatsApp:* ${whatsLimpo}` : null,
+        `• *Campanha:* ${produtoTitulo}`,
+        `• *Número(s) da(s) Cota(s):* ${numerosFmt.map(n => `#${n}`).join(', ') || '—'}`,
+        `• *Quantidade:* ${numerosFmt.length} cota(s)`,
+        `• *Valor Total:* ${formatarMoeda(valorTotal)}`,
+        `• *Situação do Pagamento:* ${situacao.curto} (${situacao.descricao})`,
+        `• *Código:* ${codigo}`,
+        `• *Emitido em:* ${emitidoEm}`
+      ].filter(Boolean).join('\n');
+
+      comprovanteAtualObj = {
+        operacao,
+        nome: nomeLimpo,
+        whatsapp: whatsLimpo,
+        foneLimpo: normalizarFoneWhatsApp(whatsLimpo),
+        produtoTitulo,
+        numerosFmt,
+        valorTotal,
+        situacao,
+        codigo,
+        emitidoEm,
+        textoResumo
+      };
+
+      desenharComprovantePNG(comprovanteAtualObj);
+
+      const linhaResumo = document.getElementById('cmp-cotista-resumo-linha');
+      if (linhaResumo) {
+        linhaResumo.innerText = `${nomeLimpo} • ${numerosFmt.map(n => `#${n}`).join(', ')} • ${situacao.curto}`;
+      }
+
+      const txtArea = document.getElementById('cmp-cotista-texto');
+      if (txtArea) {
+        txtArea.value = textoResumo;
+      }
+
+      const btnWhats = document.getElementById('btn-cmp-enviar-whats');
+      if (btnWhats) {
+        btnWhats.disabled = !comprovanteAtualObj.foneLimpo;
+        btnWhats.classList.toggle('opacity-50', !comprovanteAtualObj.foneLimpo);
+        btnWhats.classList.toggle('cursor-not-allowed', !comprovanteAtualObj.foneLimpo);
+      }
+
+      document.getElementById('modal-comprovante-cotista').classList.remove('hidden');
+    }
+
+    function abrirComprovanteReservaGrupo(chaveEncoded) {
+      const chave = decodeURIComponent(chaveEncoded);
+      const grupo = reservasGruposCache.get(chave);
+      if (!grupo) return;
+      abrirComprovanteCotista(grupo.nome, grupo.whatsapp, grupo.itens, produtoAtual);
+    }
+
+    function abrirComprovanteCotistaRecado(index) {
+      const cotista = cotistasRecadosLista[index];
+      if (!cotista || !produtoAtual) return;
+      const itensSimulados = (cotista.numeros || []).map(numStr => ({
+        numero: parseInt(numStr, 10) || numStr,
+        status: cotista.temPago && !cotista.temReservado ? 'pago' : 'reservado'
+      }));
+      abrirComprovanteCotista(cotista.nome, cotista.whatsapp, itensSimulados, produtoAtual);
+    }
+
+    function fecharModalComprovanteCotista() {
+      document.getElementById('modal-comprovante-cotista').classList.add('hidden');
+      comprovanteAtualObj = null;
+    }
+
+    function baixarComprovantePNG() {
+      const canvas = document.getElementById('canvas-comprovante-cotista');
+      if (!canvas || !comprovanteAtualObj) return;
+
+      const slugCotista = String(comprovanteAtualObj.nome || 'cotista')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'cotista';
+
+      const link = document.createElement('a');
+      link.download = `comprovante-${slugCotista}-${comprovanteAtualObj.codigo.toLowerCase()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function copiarTextoComprovanteCotista() {
+      const txt = document.getElementById('cmp-cotista-texto')?.value || '';
+      if (!txt) return;
+      navigator.clipboard?.writeText(txt).then(
+        () => alert('Comprovante copiado!'),
+        () => alert('Não foi possível copiar automaticamente.')
+      );
+    }
+
+    function enviarComprovanteCotistaWhatsApp() {
+      if (!comprovanteAtualObj) return;
+      if (!comprovanteAtualObj.foneLimpo) {
+        return alert('Este cotista não possui número de WhatsApp válido.');
+      }
+      const url = `https://api.whatsapp.com/send?phone=${comprovanteAtualObj.foneLimpo}&text=${encodeURIComponent(comprovanteAtualObj.textoResumo)}`;
+      window.open(url, '_blank');
+    }
 
     function obterWhatsAppMasterAdminBruto() {
       const candidatos = [
@@ -2656,9 +3071,14 @@
               <div class="text-slate-400">Cotas: <span class="text-emerald-300 font-semibold">${cotista.numeros.map(n => `#${n}`).join(', ')}</span> • ${statusLabel}</div>
             </div>
           </label>
-          <button type="button" onclick="enviarRecadoIndividualCotista(${idx})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold shrink-0">
-            Enviar WhatsApp
-          </button>
+          <div class="flex flex-wrap gap-1.5 shrink-0">
+            <button type="button" onclick="abrirComprovanteCotistaRecado(${idx})" class="bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 px-2.5 py-1 rounded font-bold">
+              Comprovante PNG
+            </button>
+            <button type="button" onclick="enviarRecadoIndividualCotista(${idx})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold">
+              Enviar WhatsApp
+            </button>
+          </div>
         `;
         box.appendChild(row);
       });
@@ -3313,6 +3733,7 @@
 
       if (error) return console.error(error);
       container.innerHTML = '';
+      reservasGruposCache.clear();
 
       if (!data || data.length === 0) {
         container.innerHTML = '<p class="text-xs text-slate-400">Nenhuma reserva ou pagamento neste produto.</p>';
@@ -3328,7 +3749,8 @@
         grupos.get(chave).itens.push(item);
       });
 
-      grupos.forEach(grupo => {
+      grupos.forEach((grupo, chave) => {
+        reservasGruposCache.set(chave, grupo);
         const idsReservados = grupo.itens.filter(i => i.status === 'reservado').map(i => i.id);
         const idsTodos = grupo.itens.map(i => i.id);
         const valorGrupo = (grupo.itens.length * Number(produtoAtual.valor_numero)).toFixed(2).replace('.', ',');
@@ -3348,10 +3770,11 @@
               <span class="text-xs text-slate-400 ml-2">${grupo.whatsapp}</span>
               <span class="text-xs text-emerald-400 font-semibold ml-2">(${grupo.itens.length} cota(s) • R$ ${valorGrupo})</span>
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="abrirComprovanteReservaGrupo('${encodeURIComponent(chave)}')" class="bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 px-2.5 py-1 rounded text-xs font-bold">Comprovante PNG</button>
               ${idsReservados.length > 0
                 ? `<button data-ids="${idsReservados.join(',')}" onclick="confirmarLote(this.dataset.ids)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded text-xs font-bold">Confirmar Pix (${idsReservados.length})</button>`
-                : `<span class="text-xs text-emerald-400 font-semibold">Tudo Pago</span>`
+                : `<span class="text-xs text-emerald-400 font-semibold self-center">Tudo Pago</span>`
               }
               <button data-ids="${idsTodos.join(',')}" onclick="liberarLote(this.dataset.ids)" class="bg-slate-800 hover:bg-red-600 text-white px-2.5 py-1 rounded text-xs border border-slate-700">Liberar Todos</button>
             </div>
