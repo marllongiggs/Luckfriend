@@ -38,13 +38,13 @@
           </span>
           <h1 class="text-xl font-bold text-white tracking-tight">Painel do Operador Contratante</h1>
         </div>
-        <p id="subtitulo-topo-operador" class="text-[11px] text-slate-400 mt-0.5">Campanhas de 30, 60 ou 90 dias a partir do lançamento, prorrogações e alerta de 24h</p>
+        <p id="subtitulo-topo-operador" class="text-[11px] text-slate-400 mt-0.5">Campanhas de 30, 60 ou 90 dias a partir do lançamento, prorrogações (+15 / +30) e alerta de 24h</p>
       </div>
       <div class="flex items-center gap-2">
         <a id="link-vitrine-contratante" href="https://cotaclick.vercel.app/" target="_blank" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg text-white font-semibold">
           Ver Link da Vitrine
         </a>
-        <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold">
+        <button id="btn-sair" type="button" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold">
           Sair
         </button>
       </div>
@@ -55,10 +55,10 @@
     <!-- Acesso: Login, Cadastro, Recuperação de Senha e Confirmação de E-mail -->
     <div id="tela-acesso" class="max-w-xl mx-auto mt-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl no-print space-y-5">
       <div class="flex gap-2 border-b border-slate-800 pb-3">
-        <button id="tab-login" onclick="alternarModoAcesso('login')" class="bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-bold">
+        <button id="tab-login" type="button" onclick="alternarModoAcesso('login')" class="bg-emerald-500 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-bold">
           Já Tenho Conta (Login)
         </button>
-        <button id="tab-cadastro" onclick="alternarModoAcesso('cadastro')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold border border-slate-700">
+        <button id="tab-cadastro" type="button" onclick="alternarModoAcesso('cadastro')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-bold border border-slate-700">
           Solicitar Serviço (Cadastro)
         </button>
       </div>
@@ -254,10 +254,10 @@
             <p id="desc-status-conta" class="text-xs text-slate-300 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btn-pix-adesao-inicial" onclick="abrirModalPixServico('adesao')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+            <button id="btn-pix-adesao-inicial" type="button" onclick="abrirModalPixServico('adesao')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
               Pix Adesão Inicial
             </button>
-            <button id="btn-taxa-novo-lancamento" onclick="abrirModalPixServico('novo_lancamento')" class="hidden bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+            <button id="btn-taxa-novo-lancamento" type="button" onclick="abrirModalPixServico('novo_lancamento')" class="hidden bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
               Planos / Prorrogar Campanha
             </button>
             <button id="btn-sincronizar-tabela-op" type="button" onclick="sincronizarTabelaForcada()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold px-3 py-2 rounded-lg text-xs">
@@ -326,7 +326,7 @@
             <span class="text-slate-400 block">Link exclusivo da sua vitrine CotaClick (visível ao público após autorização):</span>
             <span id="texto-link-vitrine" class="font-bold text-emerald-400 break-all"></span>
           </div>
-          <button onclick="copiarLinkVitrine()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+          <button type="button" onclick="copiarLinkVitrine()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
             Copiar Link
           </button>
         </div>
@@ -348,22 +348,22 @@
 
         <div class="flex flex-wrap justify-between items-center gap-3">
           <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
-            <button id="aba-pix" onclick="alternarAbaOperador('pix')" class="min-h-[40px] bg-emerald-500 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-extrabold ring-2 ring-emerald-300/60 shadow-md shadow-emerald-950/60 transition flex items-center justify-center gap-1.5">
+            <button id="aba-pix" type="button" onclick="alternarAbaOperador('pix')" class="min-h-[40px] bg-emerald-500 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-extrabold ring-2 ring-emerald-300/60 shadow-md shadow-emerald-950/60 transition flex items-center justify-center gap-1.5">
               <span>●</span><span>Minha Conta Pix</span>
             </button>
-            <button id="aba-cadastrar-produto" onclick="alternarAbaOperador('cadastrar_produto')" class="min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <button id="aba-cadastrar-produto" type="button" onclick="alternarAbaOperador('cadastrar_produto')" class="min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
               <span>Produtos Cadastrados</span>
             </button>
-            <button id="aba-produtos-publicados" onclick="alternarAbaOperador('produtos_publicados')" class="min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <button id="aba-produtos-publicados" type="button" onclick="alternarAbaOperador('produtos_publicados')" class="min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
               <span>Produtos Publicados</span>
             </button>
-            <button id="aba-pagamentos" onclick="alternarAbaOperador('pagamentos')" class="min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <button id="aba-pagamentos" type="button" onclick="alternarAbaOperador('pagamentos')" class="min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
               <span>Pagamentos</span>
             </button>
-            <button id="aba-comunicacao" onclick="alternarAbaOperador('comunicacao')" class="min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <button id="aba-comunicacao" type="button" onclick="alternarAbaOperador('comunicacao')" class="min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
               <span>Comunicação / Cotistas</span>
             </button>
-            <button id="aba-relatorios" onclick="alternarAbaOperador('relatorios')" class="min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <button id="aba-relatorios" type="button" onclick="alternarAbaOperador('relatorios')" class="min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
               <span>Relatórios (PDF)</span>
             </button>
           </div>
@@ -441,7 +441,7 @@
             </div>
           </div>
 
-          <button id="btn-salvar-pix" onclick="salvarConfiguracaoContratante()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold">
+          <button id="btn-salvar-pix" type="button" onclick="salvarConfiguracaoContratante()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold">
             Salvar Meu Pix e Vitrine
           </button>
         </div>
@@ -495,7 +495,7 @@
             <textarea id="new-msg-encerramento" rows="2" placeholder="Ex: Campanha encerrada! O resultado será divulgado hoje às 20h no Instagram..." class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white"></textarea>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button id="btn-criar-produto" onclick="criarProduto()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-xs font-bold">
+            <button id="btn-criar-produto" type="button" onclick="criarProduto()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-xs font-bold">
               Salvar Produto / Campanha
             </button>
             <button type="button" onclick="alternarAbaOperador('produtos_publicados')" class="text-xs text-emerald-400 hover:text-emerald-300 underline font-semibold">
@@ -517,7 +517,7 @@
               <button type="button" onclick="alternarAbaOperador('cadastrar_produto')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
                 + Novo Produto
               </button>
-              <button onclick="carregarProdutos()" class="text-xs text-emerald-400 underline">Atualizar</button>
+              <button type="button" onclick="carregarProdutos()" class="text-xs text-emerald-400 underline">Atualizar</button>
             </div>
           </div>
           <div id="lista-produtos-admin" class="space-y-2.5 max-h-[30rem] overflow-y-auto pr-1"></div>
@@ -585,7 +585,7 @@
               <h3 class="font-bold text-sm text-slate-200">Reservas e Pagamentos por Cliente</h3>
               <p class="text-[11px] text-slate-400">Confirme pagamentos Pix, emita comprovante PNG ou libere cotas do produto selecionado no foco</p>
             </div>
-            <button onclick="carregarReservasAdmin()" class="text-xs text-emerald-400 underline">Atualizar Lista</button>
+            <button type="button" onclick="carregarReservasAdmin()" class="text-xs text-emerald-400 underline">Atualizar Lista</button>
           </div>
           <div id="lista-reservas-admin" class="space-y-3 max-h-[30rem] overflow-y-auto pr-1"></div>
         </div>
@@ -599,7 +599,7 @@
               <h3 class="font-bold text-sm text-emerald-400">Recados aos Cotistas (WhatsApp)</h3>
               <p class="text-[11px] text-slate-400">Envie avisos, comprovantes ou recados do produto em foco para todos os cotistas ou apenas para os selecionados</p>
             </div>
-            <button onclick="carregarCotistasRecados()" class="text-xs text-emerald-400 underline">Atualizar Cotistas</button>
+            <button type="button" onclick="carregarCotistasRecados()" class="text-xs text-emerald-400 underline">Atualizar Cotistas</button>
           </div>
 
           <div>
@@ -642,8 +642,8 @@
             <p id="rel-subtitulo" class="text-xs text-slate-400 mt-0.5">Gerado em —</p>
           </div>
           <div class="flex flex-wrap gap-2 no-print">
-            <button onclick="gerarRelatorioCompleto()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold">Atualizar Relatório</button>
-            <button onclick="exportarRelatorioPDF()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-extrabold">Exportar PDF</button>
+            <button type="button" onclick="gerarRelatorioCompleto()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold">Atualizar Relatório</button>
+            <button type="button" onclick="exportarRelatorioPDF()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-extrabold">Exportar PDF</button>
           </div>
         </div>
 
@@ -1171,6 +1171,22 @@
       }
     }
 
+    function lerConfigLocalEspelhada() {
+      try {
+        const rawCfg = localStorage.getItem('cotaclick_config_plataforma');
+        const rawTab = localStorage.getItem('cotaclick_tabela_valores_v1');
+        const objCfg = rawCfg ? JSON.parse(rawCfg) : {};
+        const objTab = rawTab ? JSON.parse(rawTab) : {};
+        const combinado = {
+          ...(objCfg && typeof objCfg === 'object' ? objCfg : {}),
+          ...(objTab && typeof objTab === 'object' ? objTab : {})
+        };
+        return Object.keys(combinado).length > 0 ? combinado : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
     async function sincronizarTabelaForcada() {
       await carregarConfigPlataforma();
       const tab = obterTabelaPrecosPlataforma();
@@ -1234,8 +1250,9 @@
 
     function enriquecerProdutoComPrazo(p) {
       const tab = obterTabelaPrecosPlataforma();
-      const meta = lerMetaCampanhas()[p.id] || {};
-      const pacoteDias = Number(p.pacote_dias || meta.pacote_dias || 30);
+      const metaMapa = lerMetaCampanhas();
+      const meta = metaMapa[p.id] || {};
+      const pacoteDias = Number(p.pacote_dias || meta.pacote_dias || metaMapa._pacote_proximo_lancamento || 30);
       const diasProrrogados = Number(p.dias_prorrogados || meta.dias_prorrogados || 0);
       const valorPacote = Number(p.valor_pacote || meta.valor_pacote || tab.pacotes[pacoteDias]?.valor || tab.campanha30);
 
@@ -1858,6 +1875,8 @@
       const opt = opcaoModalServicoAtual;
       const valorTaxa = Number(opt?.valor ?? tab.campanha30);
       const descricaoOpcao = montarDescricaoOpcaoServico(opt);
+      const prazoDiasNum = Number(opt?.dias || 30);
+      const tipoAcaoStr = opt?.modo || 'campanha';
 
       const novaSolicitacao = {
         id: `sol-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -1867,8 +1886,9 @@
         contratante_whatsapp: contratanteAtual.whatsapp_operador || contratanteAtual.telefone || '',
         contratante_slug: contratanteAtual.slug || '',
         produto_id: opt?.produtoId || null,
-        tipo_acao: opt?.modo || 'campanha',
-        prazo_dias: opt?.dias || 30,
+        tipo_acao: tipoAcaoStr,
+        prazo_dias: prazoDiasNum,
+        pacote_dias: prazoDiasNum,
         descricao_opcao: descricaoOpcao,
         valor_taxa: valorTaxa,
         status: 'pendente',
@@ -1892,7 +1912,14 @@
           .maybeSingle();
 
         if (!error && data) {
-          salvaNoBanco = { ...data, descricao_opcao: descricaoOpcao, prazo_dias: opt?.dias || 30, produto_id: opt?.produtoId || null };
+          salvaNoBanco = {
+            ...data,
+            descricao_opcao: descricaoOpcao,
+            prazo_dias: prazoDiasNum,
+            pacote_dias: prazoDiasNum,
+            tipo_acao: tipoAcaoStr,
+            produto_id: opt?.produtoId || null
+          };
         }
       } catch (_) {}
 
@@ -2291,6 +2318,25 @@
       }
     });
 
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'cotaclick_tabela_valores_v1' || ev.key === 'cotaclick_config_plataforma') {
+        const espelho = lerConfigLocalEspelhada();
+        if (espelho) {
+          configPlataforma = { ...(configPlataforma || {}), ...espelho };
+          sincronizarValoresTabelaNaInterface();
+          atualizarResumoAbaPagamentosServico();
+        }
+      }
+    });
+
+    window.addEventListener('cotaclick:config-atualizada', (ev) => {
+      if (ev?.detail && typeof ev.detail === 'object') {
+        configPlataforma = { ...(configPlataforma || {}), ...ev.detail };
+        sincronizarValoresTabelaNaInterface();
+        atualizarResumoAbaPagamentosServico();
+      }
+    });
+
     window.onload = async () => {
       await carregarConfigPlataforma();
       atualizarPreviaPrazoNovoProduto();
@@ -2472,6 +2518,7 @@
     }
 
     async function carregarConfigPlataforma() {
+      const espelhoLocal = lerConfigLocalEspelhada();
       const { data } = await sb
         .from('config_plataforma')
         .select('*')
@@ -2484,6 +2531,7 @@
         pix_chave: '',
         pix_recebedor: '',
         pix_cidade: 'CAMPO GRANDE',
+        ...(espelhoLocal || {}),
         ...(data || {})
       };
 
@@ -3720,15 +3768,15 @@
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">
-            <button onclick="compartilharCotaWhatsApp('${p.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-2.5 py-1 rounded font-extrabold">WhatsApp Cota</button>
-            <button onclick="abrirDivulgacaoInstagram('${p.id}')" class="bg-pink-600 hover:bg-pink-500 text-white px-2.5 py-1 rounded font-bold">Instagram</button>
-            <button onclick="abrirModalEditar('${p.id}')" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded font-bold">${isRascunho ? 'Editar' : 'Prazo / Fotos'}</button>
+            <button type="button" onclick="compartilharCotaWhatsApp('${p.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-2.5 py-1 rounded font-extrabold">WhatsApp Cota</button>
+            <button type="button" onclick="abrirDivulgacaoInstagram('${p.id}')" class="bg-pink-600 hover:bg-pink-500 text-white px-2.5 py-1 rounded font-bold">Instagram</button>
+            <button type="button" onclick="abrirModalEditar('${p.id}')" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded font-bold">${isRascunho ? 'Editar' : 'Prazo / Fotos'}</button>
             ${!isRascunho
-              ? `<button onclick="abrirModalProrrogacaoCampanha('${p.id}', 15)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1 rounded font-extrabold">+15d (${formatarValorCurtoSemZero(tab.prorrog15)})</button>
-                 <button onclick="abrirModalProrrogacaoCampanha('${p.id}', 30)" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-2.5 py-1 rounded font-extrabold">+30d (${formatarValorCurtoSemZero(tab.prorrog30)})</button>`
-              : `<button onclick="alterarStatusProduto('${p.id}', 'ativo')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold">Lançar (${p.pacote_dias}d)</button>`
+              ? `<button type="button" onclick="abrirModalProrrogacaoCampanha('${p.id}', 15)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1 rounded font-extrabold">+15d (${formatarValorCurtoSemZero(tab.prorrog15)})</button>
+                 <button type="button" onclick="abrirModalProrrogacaoCampanha('${p.id}', 30)" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-2.5 py-1 rounded font-extrabold">+30d (${formatarValorCurtoSemZero(tab.prorrog30)})</button>`
+              : `<button type="button" onclick="alterarStatusProduto('${p.id}', 'ativo')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold">Lançar (${p.pacote_dias}d)</button>`
             }
-            ${isRascunho ? `<button onclick="excluirProduto('${p.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded font-bold">Excluir</button>` : ''}
+            ${isRascunho ? `<button type="button" onclick="excluirProduto('${p.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded font-bold">Excluir</button>` : ''}
           </div>
         `;
         container.appendChild(row);
@@ -4014,12 +4062,12 @@
               <span class="text-xs text-emerald-400 font-semibold ml-2">(${grupo.itens.length} cota(s) • R$ ${valorGrupo})</span>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="abrirComprovanteReservaGrupo('${encodeURIComponent(chave)}')" class="bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 px-2.5 py-1 rounded text-xs font-bold">Comprovante PNG</button>
+              <button type="button" onclick="abrirComprovanteReservaGrupo('${encodeURIComponent(chave)}')" class="bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 px-2.5 py-1 rounded text-xs font-bold">Comprovante PNG</button>
               ${idsReservados.length > 0
-                ? `<button data-ids="${idsReservados.join(',')}" onclick="confirmarLote(this.dataset.ids)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded text-xs font-bold">Confirmar Pix (${idsReservados.length})</button>`
+                ? `<button type="button" data-ids="${idsReservados.join(',')}" onclick="confirmarLote(this.dataset.ids)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded text-xs font-bold">Confirmar Pix (${idsReservados.length})</button>`
                 : `<span class="text-xs text-emerald-400 font-semibold self-center">Tudo Pago</span>`
               }
-              <button data-ids="${idsTodos.join(',')}" onclick="liberarLote(this.dataset.ids)" class="bg-slate-800 hover:bg-red-600 text-white px-2.5 py-1 rounded text-xs border border-slate-700">Liberar Todos</button>
+              <button type="button" data-ids="${idsTodos.join(',')}" onclick="liberarLote(this.dataset.ids)" class="bg-slate-800 hover:bg-red-600 text-white px-2.5 py-1 rounded text-xs border border-slate-700">Liberar Todos</button>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">${badgesHtml}</div>
