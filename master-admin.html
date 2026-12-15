@@ -36,11 +36,11 @@
           </span>
           <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight truncate">Controle Geral — CotaClick</h1>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Contratação por pacote de dias, prorrogações (+15 / +30), cortesias e gestão de campanhas</p>
+        <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Contratação por pacote de dias (30 / 60 / 90), prorrogações (+15 / +30), cortesias e gestão de campanhas</p>
       </div>
       <div class="flex items-center justify-between sm:justify-end gap-2">
         <span id="master-usuario-badge" class="hidden text-[11px] text-slate-300 bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-lg truncate max-w-[210px]"></span>
-        <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold shrink-0">
+        <button id="btn-sair" type="button" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold shrink-0">
           Sair
         </button>
       </div>
@@ -149,7 +149,7 @@
       <p class="text-xs text-slate-400">Entre com as credenciais administrativas da plataforma CotaClick.</p>
       <input id="master-email" type="email" placeholder="E-mail do administrador" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
       <input id="master-pass" type="password" placeholder="Senha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
-      <button id="btn-login-master" onclick="fazerLoginMaster()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
+      <button id="btn-login-master" type="button" onclick="fazerLoginMaster()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
         Entrar no Master Admin
       </button>
       <div id="master-login-erro" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2.5"></div>
@@ -161,17 +161,17 @@
       <!-- Navegação de Abas -->
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 no-print">
         <div class="flex flex-wrap gap-2">
-          <button id="tab-master-operacao" onclick="alternarAbaMaster('operacao')" class="bg-amber-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold">
+          <button id="tab-master-operacao" type="button" onclick="alternarAbaMaster('operacao')" class="bg-amber-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold">
             Solicitações, Campanhas e Pacotes
           </button>
-          <button id="tab-master-contratantes" onclick="alternarAbaMaster('contratantes')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold">
+          <button id="tab-master-contratantes" type="button" onclick="alternarAbaMaster('contratantes')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold">
             Contratantes Cadastrados
           </button>
-          <button id="tab-master-relatorios" onclick="alternarAbaMaster('relatorios')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold">
+          <button id="tab-master-relatorios" type="button" onclick="alternarAbaMaster('relatorios')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold">
             Relatório Geral
           </button>
         </div>
-        <button onclick="atualizarTudoMaster()" class="text-xs text-emerald-400 underline">Atualizar Dados</button>
+        <button type="button" onclick="atualizarTudoMaster()" class="text-xs text-emerald-400 underline">Atualizar Dados</button>
       </div>
 
       <!-- ABA OPERAÇÃO -->
@@ -182,7 +182,7 @@
           <button type="button" onclick="irParaSecao('secao-solicitacoes-lanc')" class="text-left bg-slate-900 hover:border-amber-400/60 border border-amber-500/30 rounded-2xl p-4 transition">
             <span class="text-[11px] text-amber-400 uppercase font-bold block">Solicitações (Novos)</span>
             <span id="kpi-sol-pendentes" class="text-2xl font-extrabold text-white mt-1 block">0</span>
-            <span id="kpi-taxa-lanc-atual" class="text-[11px] text-slate-400 mt-0.5 block">30d: R$ 0,00 • 60d: R$ 0,00</span>
+            <span id="kpi-taxa-lanc-atual" class="text-[11px] text-slate-400 mt-0.5 block">30d: R$ 0,00 • 60d: R$ 0,00 • 90d: R$ 0,00</span>
           </button>
           <button type="button" onclick="irParaSecao('secao-solicitacoes-prorrog')" class="text-left bg-slate-900 hover:border-sky-400/60 border border-sky-500/30 rounded-2xl p-4 transition">
             <span class="text-[11px] text-sky-400 uppercase font-bold block">Solicitações (Prorrogação)</span>
@@ -206,7 +206,7 @@
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
               <h2 class="text-base font-bold text-amber-400">Solicitações — Novo Lançamento (Pacote de Dias)</h2>
-              <p class="text-[11px] text-slate-400">Avalie solicitações de novas campanhas conforme o pacote de dias (30 ou 60 dias) e libere +1 anúncio.</p>
+              <p class="text-[11px] text-slate-400">Avalie solicitações de novas campanhas conforme o pacote de dias (30, 60 ou 90 dias) e libere +1 anúncio.</p>
             </div>
             <div class="flex items-center gap-2">
               <select id="filtro-status-solicitacao" onchange="renderizarSolicitacoesMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
@@ -215,7 +215,7 @@
                 <option value="aprovado">Aprovadas</option>
                 <option value="recusado">Recusadas</option>
               </select>
-              <button onclick="carregarSolicitacoesMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
+              <button type="button" onclick="carregarSolicitacoesMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
             </div>
           </div>
           <div id="lista-solicitacoes-master" class="space-y-2.5"></div>
@@ -235,7 +235,7 @@
                 <option value="aprovado">Aprovadas</option>
                 <option value="recusado">Recusadas</option>
               </select>
-              <button onclick="carregarProrrogacoesMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
+              <button type="button" onclick="carregarProrrogacoesMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
             </div>
           </div>
           <div id="lista-prorrogacoes-master" class="space-y-2.5"></div>
@@ -246,7 +246,7 @@
           <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 border-b border-slate-800/80 pb-3">
             <div>
               <h2 class="text-base font-bold text-emerald-400">Tabela de Pacotes, Prorrogações, Chave Pix e WhatsApp</h2>
-              <p class="text-[11px] text-slate-400 mt-0.5">Define valores para 30 dias, 60 dias, Prorrogação +15 e Prorrogação+30</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Define valores para 30 dias, 60 dias, 90 dias, Prorrogação +15 e Prorrogação +30 (reflete no painel do contratante)</p>
             </div>
             <span id="badge-whats-master-salvo" class="self-start sm:self-auto text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-950 text-emerald-400 border border-emerald-500/20">
               WhatsApp: não configurado
@@ -275,13 +275,19 @@
                   </td>
                 </tr>
                 <tr>
+                  <td class="py-2.5 px-3.5 font-semibold text-amber-300">90 dias</td>
+                  <td class="py-2 px-3.5 text-right">
+                    <input id="cfg-valor-90-dias" type="text" inputmode="decimal" placeholder="0.00" oninput="atualizarKPIs()" class="w-32 ml-auto bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-lg px-2.5 py-1.5 text-xs text-white text-right outline-none">
+                  </td>
+                </tr>
+                <tr>
                   <td class="py-2.5 px-3.5 font-semibold text-sky-300">Prorrogação +15</td>
                   <td class="py-2 px-3.5 text-right">
                     <input id="cfg-valor-prorrog-15" type="text" inputmode="decimal" placeholder="0.00" oninput="atualizarKPIs()" class="w-32 ml-auto bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-white text-right outline-none">
                   </td>
                 </tr>
                 <tr>
-                  <td class="py-2.5 px-3.5 font-semibold text-sky-300">Prorrogação+30</td>
+                  <td class="py-2.5 px-3.5 font-semibold text-sky-300">Prorrogação +30</td>
                   <td class="py-2 px-3.5 text-right">
                     <input id="cfg-valor-prorrog-30" type="text" inputmode="decimal" placeholder="0.00" oninput="atualizarKPIs()" class="w-32 ml-auto bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-white text-right outline-none">
                   </td>
@@ -313,12 +319,12 @@
 
             <div class="sm:col-span-2">
               <label class="block text-[11px] font-semibold text-slate-300 mb-1">Descrição do Serviço / Pacotes</label>
-              <input id="cfg-desc-servico" type="text" placeholder="Ex: Pacotes de 30 e 60 dias; prorrogações +15 e +30" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-sm text-white outline-none">
+              <input id="cfg-desc-servico" type="text" placeholder="Ex: Pacotes de 30, 60 e 90 dias; prorrogações +15 e +30" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-sm text-white outline-none">
             </div>
           </div>
 
           <div class="pt-1">
-            <button id="btn-salvar-config-master" onclick="salvarConfigMaster()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs transition">
+            <button id="btn-salvar-config-master" type="button" onclick="salvarConfigMaster()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs transition">
               Salvar Configurações da Plataforma
             </button>
           </div>
@@ -340,7 +346,7 @@
                 <option value="rascunho">Rascunhos</option>
                 <option value="concluido">Concluídos</option>
               </select>
-              <button onclick="carregarProdutosMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
+              <button type="button" onclick="carregarProdutosMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
             </div>
           </div>
           <div id="lista-produtos-master" class="space-y-2.5"></div>
@@ -357,7 +363,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="busca-contratante-master" type="text" oninput="renderizarContratantes()" placeholder="Buscar nome, e-mail, slug ou WhatsApp..." class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs w-60">
-            <button onclick="carregarContratantes()" class="text-xs text-emerald-400 underline">Atualizar</button>
+            <button type="button" onclick="carregarContratantes()" class="text-xs text-emerald-400 underline">Atualizar</button>
           </div>
         </div>
         <div id="lista-contratantes-master" class="space-y-2"></div>
@@ -371,10 +377,10 @@
             <p id="rel-master-subtitulo" class="text-xs text-slate-400 mt-0.5">Gerado em —</p>
           </div>
           <div class="flex flex-wrap gap-2 no-print">
-            <button onclick="renderizarRelatorioMaster()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold">
+            <button type="button" onclick="renderizarRelatorioMaster()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold">
               Atualizar Relatório
             </button>
-            <button onclick="window.print()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-extrabold">
+            <button type="button" onclick="window.print()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-extrabold">
               Exportar / Imprimir PDF
             </button>
           </div>
@@ -414,7 +420,7 @@
           </div>
           <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
             <span class="text-[11px] text-slate-400 uppercase font-bold block">Tabela Vigente</span>
-            <span id="rel-kpi-taxas-vigentes" class="text-xs font-extrabold text-white mt-1.5 block">30d: R$ 0,00 • 60d: R$ 0,00</span>
+            <span id="rel-kpi-taxas-vigentes" class="text-[11px] font-extrabold text-white mt-1.5 block">30d: R$ 0,00 • 60d: R$ 0,00 • 90d: R$ 0,00</span>
             <span id="rel-kpi-taxa-extra-vigente" class="text-[11px] text-sky-300 mt-0.5 block">+15: R$ 0,00 • +30: R$ 0,00</span>
           </div>
         </div>
@@ -479,9 +485,35 @@
       return {
         valor30Dias: Math.max(0, parseDecimalBR(document.getElementById('cfg-valor-30-dias')?.value ?? '0')),
         valor60Dias: Math.max(0, parseDecimalBR(document.getElementById('cfg-valor-60-dias')?.value ?? '0')),
+        valor90Dias: Math.max(0, parseDecimalBR(document.getElementById('cfg-valor-90-dias')?.value ?? '0')),
         valorProrrog15: Math.max(0, parseDecimalBR(document.getElementById('cfg-valor-prorrog-15')?.value ?? '0')),
         valorProrrog30: Math.max(0, parseDecimalBR(document.getElementById('cfg-valor-prorrog-30')?.value ?? '0'))
       };
+    }
+
+    function sincronizarConfigParaOperador(cfgObj) {
+      const payload = {
+        ...cfgObj,
+        pacote_30_dias: cfgObj.valor_30_dias,
+        pacote_60_dias: cfgObj.valor_60_dias,
+        pacote_90_dias: cfgObj.valor_90_dias,
+        prorrogacao_15: cfgObj.valor_prorrogacao_15,
+        prorrogacao_30: cfgObj.valor_prorrogacao_30,
+        atualizado_em: new Date().toISOString()
+      };
+
+      try {
+        localStorage.setItem('cotaclick_config_plataforma', JSON.stringify(payload));
+        localStorage.setItem('cotaclick_tabela_valores_v1', JSON.stringify({
+          valor_30_dias: cfgObj.valor_30_dias,
+          valor_60_dias: cfgObj.valor_60_dias,
+          valor_90_dias: cfgObj.valor_90_dias,
+          valor_prorrogacao_15: cfgObj.valor_prorrogacao_15,
+          valor_prorrogacao_30: cfgObj.valor_prorrogacao_30,
+          atualizado_em: payload.atualizado_em
+        }));
+        window.dispatchEvent(new CustomEvent('cotaclick:config-atualizada', { detail: payload }));
+      } catch (_) {}
     }
 
     function lerMetaCampanhasMaster(contratanteId) {
@@ -762,7 +794,7 @@
       const qtdAnuncios = todosProdutosMaster.length;
       const ativos = todosProdutosMaster.filter(p => p.status === 'ativo').length;
       const totalCortesias = contratantes.reduce((acc, c) => acc + obterCortesiasContratante(c), 0);
-      const { valor30Dias, valor60Dias, valorProrrog15, valorProrrog30 } = obterTabelaValoresAtuais();
+      const { valor30Dias, valor60Dias, valor90Dias, valorProrrog15, valorProrrog30 } = obterTabelaValoresAtuais();
 
       const elPend = document.getElementById('kpi-sol-pendentes');
       const elTaxa = document.getElementById('kpi-taxa-lanc-atual');
@@ -775,7 +807,7 @@
       const elSubAn = document.getElementById('subtitulo-qtd-anuncios');
 
       if (elPend) elPend.innerText = pendentes;
-      if (elTaxa) elTaxa.innerText = `30d: ${formatarMoeda(valor30Dias)} • 60d: ${formatarMoeda(valor60Dias)}`;
+      if (elTaxa) elTaxa.innerText = `30d: ${formatarMoeda(valor30Dias)} • 60d: ${formatarMoeda(valor60Dias)} • 90d: ${formatarMoeda(valor90Dias)}`;
       if (elProrrog) elProrrog.innerText = prorrogPend;
       if (elPacote) elPacote.innerText = `+15: ${formatarMoeda(valorProrrog15)} • +30: ${formatarMoeda(valorProrrog30)}`;
       if (elQtdAn) elQtdAn.innerText = qtdAnuncios;
@@ -788,7 +820,7 @@
     function renderizarRelatorioMaster() {
       const busca = (document.getElementById('rel-master-busca')?.value || '').trim().toLowerCase();
       const statusFiltro = document.getElementById('rel-master-status')?.value || 'todos';
-      const { valor30Dias, valor60Dias, valorProrrog15, valorProrrog30 } = obterTabelaValoresAtuais();
+      const { valor30Dias, valor60Dias, valor90Dias, valorProrrog15, valorProrrog30 } = obterTabelaValoresAtuais();
 
       const produtosPorContratante = new Map();
       todosProdutosMaster.forEach(p => {
@@ -842,7 +874,7 @@
       document.getElementById('rel-kpi-detalhe-anuncios').innerText = `${totalPublicados} publicados • ${totalRascunhos} rascunhos`;
       document.getElementById('rel-kpi-total-arrecadado').innerText = String(somaExtrasContabilizados);
       document.getElementById('rel-kpi-breakdown-arrecadado').innerText = `Cortesias fora do relatório: ${somaCortesiasFora}`;
-      document.getElementById('rel-kpi-taxas-vigentes').innerText = `30d: ${formatarMoeda(valor30Dias)} • 60d: ${formatarMoeda(valor60Dias)}`;
+      document.getElementById('rel-kpi-taxas-vigentes').innerText = `30d: ${formatarMoeda(valor30Dias)} • 60d: ${formatarMoeda(valor60Dias)} • 90d: ${formatarMoeda(valor90Dias)}`;
       document.getElementById('rel-kpi-taxa-extra-vigente').innerText = `+15: ${formatarMoeda(valorProrrog15)} • +30: ${formatarMoeda(valorProrrog30)}`;
 
       const tbody = document.getElementById('rel-master-tbody');
@@ -1079,13 +1111,20 @@
       atualizarKPIs();
     }
 
+    function obterValorPacotePorDias(dias, tabela) {
+      const d = Number(dias || 30);
+      if (d >= 90) return tabela.valor90Dias;
+      if (d >= 60) return tabela.valor60Dias;
+      return tabela.valor30Dias;
+    }
+
     function renderizarSolicitacoesMaster() {
       const box = document.getElementById('lista-solicitacoes-master');
       const filtro = document.getElementById('filtro-status-solicitacao')?.value || 'pendente';
       if (!box) return;
       box.innerHTML = '';
 
-      const { valor30Dias, valor60Dias } = obterTabelaValoresAtuais();
+      const tabela = obterTabelaValoresAtuais();
       const mapaContr = new Map(contratantes.map(c => [String(c.id), c]));
       const lista = solicitacoesMaster.filter(s => {
         const st = String(s.status || 'pendente').toLowerCase();
@@ -1106,7 +1145,7 @@
         const whatsContr = s.contratante_whatsapp || contr?.whatsapp_operador || contr?.telefone || 'Sem WhatsApp';
         const extrasAtuais = Number(contr?.lancamentos_extras_liberados || 0);
         const pacoteDias = Number(s.pacote_dias || s.dias || 30);
-        const valorTabela = pacoteDias === 60 ? valor60Dias : valor30Dias;
+        const valorTabela = obterValorPacotePorDias(pacoteDias, tabela);
         const valorExibido = (s.valor_taxa !== undefined && s.valor_taxa !== null) ? Number(s.valor_taxa) : valorTabela;
         const st = String(s.status || 'pendente').toLowerCase();
         const jaAprovada = st === 'aprovado' || st === 'aprovada';
@@ -1136,13 +1175,13 @@
 
           <div class="flex flex-wrap gap-2">
             ${!jaAprovada
-              ? `<button onclick="aprovarSolicitacaoLancamento('${s.id}', '${s.contratante_id}', ${pacoteDias})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
+              ? `<button type="button" onclick="aprovarSolicitacaoLancamento('${escaparHtml(s.id)}', '${escaparHtml(s.contratante_id)}', ${pacoteDias})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
                   Aprovar (+1 Anúncio • ${pacoteDias}d)
                 </button>`
               : `<span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-300 font-bold border border-emerald-500/20">Crédito Liberado (${pacoteDias}d)</span>`
             }
             ${!jaRecusada && !jaAprovada
-              ? `<button onclick="recusarSolicitacaoLancamento('${s.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
+              ? `<button type="button" onclick="recusarSolicitacaoLancamento('${escaparHtml(s.id)}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
                   Recusar
                 </button>`
               : ''
@@ -1326,13 +1365,13 @@
 
           <div class="flex flex-wrap gap-2">
             ${!jaAprovada
-              ? `<button onclick="aprovarProrrogacaoCampanha('${pr.id}', '${contrId}', '${pr.produto_id || ''}', ${diasPed})" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">
+              ? `<button type="button" onclick="aprovarProrrogacaoCampanha('${escaparHtml(pr.id)}', '${escaparHtml(contrId)}', '${escaparHtml(pr.produto_id || '')}', ${diasPed})" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">
                   Aprovar (+${diasPed}d)
                 </button>`
               : `<span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-300 font-bold border border-emerald-500/20">Prorrogação Aplicada</span>`
             }
             ${!jaRecusada && !jaAprovada
-              ? `<button onclick="recusarProrrogacaoCampanha('${pr.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
+              ? `<button type="button" onclick="recusarProrrogacaoCampanha('${escaparHtml(pr.id)}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
                   Recusar
                 </button>`
               : ''
@@ -1437,11 +1476,13 @@
 
       const v30 = data.valor_30_dias ?? data.pacote_30_dias ?? data.valor_taxa_lancamento ?? 0;
       const v60 = data.valor_60_dias ?? data.pacote_60_dias ?? data.valor_servico ?? 0;
+      const v90 = data.valor_90_dias ?? data.pacote_90_dias ?? 0;
       const vp15 = data.valor_prorrogacao_15 ?? data.prorrogacao_15 ?? 0;
       const vp30 = data.valor_prorrogacao_30 ?? data.prorrogacao_30 ?? 0;
 
       document.getElementById('cfg-valor-30-dias').value = Number(v30).toFixed(2);
       document.getElementById('cfg-valor-60-dias').value = Number(v60).toFixed(2);
+      document.getElementById('cfg-valor-90-dias').value = Number(v90).toFixed(2);
       document.getElementById('cfg-valor-prorrog-15').value = Number(vp15).toFixed(2);
       document.getElementById('cfg-valor-prorrog-30').value = Number(vp30).toFixed(2);
 
@@ -1452,16 +1493,32 @@
       document.getElementById('cfg-pix-recebedor').value = data.pix_recebedor || '';
       document.getElementById('cfg-pix-cidade').value = data.pix_cidade || 'CAMPO GRANDE';
       document.getElementById('cfg-desc-servico').value = data.descricao_servico || '';
+
+      sincronizarConfigParaOperador({
+        valor_30_dias: Number(v30) || 0,
+        valor_60_dias: Number(v60) || 0,
+        valor_90_dias: Number(v90) || 0,
+        valor_prorrogacao_15: Number(vp15) || 0,
+        valor_prorrogacao_30: Number(vp30) || 0,
+        whatsapp_admin: normalizarFoneWhatsApp(whatsAtual),
+        pix_chave: data.pix_chave || '',
+        pix_recebedor: data.pix_recebedor || '',
+        pix_cidade: data.pix_cidade || 'CAMPO GRANDE',
+        descricao_servico: data.descricao_servico || ''
+      });
+
       atualizarKPIs();
     }
 
     async function salvarConfigMaster() {
+      if (acaoEmAndamento) return;
       const btn = document.getElementById('btn-salvar-config-master');
       btn.disabled = true;
       btn.innerText = 'Salvando...';
+      acaoEmAndamento = true;
 
       try {
-        const { valor30Dias, valor60Dias, valorProrrog15, valorProrrog30 } = obterTabelaValoresAtuais();
+        const { valor30Dias, valor60Dias, valor90Dias, valorProrrog15, valorProrrog30 } = obterTabelaValoresAtuais();
         const whatsNormalizado = normalizarFoneWhatsApp(document.getElementById('cfg-whatsapp-admin')?.value || '');
 
         const basePayload = {
@@ -1476,6 +1533,7 @@
           ...basePayload,
           valor_30_dias: valor30Dias,
           valor_60_dias: valor60Dias,
+          valor_90_dias: valor90Dias,
           valor_prorrogacao_15: valorProrrog15,
           valor_prorrogacao_30: valorProrrog30
         };
@@ -1498,11 +1556,13 @@
             if (retry.error) return mostrarToast('Erro ao salvar configurações: ' + retry.error.message, 'erro');
             document.getElementById('cfg-valor-30-dias').value = valor30Dias.toFixed(2);
             document.getElementById('cfg-valor-60-dias').value = valor60Dias.toFixed(2);
+            document.getElementById('cfg-valor-90-dias').value = valor90Dias.toFixed(2);
             document.getElementById('cfg-valor-prorrog-15').value = valorProrrog15.toFixed(2);
             document.getElementById('cfg-valor-prorrog-30').value = valorProrrog30.toFixed(2);
+            sincronizarConfigParaOperador({ ...basePayload, valor_30_dias: valor30Dias, valor_60_dias: valor60Dias, valor_90_dias: valor90Dias, valor_prorrogacao_15: valorProrrog15, valor_prorrogacao_30: valorProrrog30, whatsapp_admin: whatsNormalizado });
             atualizarBadgeWhatsMaster(whatsNormalizado);
             atualizarKPIs();
-            mostrarToast('Configurações de Pix e WhatsApp salvas!', 'aviso');
+            mostrarToast('Pix e WhatsApp salvos. Crie as colunas de valores (30/60/90 e +15/+30) em config_plataforma se ainda não existirem.', 'aviso');
             return;
           }
           return mostrarToast('Erro ao salvar configurações: ' + error.message, 'erro');
@@ -1510,8 +1570,10 @@
 
         document.getElementById('cfg-valor-30-dias').value = valor30Dias.toFixed(2);
         document.getElementById('cfg-valor-60-dias').value = valor60Dias.toFixed(2);
+        document.getElementById('cfg-valor-90-dias').value = valor90Dias.toFixed(2);
         document.getElementById('cfg-valor-prorrog-15').value = valorProrrog15.toFixed(2);
         document.getElementById('cfg-valor-prorrog-30').value = valorProrrog30.toFixed(2);
+        sincronizarConfigParaOperador(payloadCompleto);
         atualizarBadgeWhatsMaster(whatsNormalizado);
         atualizarKPIs();
         renderizarSolicitacoesMaster();
@@ -1519,8 +1581,9 @@
         if (!document.getElementById('area-relatorio-master')?.classList.contains('hidden')) {
           renderizarRelatorioMaster();
         }
-        mostrarToast('Tabela de pacotes, prorrogações e configurações salva!', 'sucesso');
+        mostrarToast('Tabela (30/60/90d, +15/+30d) salva e refletida para o contratante!', 'sucesso');
       } finally {
+        acaoEmAndamento = false;
         btn.disabled = false;
         btn.innerText = 'Salvar Configurações da Plataforma';
       }
@@ -1592,11 +1655,11 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-            <button onclick="abrirModalInfoContratante('${c.id}')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 px-2.5 py-1 rounded font-bold text-[11px]">Info</button>
-            <button onclick="abrirModalEditarContratante('${c.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1 rounded font-bold text-[11px]">Editar</button>
-            <button onclick="concederCortesiaContratante('${c.id}')" class="bg-fuchsia-700 hover:bg-fuchsia-600 text-white px-2.5 py-1 rounded font-bold text-[11px]" title="Adiciona cortesia sem contabilizar no relatório">Cortesia</button>
-            <button onclick="definirAutorizacaoContratante('${c.id}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold text-[11px]">Autorizar</button>
-            <button onclick="definirAutorizacaoContratante('${c.id}', false)" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded font-bold text-[11px]">Suspender</button>
+            <button type="button" onclick="abrirModalInfoContratante('${escaparHtml(c.id)}')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 px-2.5 py-1 rounded font-bold text-[11px]">Info</button>
+            <button type="button" onclick="abrirModalEditarContratante('${escaparHtml(c.id)}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1 rounded font-bold text-[11px]">Editar</button>
+            <button type="button" onclick="concederCortesiaContratante('${escaparHtml(c.id)}')" class="bg-fuchsia-700 hover:bg-fuchsia-600 text-white px-2.5 py-1 rounded font-bold text-[11px]" title="Adiciona cortesia sem contabilizar no relatório">Cortesia</button>
+            <button type="button" onclick="definirAutorizacaoContratante('${escaparHtml(c.id)}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold text-[11px]">Autorizar</button>
+            <button type="button" onclick="definirAutorizacaoContratante('${escaparHtml(c.id)}', false)" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded font-bold text-[11px]">Suspender</button>
           </div>
         `;
         box.appendChild(row);
@@ -1752,19 +1815,19 @@
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button onclick="aplicarProrrogacaoDiretaProduto('${p.contratante_id}', '${p.id}', 15)" class="bg-sky-700 hover:bg-sky-600 text-white px-2.5 py-1.5 rounded-lg font-bold">
+            <button type="button" onclick="aplicarProrrogacaoDiretaProduto('${escaparHtml(p.contratante_id)}', '${escaparHtml(p.id)}', 15)" class="bg-sky-700 hover:bg-sky-600 text-white px-2.5 py-1.5 rounded-lg font-bold">
               Prorrogação +15
             </button>
-            <button onclick="aplicarProrrogacaoDiretaProduto('${p.contratante_id}', '${p.id}', 30)" class="bg-indigo-700 hover:bg-indigo-600 text-white px-2.5 py-1.5 rounded-lg font-bold">
+            <button type="button" onclick="aplicarProrrogacaoDiretaProduto('${escaparHtml(p.contratante_id)}', '${escaparHtml(p.id)}', 30)" class="bg-indigo-700 hover:bg-indigo-600 text-white px-2.5 py-1.5 rounded-lg font-bold">
               Prorrogação +30
             </button>
-            <button onclick="autorizarProdutoMaster('${p.id}', '${p.contratante_id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
+            <button type="button" onclick="autorizarProdutoMaster('${escaparHtml(p.id)}', '${escaparHtml(p.contratante_id)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
               Autorizar / Publicar
             </button>
-            <button onclick="suspenderProdutoMaster('${p.id}')" class="bg-amber-600 hover:bg-amber-500 text-slate-950 px-3 py-1.5 rounded-lg font-bold">
+            <button type="button" onclick="suspenderProdutoMaster('${escaparHtml(p.id)}')" class="bg-amber-600 hover:bg-amber-500 text-slate-950 px-3 py-1.5 rounded-lg font-bold">
               Suspender
             </button>
-            <button onclick="excluirPublicacaoMaster('${p.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
+            <button type="button" onclick="excluirPublicacaoMaster('${escaparHtml(p.id)}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
               Apagar Publicação
             </button>
           </div>
@@ -1840,7 +1903,7 @@
 
     async function excluirPublicacaoMaster(produtoId) {
       if (acaoEmAndamento) return;
-      const prod = todosProdutosMaster.find(item => item.id === produtoId);
+      const prod = todosProdutosMaster.find(item => String(item.id) === String(produtoId));
       const nomeProd = prod?.titulo || 'esta publicação';
       if (!confirm(`Tem certeza que deseja apagar permanentemente "${nomeProd}" e suas cotas vinculadas?`)) return;
 
