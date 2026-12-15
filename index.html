@@ -95,7 +95,6 @@
 
     <!-- Carrossel de Apresentação na Tela Inicial -->
     <section class="max-w-5xl mx-auto px-4 pt-10">
-      <!-- INÍCIO DO CARROSSEL DE APRESENTAÇÃO COTACLICK -->
       <div id="cc-hero-carousel" class="cc-carousel-wrapper" role="region" aria-label="Apresentação CotaClick">
         <style>
           .cc-carousel-wrapper {
@@ -713,7 +712,6 @@
           })();
         </script>
       </div>
-      <!-- FIM DO CARROSSEL DE APRESENTAÇÃO COTACLICK -->
     </section>
 
     <!-- Como Funciona -->
@@ -749,7 +747,6 @@
         </div>
       </div>
 
-      <!-- Diferenciais -->
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div>
           <span class="text-emerald-400 font-bold text-sm block">Vitrine 100% Isolada</span>
@@ -809,14 +806,15 @@
 
         <div class="p-6 flex flex-col justify-between md:w-1/2 space-y-4">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <span id="prod-badge-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                 CAMPANHA ATIVA
               </span>
-              <span id="prod-total-info" class="text-xs text-slate-400"></span>
+              <span id="prod-prazo-info" class="text-[11px] font-semibold text-sky-300"></span>
             </div>
             <h2 id="prod-titulo" class="text-2xl font-bold text-white mb-2"></h2>
             <p id="prod-desc" class="text-slate-400 text-sm leading-relaxed"></p>
+            <p id="prod-total-info" class="text-xs text-slate-400 mt-2"></p>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -832,6 +830,13 @@
         </div>
       </div>
 
+      <div id="box-mensagem-encerramento" class="hidden mx-6 mt-5 rounded-xl border border-rose-500/40 bg-rose-950/40 p-4 text-xs text-rose-100 leading-relaxed">
+        <strong class="block text-rose-300 uppercase tracking-wide text-[11px] mb-1">
+          Campanha Encerrada / Prazo Concluído
+        </strong>
+        <p id="texto-mensagem-encerramento" class="text-slate-200"></p>
+      </div>
+
       <div class="p-6 border-t border-slate-800">
         <div class="flex flex-wrap gap-4 justify-between items-center mb-4">
           <div class="flex flex-wrap gap-3 text-xs">
@@ -840,7 +845,7 @@
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> Reservado</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> Pago</span>
           </div>
-          <button id="btn-aleatorio" type="button" onclick="selecionarAleatorio()" class="text-xs bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 rounded-lg font-semibold">
+          <button id="btn-aleatorio" type="button" onclick="selecionarAleatorio()" class="text-xs bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed px-3.5 py-2 rounded-lg font-semibold">
             +1 Número Aleatório
           </button>
         </div>
@@ -994,6 +999,61 @@
         .replace(/'/g, '&#39;');
     }
 
+    // --- Helpers de Prazo a partir do Lançamento + Prorrogação ---
+    function lerMetaCampanhasVitrine(contratanteId) {
+      try {
+        const raw = localStorage.getItem(`cotaclick_meta_campanhas_${contratanteId || 'anon'}`);
+        const obj = raw ? JSON.parse(raw) : {};
+        return obj && typeof obj === 'object' ? obj : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function enriquecerProdutoVitrine(p, metaMap = {}) {
+      const meta = metaMap[p.id] || {};
+      const pacoteDias = Number(p.pacote_dias || meta.pacote_dias || 30);
+      const diasProrrogados = Number(p.dias_prorrogados || meta.dias_prorrogados || 0);
+      const totalDias = pacoteDias + diasProrrogados;
+
+      const dataLancamento = p.data_lancamento || meta.data_lancamento || p.criado_em || null;
+      const inicioMs = dataLancamento ? new Date(dataLancamento).getTime() : null;
+      const dataTerminoMs = inicioMs ? (inicioMs + totalDias * 24 * 60 * 60 * 1000) : null;
+      const dataTerminoIso = dataTerminoMs ? new Date(dataTerminoMs).toISOString() : null;
+      const restanteMs = dataTerminoMs ? (dataTerminoMs - Date.now()) : null;
+      const expiradaPorTempo = Boolean(dataTerminoMs !== null && restanteMs <= 0);
+
+      return {
+        ...p,
+        pacote_dias: pacoteDias,
+        dias_prorrogados: diasProrrogados,
+        total_dias_vigencia: totalDias,
+        data_lancamento: dataLancamento,
+        data_termino: dataTerminoIso,
+        data_termino_ms: dataTerminoMs,
+        restante_ms: restanteMs,
+        expirada_por_tempo: expiradaPorTempo
+      };
+    }
+
+    function formatarDataHoraVitrine(isoOrDate) {
+      if (!isoOrDate) return '';
+      const dt = new Date(isoOrDate);
+      if (Number.isNaN(dt.getTime())) return '';
+      return dt.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    }
+
+    function formatarRestanteVitrine(restanteMs) {
+      if (restanteMs === null || restanteMs === undefined) return '';
+      if (restanteMs <= 0) return 'Prazo expirado';
+      const totalHoras = Math.floor(restanteMs / (1000 * 60 * 60));
+      const dias = Math.floor(totalHoras / 24);
+      const horas = totalHoras % 24;
+      if (dias > 0) return `${dias}d ${horas}h restantes`;
+      const min = Math.floor((restanteMs % (1000 * 60 * 60)) / (1000 * 60));
+      return `${horas}h ${min}min restantes`;
+    }
+
     function mostrarToast(mensagem, tipo = 'info') {
       const toast = document.getElementById('toast-aviso');
       const texto = document.getElementById('toast-mensagem');
@@ -1145,7 +1205,11 @@
         .order('criado_em', { ascending: false });
 
       if (error) return console.error(error);
-      produtos = (data || []).filter(p => p.contratante_id === contratanteAtual.id);
+
+      const metaMap = lerMetaCampanhasVitrine(contratanteAtual.id);
+      produtos = (data || [])
+        .filter(p => p.contratante_id === contratanteAtual.id)
+        .map(p => enriquecerProdutoVitrine(p, metaMap));
 
       const container = document.getElementById('lista-produtos');
       const contador = document.getElementById('contador-campanhas');
@@ -1161,7 +1225,8 @@
         return;
       }
 
-      contador.innerText = `${produtos.length} produto(s) disponível(is)`;
+      const ativasCount = produtos.filter(p => !p.expirada_por_tempo).length;
+      contador.innerText = `${ativasCount} ativa(s) de ${produtos.length} campanha(s)`;
 
       const idsProdutos = produtos.map(p => p.id);
       const { data: todosNumeros } = await sb
@@ -1184,6 +1249,15 @@
         const selecionado = produtoAtual && produtoAtual.id === p.id;
         const fotos = obterFotosProduto(p);
         const capa = fotos[0] || '';
+        const expirada = Boolean(p.expirada_por_tempo);
+
+        const badgeCard = expirada
+          ? `<span class="absolute top-1.5 right-1.5 text-[10px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white">EXPIRADA</span>`
+          : `<span class="absolute top-1.5 right-1.5 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500 text-slate-950">DISPONÍVEL</span>`;
+
+        const prazoRodape = expirada
+          ? `<span class="text-rose-400 font-semibold">Encerrada</span>`
+          : `<span class="text-amber-400 font-bold">${infoNum.disponiveis} rest.</span>`;
 
         const card = document.createElement('div');
         card.className = `bg-slate-900 rounded-xl overflow-hidden border transition flex flex-col justify-between cursor-pointer ${
@@ -1194,8 +1268,8 @@
         card.innerHTML = `
           <div>
             <div class="relative h-28 bg-slate-950">
-              <img src="${escaparHtml(capa)}" alt="${escaparHtml(p.titulo)}" class="w-full h-full object-cover">
-              <span class="absolute top-1.5 right-1.5 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500 text-slate-950">DISPONÍVEL</span>
+              <img src="${escaparHtml(capa)}" alt="${escaparHtml(p.titulo)}" class="w-full h-full object-cover ${expirada ? 'opacity-70' : ''}">
+              ${badgeCard}
               ${fotos.length > 1
                 ? `<span class="absolute bottom-1.5 left-1.5 bg-black/75 text-white text-[10px] px-1.5 py-0.5 rounded font-semibold">${fotos.length} fotos</span>`
                 : ''
@@ -1205,8 +1279,9 @@
               <h3 class="font-bold text-xs sm:text-sm text-white line-clamp-1">${escaparHtml(p.titulo)}</h3>
               <div class="mt-1.5 flex items-center justify-between text-[11px]">
                 <span class="font-extrabold text-emerald-400">${formatarMoeda(p.valor_numero)}</span>
-                <span class="font-bold text-amber-400">${infoNum.disponiveis} rest.</span>
+                ${prazoRodape}
               </div>
+              ${p.data_termino ? `<div class="text-[10px] text-slate-400 mt-1 truncate">Até ${escaparHtml(formatarDataHoraVitrine(p.data_termino))}</div>` : ''}
             </div>
           </div>
         `;
@@ -1230,22 +1305,63 @@
       }
     }
 
+    function atualizarEstadoExpiracaoProduto() {
+      const expirada = Boolean(produtoAtual?.expirada_por_tempo);
+      const badge = document.getElementById('prod-badge-status');
+      const prazoInfo = document.getElementById('prod-prazo-info');
+      const boxEnc = document.getElementById('box-mensagem-encerramento');
+      const textoEnc = document.getElementById('texto-mensagem-encerramento');
+      const btnAleat = document.getElementById('btn-aleatorio');
+
+      if (prazoInfo && produtoAtual?.data_termino) {
+        prazoInfo.innerText = expirada
+          ? `Encerrou em ${formatarDataHoraVitrine(produtoAtual.data_termino)}`
+          : `${formatarRestanteVitrine(produtoAtual.restante_ms)} • Até ${formatarDataHoraVitrine(produtoAtual.data_termino)}`;
+      } else if (prazoInfo) {
+        prazoInfo.innerText = '';
+      }
+
+      if (expirada) {
+        selecionados.clear();
+        atualizarBarraCheckout();
+        if (badge) {
+          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded bg-rose-600/20 text-rose-300 border border-rose-500/40';
+          badge.innerText = 'CAMPANHA EXPIRADA';
+        }
+        if (btnAleat) btnAleat.disabled = true;
+        if (boxEnc && textoEnc) {
+          boxEnc.classList.remove('hidden');
+          textoEnc.innerText = (produtoAtual?.mensagem_encerramento || '').trim()
+            || 'O prazo desta campanha encerrou. Novas reservas estão bloqueadas.';
+        }
+      } else {
+        if (badge) {
+          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          badge.innerText = 'CAMPANHA ATIVA';
+        }
+        if (btnAleat) btnAleat.disabled = false;
+        if (boxEnc) boxEnc.classList.add('hidden');
+      }
+    }
+
     async function selecionarProduto(produto, rolarParaDetalhes = false) {
       if (!contratanteAtual || produto.contratante_id !== contratanteAtual.id) return;
-      produtoAtual = produto;
+      const metaMap = lerMetaCampanhasVitrine(contratanteAtual.id);
+      produtoAtual = enriquecerProdutoVitrine(produto, metaMap);
       selecionados.clear();
       atualizarBarraCheckout();
 
-      fotosProdutoAtual = obterFotosProduto(produto);
+      fotosProdutoAtual = obterFotosProduto(produtoAtual);
       indiceFotoAtual = 0;
 
       const secao = document.getElementById('area-produto');
       secao.classList.remove('hidden');
 
-      document.getElementById('prod-titulo').innerText = produto.titulo;
-      document.getElementById('prod-desc').innerText = produto.descricao || '';
-      document.getElementById('prod-valor').innerText = formatarMoeda(produto.valor_numero);
+      document.getElementById('prod-titulo').innerText = produtoAtual.titulo;
+      document.getElementById('prod-desc').innerText = produtoAtual.descricao || '';
+      document.getElementById('prod-valor').innerText = formatarMoeda(produtoAtual.valor_numero);
 
+      atualizarEstadoExpiracaoProduto();
       renderizarGaleriaProduto();
       await carregarNumeros();
 
@@ -1319,6 +1435,7 @@
     function renderizarGrade() {
       const grade = document.getElementById('grade-numeros');
       grade.innerHTML = '';
+      const expirada = Boolean(produtoAtual?.expirada_por_tempo);
 
       numerosCache.forEach(item => {
         const btn = document.createElement('button');
@@ -1334,6 +1451,10 @@
           btn.className += 'bg-amber-500 text-slate-950 cursor-not-allowed';
           btn.disabled = true;
           btn.title = `Reservado - ${item.cliente_nome}`;
+        } else if (expirada) {
+          btn.className += 'bg-slate-800/70 text-slate-500 border border-slate-800 cursor-not-allowed opacity-60';
+          btn.disabled = true;
+          btn.title = 'Campanha expirada';
         } else if (selecionados.has(item.numero)) {
           btn.className += 'bg-emerald-500 text-slate-950 ring-2 ring-white';
           btn.onclick = () => toggleNumero(item.numero);
@@ -1347,7 +1468,7 @@
     }
 
     function toggleNumero(num) {
-      if (!produtoAtual) return;
+      if (!produtoAtual || produtoAtual.expirada_por_tempo) return;
       if (selecionados.has(num)) selecionados.delete(num);
       else selecionados.add(num);
       renderizarGrade();
@@ -1355,7 +1476,10 @@
     }
 
     function selecionarAleatorio() {
-      if (!produtoAtual) return;
+      if (!produtoAtual || produtoAtual.expirada_por_tempo) {
+        mostrarToast('O prazo desta campanha já encerrou.', 'erro');
+        return;
+      }
       const disponiveis = numerosCache.filter(n => n.status === 'disponivel' && !selecionados.has(n.numero));
       if (disponiveis.length === 0) {
         mostrarToast('Não há mais números disponíveis.', 'erro');
@@ -1368,7 +1492,7 @@
     function atualizarBarraCheckout() {
       const barra = document.getElementById('barra-checkout');
       const qtd = selecionados.size;
-      if (qtd === 0 || !produtoAtual) {
+      if (qtd === 0 || !produtoAtual || produtoAtual.expirada_por_tempo) {
         barra.classList.add('hidden');
         return;
       }
@@ -1391,6 +1515,10 @@
     }
 
     function abrirModalCheckout() {
+      if (produtoAtual?.expirada_por_tempo) {
+        mostrarToast('O prazo desta campanha encerrou.', 'erro');
+        return;
+      }
       definirErroCheckout('');
       document.getElementById('modal-checkout').classList.remove('hidden');
       document.getElementById('cli-nome')?.focus();
@@ -1546,6 +1674,11 @@
 
     async function confirmarReserva() {
       definirErroCheckout('');
+      if (!produtoAtual || produtoAtual.expirada_por_tempo) {
+        definirErroCheckout('O prazo desta campanha encerrou. Novas reservas não estão disponíveis.');
+        return;
+      }
+
       const nome = document.getElementById('cli-nome').value.trim();
       const whatsBruto = document.getElementById('cli-whats').value.trim();
       const whatsDigitos = whatsBruto.replace(/\D/g, '');
