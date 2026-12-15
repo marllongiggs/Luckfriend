@@ -146,9 +146,9 @@
     <!-- Login Master -->
     <div id="tela-login-master" class="max-w-md mx-auto mt-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-3 no-print">
       <h2 class="text-lg font-bold text-amber-400">Acesso do Master Admin</h2>
-      <p class="text-xs text-slate-400">Entre com as credenciais administrativas da plataforma CotaClick.</p>
-      <input id="master-email" type="email" placeholder="E-mail do administrador" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
-      <input id="master-pass" type="password" placeholder="Senha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+      <p class="text-xs text-slate-400">Acesso restrito ao proprietário autorizado da plataforma CotaClick.</p>
+      <input id="master-email" type="email" autocomplete="username" placeholder="E-mail do administrador" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+      <input id="master-pass" type="password" autocomplete="current-password" placeholder="Senha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
       <button id="btn-login-master" type="button" onclick="fazerLoginMaster()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
         Entrar no Master Admin
       </button>
@@ -454,7 +454,32 @@
   <script>
     const SUPABASE_URL = 'https://xeizajimdeecunpeqnhp.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_oDvab4vThZNLle5PLBsWhg_XHFDvFM-';
+    const MASTER_ADMIN_EMAIL = 'marllon.giggs@gmail.com';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function normalizarEmail(email) {
+      return String(email || '').trim().toLowerCase();
+    }
+
+    function ehMasterAutorizado(user) {
+      return Boolean(user && normalizarEmail(user.email) === normalizarEmail(MASTER_ADMIN_EMAIL));
+    }
+
+    function bloquearAcessoNaoAutorizado(mensagem = 'Acesso negado: esta área é exclusiva do proprietário (marllon.giggs@gmail.com).') {
+      document.getElementById('painel-master')?.classList.add('hidden');
+      document.getElementById('btn-sair')?.classList.add('hidden');
+      const badge = document.getElementById('master-usuario-badge');
+      if (badge) {
+        badge.classList.add('hidden');
+        badge.innerText = '';
+      }
+      document.getElementById('tela-login-master')?.classList.remove('hidden');
+      const erroEl = document.getElementById('master-login-erro');
+      if (erroEl) {
+        erroEl.classList.remove('hidden');
+        erroEl.innerText = mensagem;
+      }
+    }
 
     let contratantes = [];
     let todosProdutosMaster = [];
@@ -1000,9 +1025,28 @@
       } catch (_) {}
     }
 
+    sb.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user) {
+        if (!ehMasterAutorizado(session.user)) {
+          await sb.auth.signOut();
+          bloquearAcessoNaoAutorizado();
+        }
+      } else if (event === 'SIGNED_OUT') {
+        document.getElementById('painel-master')?.classList.add('hidden');
+        document.getElementById('btn-sair')?.classList.add('hidden');
+        document.getElementById('master-usuario-badge')?.classList.add('hidden');
+        document.getElementById('tela-login-master')?.classList.remove('hidden');
+      }
+    });
+
     window.onload = async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
+        if (!ehMasterAutorizado(session.user)) {
+          await sb.auth.signOut();
+          bloquearAcessoNaoAutorizado();
+          return;
+        }
         await abrirPainelMaster(session.user);
       }
     };
@@ -1024,6 +1068,11 @@
         return;
       }
 
+      if (normalizarEmail(email) !== normalizarEmail(MASTER_ADMIN_EMAIL)) {
+        bloquearAcessoNaoAutorizado();
+        return;
+      }
+
       const btn = document.getElementById('btn-login-master');
       btn.disabled = true;
       btn.innerText = 'Entrando...';
@@ -1039,6 +1088,11 @@
           }
           return;
         }
+        if (!ehMasterAutorizado(data?.user)) {
+          await sb.auth.signOut();
+          bloquearAcessoNaoAutorizado();
+          return;
+        }
         await abrirPainelMaster(data?.user);
       } finally {
         btn.disabled = false;
@@ -1052,6 +1106,12 @@
     }
 
     async function abrirPainelMaster(user = null) {
+      if (!ehMasterAutorizado(user)) {
+        await sb.auth.signOut();
+        bloquearAcessoNaoAutorizado();
+        return;
+      }
+
       document.getElementById('tela-login-master').classList.add('hidden');
       document.getElementById('painel-master').classList.remove('hidden');
       document.getElementById('btn-sair').classList.remove('hidden');
