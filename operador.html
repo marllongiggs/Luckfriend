@@ -38,7 +38,7 @@
           </span>
           <h1 class="text-xl font-bold text-white tracking-tight">Painel do Operador Contratante</h1>
         </div>
-        <p id="subtitulo-topo-operador" class="text-[11px] text-slate-400 mt-0.5">Campanhas de 30, 60 ou 90 dias a partir do lançamento, prorrogações (+15 / +30) e alerta de 24h</p>
+        <p id="subtitulo-topo-operador" class="text-[11px] text-slate-400 mt-0.5">Sem Pix de adesão inicial • Pacotes mensais por campanha (30, 60 ou 90 dias a partir do lançamento), prorrogações (+15 / +30) e alerta de 24h</p>
       </div>
       <div class="flex items-center gap-2">
         <a id="link-vitrine-contratante" href="https://cotaclick.vercel.app/" target="_blank" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg text-white font-semibold">
@@ -175,7 +175,7 @@
       <!-- Formulário Cadastro Completo -->
       <div id="box-cadastro" class="hidden space-y-3">
         <h2 class="text-lg font-bold text-emerald-400">Cadastro do Contratante</h2>
-        <p class="text-xs text-slate-400">Campos obrigatórios: <strong class="text-slate-200">Nome completo, CPF, RG e WhatsApp</strong> (além de e-mail e senha para acesso).</p>
+        <p class="text-xs text-slate-400">Sem cobrança de Pix de adesão inicial. Campos obrigatórios: <strong class="text-slate-200">Nome completo, CPF, RG e WhatsApp</strong> (além de e-mail e senha para acesso).</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -227,14 +227,14 @@
 
           <label id="label-aceite-termo" class="flex items-start gap-2.5 text-xs text-slate-400 pt-1 select-none opacity-60 cursor-not-allowed">
             <input id="aceite-termo" type="checkbox" disabled onchange="atualizarEstadoBotaoCadastro()" class="mt-0.5 w-4 h-4 accent-emerald-500 rounded shrink-0 cursor-not-allowed">
-            <span id="resumo-aceite-termo-texto">Confirmo que li o inteiro teor maximizado do Termo de Adesão e aceito suas cláusulas (planos por campanha de 30, 60 ou 90 dias a partir do lançamento, prorrogações de +15 ou +30 dias, imutabilidade após publicação, sem sorteios pela plataforma, sem entrega de prêmios e sem intermediação do valor das cotas). *</span>
+            <span id="resumo-aceite-termo-texto">Confirmo que li o inteiro teor maximizado do Termo de Adesão e aceito suas cláusulas (sem Pix de adesão inicial; apenas pacotes mensais por campanha de 30, 60 ou 90 dias a partir do lançamento, prorrogações de +15 ou +30 dias, imutabilidade após publicação, sem sorteios pela plataforma, sem entrega de prêmios e sem intermediação do valor das cotas). *</span>
           </label>
         </div>
 
         <p id="aviso-cooldown-cadastro" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5"></p>
 
         <button id="btn-cadastrar" type="button" onclick="cadastrarContratante()" disabled class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-slate-950 font-extrabold py-2.5 rounded-lg text-sm transition">
-          Criar Conta e Gerar Pix do Serviço
+          Criar Conta e Acessar Painel
         </button>
       </div>
     </div>
@@ -254,11 +254,8 @@
             <p id="desc-status-conta" class="text-xs text-slate-300 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btn-pix-adesao-inicial" type="button" onclick="abrirModalPixServico('adesao')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
-              Pix Adesão Inicial
-            </button>
-            <button id="btn-taxa-novo-lancamento" type="button" onclick="abrirModalPixServico('novo_lancamento')" class="hidden bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
-              Planos / Prorrogar Campanha
+            <button id="btn-taxa-novo-lancamento" type="button" onclick="abrirModalPixServico('novo_lancamento')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+              Pacotes Mensais / Prorrogar
             </button>
             <button id="btn-sincronizar-tabela-op" type="button" onclick="sincronizarTabelaForcada()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold px-3 py-2 rounded-lg text-xs">
               Sincronizar Valores
@@ -266,25 +263,25 @@
           </div>
         </div>
 
-        <!-- Tabela de Referência dos Planos por Campanha (Dinâmica conforme Master Admin) -->
+        <!-- Tabela de Referência dos Pacotes Mensais por Campanha -->
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-emerald-400">Tabela de Contratação por Campanha (contagem a partir do lançamento)</span>
+            <span class="font-bold text-emerald-400">Valores: Pacotes Mensais por Campanha (contagem a partir do lançamento)</span>
             <span id="badge-saldo-lancamentos" class="px-2.5 py-1 rounded font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              Pacotes: 30 / 60 / 90 dias
+              Sem adesão • 30 / 60 / 90 dias
             </span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
-              <span class="text-slate-400 block text-[10px]">Campanha 30 dias</span>
+              <span class="text-slate-400 block text-[10px]">Pacote 1 mês (30d)</span>
               <strong id="tbl-valor-campanha-30" class="text-emerald-400 text-sm">R$ 0,00</strong>
             </div>
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
-              <span class="text-slate-400 block text-[10px]">Campanha 60 dias</span>
+              <span class="text-slate-400 block text-[10px]">Pacote 2 meses (60d)</span>
               <strong id="tbl-valor-campanha-60" class="text-emerald-400 text-sm">R$ 0,00</strong>
             </div>
             <div class="bg-slate-900 border border-emerald-500/30 rounded-lg p-2">
-              <span class="text-emerald-300 block text-[10px]">Campanha 90 dias</span>
+              <span class="text-slate-300 block text-[10px]">Pacote 3 meses (90d)</span>
               <strong id="tbl-valor-campanha-90" class="text-emerald-400 text-sm">R$ 0,00</strong>
             </div>
             <div class="bg-slate-900 border border-sky-500/30 rounded-lg p-2">
@@ -297,7 +294,7 @@
             </div>
           </div>
           <p id="info-franquia-lancamentos" class="text-[11px] text-slate-400">
-            O prazo inicia na data de lançamento da campanha. Faltando 24h para vencer, você recebe aviso e opções de prorrogação (+15 ou +30 dias).
+            Não há Pix de adesão inicial. Você contrata apenas pacotes mensais por campanha (30, 60 ou 90 dias), com contagem a partir do lançamento e aviso faltando 24h para prorrogar (+15 ou +30 dias).
           </p>
         </div>
 
@@ -305,7 +302,7 @@
         <div id="box-status-solicitacoes-lancamento" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="font-bold text-sky-400">Solicitações de Campanha / Prorrogação (Master Admin)</span>
+              <span class="font-bold text-sky-400">Solicitações de Pacote Mensal / Prorrogação (Master Admin)</span>
               <span id="resumo-solicitacoes-minimizado" class="block text-[11px] text-slate-400">Minimizado — clique em "Mostrar" para ver o histórico</span>
             </div>
             <div class="flex items-center gap-2">
@@ -316,7 +313,7 @@
             </div>
           </div>
           <div id="lista-solicitacoes-contratante" class="hidden space-y-1.5 text-slate-300 pt-1">
-            <span class="text-slate-400">Nenhuma solicitação de campanha ou prorrogação enviada até o momento.</span>
+            <span class="text-slate-400">Nenhuma solicitação de pacote ou prorrogação enviada até o momento.</span>
           </div>
         </div>
 
@@ -358,7 +355,7 @@
               <span>Produtos Publicados</span>
             </button>
             <button id="aba-pagamentos" type="button" onclick="alternarAbaOperador('pagamentos')" class="min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
-              <span>Pagamentos</span>
+              <span>Pacotes & Pagamentos</span>
             </button>
             <button id="aba-comunicacao" type="button" onclick="alternarAbaOperador('comunicacao')" class="min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
               <span>Comunicação / Cotistas</span>
@@ -447,13 +444,13 @@
         </div>
       </div>
 
-      <!-- 2. Aba Produtos Cadastrados (Criar Produto com Pacote de Campanha) -->
+      <!-- 2. Aba Produtos Cadastrados (Criar Produto com Pacote Mensal por Campanha) -->
       <div id="conteudo-aba-cadastrar-produto" class="hidden space-y-4 no-print">
         <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-bold text-sm text-emerald-400">Cadastrar Novo Produto / Campanha</h3>
-              <p class="text-[11px] text-slate-400">Escolha o pacote da campanha (30, 60 ou 90 dias). O prazo conta a partir da data de lançamento.</p>
+              <p class="text-[11px] text-slate-400">Escolha o pacote mensal por campanha (30, 60 ou 90 dias). O prazo conta a partir da data de lançamento, sem taxa de adesão.</p>
             </div>
             <span class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded">
               Após publicado: produto, cotas e valores ficam bloqueados.
@@ -465,11 +462,11 @@
             <input id="new-valor" type="number" step="0.01" placeholder="Valor da cota (Ex: 10.00)" class="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
             <input id="new-qtd" type="number" placeholder="Qtd de números (Ex: 100)" class="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
             <div>
-              <label class="block text-[10px] text-emerald-300 font-semibold mb-1">Prazo da Campanha (a partir do lançamento)</label>
+              <label class="block text-[10px] text-emerald-300 font-semibold mb-1">Pacote Mensal da Campanha</label>
               <select id="new-pacote-dias" onchange="atualizarPreviaPrazoNovoProduto()" class="w-full bg-slate-900 border border-emerald-500/40 rounded-lg p-2 text-sm text-white font-semibold">
-                <option value="30">30 dias</option>
-                <option value="60">60 dias</option>
-                <option value="90">90 dias</option>
+                <option value="30">30 dias (1 mês)</option>
+                <option value="60">60 dias (2 meses)</option>
+                <option value="90">90 dias (3 meses)</option>
               </select>
             </div>
             <div>
@@ -486,7 +483,7 @@
           </div>
 
           <div id="previa-prazo-novo-produto" class="bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300">
-            Pacote selecionado: <strong class="text-emerald-400">30 dias</strong> • Término estimado a partir do lançamento de hoje: <strong id="texto-termino-previsto" class="text-white">—</strong>
+            Pacote selecionado: <strong class="text-emerald-400">30 dias (1 mês)</strong> • Término estimado a partir do lançamento de hoje: <strong id="texto-termino-previsto" class="text-white">—</strong>
           </div>
 
           <input id="new-desc" type="text" placeholder="Descrição do produto" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
@@ -524,57 +521,59 @@
         </div>
       </div>
 
-      <!-- 4. Aba Pagamentos (Planos, Prorrogações + Reservas e Pagamentos por Cliente) -->
+      <!-- 4. Aba Pacotes & Pagamentos (Pacotes Mensais por Campanha, Prorrogações + Reservas por Cliente) -->
       <div id="conteudo-aba-pagamentos" class="hidden space-y-4 no-print">
-        <div class="bg-slate-950/80 p-4 rounded-xl border border-amber-500/30 space-y-3">
+        <div class="bg-slate-950/80 p-4 rounded-xl border border-emerald-500/30 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-sm text-amber-400">Contratação por Campanha, Prorrogação & Solicitação ao Master Admin (WhatsApp)</h3>
-              <p id="subtitulo-pagamentos-servico" class="text-[11px] text-slate-400">Gere o QR Code Pix do pacote ou prorrogação (+15 dias / +30 dias) e envie no WhatsApp do Master Admin</p>
+              <h3 class="font-bold text-sm text-emerald-400">Valores: Pacotes Mensais por Campanha</h3>
+              <p id="subtitulo-pagamentos-servico" class="text-[11px] text-slate-400">Sem Pix de adesão inicial — cobrança apenas por pacote mensal por campanha e prorrogações</p>
             </div>
             <span id="status-whats-master-admin" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-slate-900 text-slate-300 border border-slate-800">
               WhatsApp Master Admin: verificando...
             </span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <!-- Situação 1: Adesão Inicial -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5 text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <strong class="text-white text-sm">1. Adesão Inicial da Conta</strong>
-                <span id="badge-status-adesao-aba" class="px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300">Pendente</span>
+          <!-- Explicação clara da regra de pacotes mensais por campanha -->
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 text-xs text-slate-200 space-y-1.5 leading-relaxed">
+            <div class="font-bold text-emerald-300 flex items-center gap-1.5">
+              <span>Como funciona a cobrança por pacotes mensais por campanha:</span>
+            </div>
+            <p>
+              • <strong class="text-white">Pix de adesão inicial revogado:</strong> não existe mais taxa ou Pix de adesão inicial para criar conta ou acessar o painel.
+            </p>
+            <p>
+              • <strong class="text-white">Pacotes mensais por campanha (30, 60 ou 90 dias):</strong> o valor é cobrado por campanha de acordo com o pacote mensal escolhido (1 mês = 30 dias, 2 meses = 60 dias ou 3 meses = 90 dias), com contagem iniciando na data de lançamento da campanha.
+            </p>
+            <p>
+              • <strong class="text-white">Prorrogações (+15 ou +30 dias):</strong> caso precise estender o prazo de uma campanha (inclusive no aviso de 24h antes do vencimento ou após expirar), você pode solicitar a prorrogação de +15 ou +30 dias e enviar o aviso no WhatsApp do Master Admin.
+            </p>
+          </div>
+
+          <!-- Card Único: Pacote Mensal por Campanha ou Prorrogação -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong class="text-white text-sm">Pacotes Mensais por Campanha & Prorrogações</strong>
+                <span class="block text-[11px] text-slate-400 mt-0.5">Escolha o pacote mensal (30, 60 ou 90 dias) ou prorrogação (+15 / +30 dias)</span>
               </div>
-              <p class="text-slate-400 leading-relaxed">
-                Valor: <strong id="valor-adesao-aba" class="text-emerald-400">R$ 0,00</strong> • Libera a conta para lançar campanhas de 30, 60 ou 90 dias.
-              </p>
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" onclick="abrirModalPixServico('adesao')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
-                  Ver Pix Adesão
-                </button>
-                <button type="button" onclick="enviarAvisoSolicitacaoWhatsApp('adesao')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
-                  Enviar Aviso WhatsApp
-                </button>
-              </div>
+              <span id="badge-status-lancamento-aba" class="px-2.5 py-1 rounded font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Mensais: 30d / 60d / 90d • +15d / +30d
+              </span>
             </div>
 
-            <!-- Situação 2: Campanha (30/60/90 dias) ou Prorrogação (+15/+30 dias) -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5 text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <strong class="text-white text-sm">2. Campanha ou Prorrogação</strong>
-                <span id="badge-status-lancamento-aba" class="px-2 py-0.5 rounded font-bold bg-sky-500/15 text-sky-300">30/60/90d • +15/+30d</span>
-              </div>
-              <p id="resumo-valores-campanha-aba" class="text-slate-400 leading-relaxed">
-                Campanhas: <strong id="aba-val-30" class="text-emerald-400">30d R$ 0,00</strong> • <strong id="aba-val-60" class="text-emerald-400">60d R$ 0,00</strong> • <strong id="aba-val-90" class="text-emerald-400">90d R$ 0,00</strong><br>
-                Prorrogação: <strong id="aba-val-p15" class="text-sky-300">+15d R$ 0,00</strong> • <strong id="aba-val-p30" class="text-sky-300">+30d R$ 0,00</strong>
-              </p>
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" onclick="abrirOpcaoCampanhaPadraoModal()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
-                  Abrir Opções Pix / Prorrogar
-                </button>
-                <button type="button" onclick="enviarAvisoOpcaoCampanhaPadraoWhatsApp()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
-                  Solicitar no WhatsApp
-                </button>
-              </div>
+            <p id="resumo-valores-campanha-aba" class="text-slate-300 leading-relaxed bg-slate-950/80 border border-slate-800 rounded-lg p-2.5">
+              Pacotes mensais: <strong id="aba-val-30" class="text-emerald-400">30d (1 mês) R$ 0</strong> • <strong id="aba-val-60" class="text-emerald-400">60d (2 meses) R$ 0</strong> • <strong id="aba-val-90" class="text-emerald-400">90d (3 meses) R$ 0</strong><br>
+              Prorrogação por campanha: <strong id="aba-val-p15" class="text-sky-300">+15d R$ 0</strong> • <strong id="aba-val-p30" class="text-sky-300">+30d R$ 0</strong>
+            </p>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="abrirOpcaoCampanhaPadraoModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3.5 py-2 rounded-lg">
+                Gerar Pix do Pacote / Prorrogação
+              </button>
+              <button type="button" onclick="enviarAvisoOpcaoCampanhaPadraoWhatsApp()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-3.5 py-2 rounded-lg">
+                Solicitar Pacote no WhatsApp
+              </button>
             </div>
           </div>
         </div>
@@ -771,37 +770,37 @@
     </div>
   </div>
 
-  <!-- Modal Pagamento do Serviço (Adesão, Pacote de Campanha 30/60/90d ou Prorrogação +15/+30d) -->
+  <!-- Modal Pagamento de Pacote Mensal por Campanha ou Prorrogação -->
   <div id="modal-pix-servico" class="hidden fixed inset-0 bg-black/85 flex items-end sm:items-center justify-center p-2 sm:p-4 z-50 no-print">
     <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 px-5 py-4 shrink-0">
         <div>
-          <h3 id="srv-titulo-modal" class="text-lg font-bold text-amber-400">Pagamento do Serviço</h3>
+          <h3 id="srv-titulo-modal" class="text-lg font-bold text-amber-400">Pacote Mensal por Campanha</h3>
           <p id="srv-desc" class="text-xs text-slate-400"></p>
         </div>
         <button type="button" onclick="fecharModalPixServico()" class="text-slate-400 hover:text-white text-sm font-bold">Fechar [X]</button>
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto flex-1">
-        <!-- Seletor de Pacote / Prorrogação por Campanha (Dinâmico conforme Master Admin) -->
-        <div id="srv-seletor-pacote-box" class="hidden bg-slate-950 rounded-xl p-3 border border-slate-800 space-y-2 text-xs">
+        <!-- Seletor de Pacote Mensal / Prorrogação por Campanha -->
+        <div id="srv-seletor-pacote-box" class="bg-slate-950 rounded-xl p-3 border border-slate-800 space-y-2 text-xs">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-emerald-400">Selecione a opção por campanha:</span>
+            <span class="font-bold text-emerald-400">Selecione o pacote mensal ou prorrogação:</span>
             <span id="srv-campanha-alvo-nome" class="text-[11px] text-slate-300 truncate max-w-[180px]"></span>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" data-opcao-srv="campanha_30" onclick="selecionarOpcaoModalServico('campanha_30')" class="srv-opt-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 text-left">
-              <span class="block text-[10px] text-slate-400">Campanha</span>
+              <span class="block text-[10px] text-slate-400">Pacote 1 mês</span>
               <strong class="text-white block">30 dias</strong>
               <span id="srv-opt-val-30" class="text-emerald-400 font-bold">R$ 0,00</span>
             </button>
             <button type="button" data-opcao-srv="campanha_60" onclick="selecionarOpcaoModalServico('campanha_60')" class="srv-opt-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 text-left">
-              <span class="block text-[10px] text-slate-400">Campanha</span>
+              <span class="block text-[10px] text-slate-400">Pacote 2 meses</span>
               <strong class="text-white block">60 dias</strong>
               <span id="srv-opt-val-60" class="text-emerald-400 font-bold">R$ 0,00</span>
             </button>
             <button type="button" data-opcao-srv="campanha_90" onclick="selecionarOpcaoModalServico('campanha_90')" class="srv-opt-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 text-left">
-              <span class="block text-[10px] text-slate-400">Campanha</span>
+              <span class="block text-[10px] text-slate-400">Pacote 3 meses</span>
               <strong class="text-white block">90 dias</strong>
               <span id="srv-opt-val-90" class="text-emerald-400 font-bold">R$ 0,00</span>
             </button>
@@ -844,7 +843,7 @@
         </div>
 
         <p id="srv-aviso-chave" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-lg">
-          O recebedor ainda não configurou uma chave Pix válida para o serviço.
+          O recebedor ainda não configurou uma chave Pix válida para o pacote.
         </p>
 
         <div>
@@ -913,7 +912,7 @@
         <input id="edit-prod-id" type="hidden">
 
         <div id="aviso-produto-publicado-bloqueado" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 text-xs text-amber-200 leading-relaxed">
-          <strong>Produto já publicado:</strong> Depois de publicado, o <strong>produto (título e descrição), a quantidade de cotas e os valores não podem ser modificados</strong>. O prazo é calculado a partir da data de lançamento conforme o pacote contratado e pode ser prorrogado (+15 ou +30 dias).
+          <strong>Produto já publicado:</strong> Depois de publicado, o <strong>produto (título e descrição), a quantidade de cotas e os valores não podem ser modificados</strong>. O prazo é calculado a partir da data de lançamento conforme o pacote mensal contratado e pode ser prorrogado (+15 ou +30 dias).
         </div>
 
         <div>
@@ -931,11 +930,11 @@
             <input id="edit-qtd" type="number" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
           </div>
           <div>
-            <label class="block text-xs text-slate-300 mb-1">Pacote da Campanha</label>
+            <label class="block text-xs text-slate-300 mb-1">Pacote Mensal</label>
             <select id="edit-pacote-dias" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
-              <option value="30">30 dias</option>
-              <option value="60">60 dias</option>
-              <option value="90">90 dias</option>
+              <option value="30">30 dias (1 mês)</option>
+              <option value="60">60 dias (2 meses)</option>
+              <option value="90">90 dias (3 meses)</option>
             </select>
           </div>
         </div>
@@ -990,7 +989,7 @@
     const SUPABASE_KEY = 'sb_publishable_oDvab4vThZNLle5PLBsWhg_XHFDvFM-';
     const STORAGE_BUCKET = 'produtos-imagens';
     const COTACLICK_BASE_URL = 'https://cotaclick.vercel.app/';
-    const TERMO_VERSAO = '1.2';
+    const TERMO_VERSAO = '1.3';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     // Valores iniciais de apoio caso a coluna ainda esteja vazia no banco
@@ -1015,7 +1014,7 @@
     let solicitacoesLancamentoContratante = [];
     let solicitacoesExpandidas = false;
 
-    let tipoModalServicoAtual = 'adesao';
+    let tipoModalServicoAtual = 'novo_lancamento';
     let opcaoModalServicoAtual = {
       chave: 'campanha_30',
       modo: 'campanha',
@@ -1078,9 +1077,9 @@
         prorrog15: p15,
         prorrog30: p30,
         pacotes: {
-          30: { dias: 30, valor: c30, label: 'Campanha 30 dias' },
-          60: { dias: 60, valor: c60, label: 'Campanha 60 dias' },
-          90: { dias: 90, valor: c90, label: 'Campanha 90 dias' }
+          30: { dias: 30, valor: c30, label: 'Pacote 1 mês (30 dias)' },
+          60: { dias: 60, valor: c60, label: 'Pacote 2 meses (60 dias)' },
+          90: { dias: 90, valor: c90, label: 'Pacote 3 meses (90 dias)' }
         },
         prorrogacoes: {
           15: { dias: 15, valor: p15, label: 'Prorrogação +15 dias' },
@@ -1109,9 +1108,9 @@
       setText('tbl-valor-prorrog-15', formatarMoeda(tab.prorrog15));
       setText('tbl-valor-prorrog-30', formatarMoeda(tab.prorrog30));
 
-      setText('aba-val-30', `30d ${formatarValorCurtoSemZero(tab.campanha30)}`);
-      setText('aba-val-60', `60d ${formatarValorCurtoSemZero(tab.campanha60)}`);
-      setText('aba-val-90', `90d ${formatarValorCurtoSemZero(tab.campanha90)}`);
+      setText('aba-val-30', `30d (1 mês) ${formatarValorCurtoSemZero(tab.campanha30)}`);
+      setText('aba-val-60', `60d (2 meses) ${formatarValorCurtoSemZero(tab.campanha60)}`);
+      setText('aba-val-90', `90d (3 meses) ${formatarValorCurtoSemZero(tab.campanha90)}`);
       setText('aba-val-p15', `+15d ${formatarValorCurtoSemZero(tab.prorrog15)}`);
       setText('aba-val-p30', `+30d ${formatarValorCurtoSemZero(tab.prorrog30)}`);
 
@@ -1127,18 +1126,17 @@
       );
       setText(
         'subtitulo-pagamentos-servico',
-        `Gere o QR Code Pix do pacote ou prorrogação (+15 dias ${formatarValorCurtoSemZero(tab.prorrog15)} / +30 dias ${formatarValorCurtoSemZero(tab.prorrog30)}) e envie no WhatsApp do Master Admin`
+        `Sem Pix de adesão inicial • Pacotes mensais por campanha (30d ${formatarValorCurtoSemZero(tab.campanha30)} / 60d ${formatarValorCurtoSemZero(tab.campanha60)} / 90d ${formatarValorCurtoSemZero(tab.campanha90)}) e prorrogações`
       );
 
       const atualizarSelectPacotes = (selectId) => {
         const sel = document.getElementById(selectId);
         if (!sel) return;
         const atual = sel.value || '30';
-        sel.innerHTML = `
-          <option value="30">30 dias — ${formatarMoeda(tab.campanha30)}</option>
-          <option value="60">60 dias — ${formatarMoeda(tab.campanha60)}</option>
-          <option value="90">90 dias — ${formatarMoeda(tab.campanha90)}</option>
-        `;
+        const rotulosMeses = { 30: '1 mês', 60: '2 meses', 90: '3 meses' };
+        sel.innerHTML = [30, 60, 90].map(d =>
+          `<option value="${d}">${d} dias (${rotulosMeses[d]}) — ${formatarMoeda(tab.pacotes[d].valor)}</option>`
+        ).join('');
         if (Array.from(sel.options).some(o => o.value === atual)) sel.value = atual;
       };
 
@@ -1191,10 +1189,11 @@
       await carregarConfigPlataforma();
       const tab = obterTabelaPrecosPlataforma();
       alert(
-        `Tabela sincronizada com o Master Admin:\n` +
-        `• 30 dias: ${formatarMoeda(tab.campanha30)}\n` +
-        `• 60 dias: ${formatarMoeda(tab.campanha60)}\n` +
-        `• 90 dias: ${formatarMoeda(tab.campanha90)}\n` +
+        `Tabela de pacotes mensais por campanha sincronizada:\n` +
+        `• Sem Pix de adesão inicial\n` +
+        `• 30 dias (1 mês): ${formatarMoeda(tab.campanha30)}\n` +
+        `• 60 dias (2 meses): ${formatarMoeda(tab.campanha60)}\n` +
+        `• 90 dias (3 meses): ${formatarMoeda(tab.campanha90)}\n` +
         `• Prorrogar +15 dias: ${formatarMoeda(tab.prorrog15)}\n` +
         `• Prorrogar +30 dias: ${formatarMoeda(tab.prorrog30)}`
       );
@@ -1320,7 +1319,7 @@
         ? ` (se lançar hoje, vence em ${formatarDataHoraCurta(fimPrevisto)})`
         : ` (em rascunho: contará ${dias} dias a partir do lançamento)`;
 
-      previa.innerHTML = `Pacote selecionado: <strong class="text-emerald-400">${dias} dias (${formatarMoeda(pacote.valor)})</strong> • Prazo calculado a partir do lançamento<span id="texto-termino-previsto" class="text-slate-300">${sufixoModo}</span>`;
+      previa.innerHTML = `Pacote mensal selecionado: <strong class="text-emerald-400">${dias} dias (${formatarMoeda(pacote.valor)})</strong> • Sem adesão • Prazo a partir do lançamento<span id="texto-termino-previsto" class="text-slate-300">${sufixoModo}</span>`;
     }
 
     function renderizarAlertasPrazoCampanhas() {
@@ -1692,8 +1691,6 @@
       const whatsFmt = normalizarFoneWhatsApp(whatsBruto);
       const badgeMaster = document.getElementById('status-whats-master-admin');
       const modalMaster = document.getElementById('srv-whats-master');
-      const valorAdesaoEl = document.getElementById('valor-adesao-aba');
-      const badgeAdesao = document.getElementById('badge-status-adesao-aba');
 
       if (badgeMaster) {
         badgeMaster.innerText = whatsFmt
@@ -1702,16 +1699,6 @@
       }
       if (modalMaster) {
         modalMaster.innerText = whatsFmt ? `+${whatsFmt}` : 'Não configurado';
-      }
-      if (valorAdesaoEl) {
-        valorAdesaoEl.innerText = formatarMoeda(obterValorAdesaoInicial());
-      }
-      if (badgeAdesao) {
-        const paga = adesaoInicialJaPaga();
-        badgeAdesao.className = paga
-          ? 'px-2 py-0.5 rounded font-bold bg-emerald-500/15 text-emerald-300'
-          : 'px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300';
-        badgeAdesao.innerText = paga ? 'Confirmada' : 'Pendente';
       }
     }
 
@@ -1796,27 +1783,17 @@
       return Number.isFinite(num) ? num : NaN;
     }
 
+    // Pix de adesão inicial revogado: não há cobrança de adesão inicial
     function obterValorAdesaoInicial() {
-      const num = normalizarValorNumerico(configPlataforma?.valor_servico);
-      return Number.isNaN(num) ? 40.00 : num;
+      return 0;
     }
 
     function obterValorOpcaoCampanhaAtual() {
-      if (tipoModalServicoAtual === 'adesao') return obterValorAdesaoInicial();
       return Number(opcaoModalServicoAtual?.valor ?? obterTabelaPrecosPlataforma().campanha30);
     }
 
     function adesaoInicialJaPaga() {
-      if (!contratanteAtual) return false;
-      const status = String(contratanteAtual.status_autorizacao || '').toLowerCase();
-      return (
-        contratanteAtual.adesao_paga === true ||
-        contratanteAtual.pix_adesao_pago === true ||
-        contratanteAtual.autorizado_publico === true ||
-        status === 'autorizado' ||
-        status === 'ativo' ||
-        status === 'pago'
-      );
+      return true;
     }
 
     function atualizarIndicadorFranquiaLancamentos() {
@@ -1828,14 +1805,14 @@
       const ativas = produtos.filter(p => p.status === 'ativo').length;
       const alertaOuExp = produtos.filter(p => p.status === 'ativo' && (p.alerta_24h || p.expirada_por_tempo)).length;
 
-      infoEl.innerText = `O prazo é contado a partir da data de lançamento (30d ${formatarValorCurtoSemZero(tab.campanha30)}, 60d ${formatarValorCurtoSemZero(tab.campanha60)}, 90d ${formatarValorCurtoSemZero(tab.campanha90)}). Faltando 24h para expirar, você recebe aviso para prorrogar (+15d ${formatarValorCurtoSemZero(tab.prorrog15)} ou +30d ${formatarValorCurtoSemZero(tab.prorrog30)}).`;
+      infoEl.innerText = `Sem Pix de adesão inicial. Pacotes mensais por campanha: 30d ${formatarValorCurtoSemZero(tab.campanha30)}, 60d ${formatarValorCurtoSemZero(tab.campanha60)}, 90d ${formatarValorCurtoSemZero(tab.campanha90)} (contados a partir do lançamento), com prorrogação de +15d ${formatarValorCurtoSemZero(tab.prorrog15)} ou +30d ${formatarValorCurtoSemZero(tab.prorrog30)}.`;
 
       if (alertaOuExp > 0) {
         badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
         badgeEl.innerText = `${alertaOuExp} campanha(s) em 24h / expirada`;
       } else {
         badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        badgeEl.innerText = `${ativas} ativa(s) • 30 / 60 / 90 dias`;
+        badgeEl.innerText = `${ativas} ativa(s) • Mensais 30 / 60 / 90d`;
       }
     }
 
@@ -1861,12 +1838,12 @@
 
     function montarDescricaoOpcaoServico(opt) {
       const tab = obterTabelaPrecosPlataforma();
-      if (!opt) return `Campanha 30 dias (${formatarMoeda(tab.campanha30)})`;
+      if (!opt) return `Pacote mensal 30 dias (${formatarMoeda(tab.campanha30)})`;
       const alvo = opt.produtoTitulo ? ` — ${opt.produtoTitulo}` : '';
       if (opt.modo === 'prorrogacao') {
         return `Prorrogação +${opt.dias} dias (${formatarMoeda(opt.valor)})${alvo}`;
       }
-      return `Campanha ${opt.dias} dias (${formatarMoeda(opt.valor)})${alvo}`;
+      return `Pacote mensal ${opt.dias} dias (${formatarMoeda(opt.valor)})${alvo}`;
     }
 
     async function registrarSolicitacaoNovoLancamento() {
@@ -2000,7 +1977,7 @@
 
       if (!solicitacoesLancamentoContratante.length) {
         if (resumoEl) resumoEl.innerText = 'Nenhuma solicitação enviada até o momento';
-        box.innerHTML = '<span class="text-slate-400">Nenhuma solicitação de campanha ou prorrogação enviada até o momento.</span>';
+        box.innerHTML = '<span class="text-slate-400">Nenhuma solicitação de pacote mensal ou prorrogação enviada até o momento.</span>';
         return;
       }
 
@@ -2040,7 +2017,7 @@
       const el = document.getElementById('srv-status-solicitacao');
       if (!box || !el) return;
 
-      if (tipoModalServicoAtual !== 'novo_lancamento' || !solicitacao) {
+      if (!solicitacao) {
         box.classList.add('hidden');
         return;
       }
@@ -2059,32 +2036,27 @@
       }
     }
 
-    async function enviarAvisoSolicitacaoWhatsApp(tipo = 'adesao', solRef = null, optOverride = null) {
+    async function enviarAvisoSolicitacaoWhatsApp(tipo = 'novo_lancamento', solRef = null, optOverride = null) {
       await carregarConfigPlataforma();
       const tab = obterTabelaPrecosPlataforma();
 
-      const isNovoLancamento = tipo === 'novo_lancamento';
       const optAtiva = optOverride || opcaoModalServicoAtual;
       let solicitacaoAtiva = solRef || solicitacaoModalAtual;
 
-      if (isNovoLancamento && !solicitacaoAtiva) {
+      if (!solicitacaoAtiva) {
         await carregarSolicitacoesContratante();
         solicitacaoAtiva = await registrarSolicitacaoNovoLancamento();
       }
 
-      const valor = formatarMoeda(isNovoLancamento ? Number(optAtiva?.valor ?? tab.campanha30) : obterValorAdesaoInicial());
+      const valor = formatarMoeda(Number(optAtiva?.valor ?? tab.campanha30));
       const nomeContr = contratanteAtual?.nome_completo || contratanteAtual?.nome_operacao || usuarioLogado?.email || 'Contratante';
       const foneContr = contratanteAtual?.whatsapp_operador || contratanteAtual?.telefone || 'Não informado';
       const vitrineLink = obterUrlVitrineContratante();
       const codigoSol = solicitacaoAtiva?.id ? `\n• Código da solicitação: ${solicitacaoAtiva.id}` : '';
-      const tipoLabel = isNovoLancamento
-        ? montarDescricaoOpcaoServico(optAtiva)
-        : 'Adesão Inicial da Conta';
-      const acaoSolicitada = isNovoLancamento
-        ? (optAtiva?.modo === 'prorrogacao'
-            ? `Solicito a confirmação do pagamento e a prorrogação de *+${optAtiva.dias} dias* no prazo da campanha.`
-            : `Solicito a confirmação do pagamento e a liberação da campanha de *${optAtiva?.dias || 30} dias* (prazo contado a partir do lançamento).`)
-        : 'Solicito a confirmação do pagamento da adesão inicial e a *liberação da minha conta* na plataforma.';
+      const tipoLabel = montarDescricaoOpcaoServico(optAtiva);
+      const acaoSolicitada = optAtiva?.modo === 'prorrogacao'
+        ? `Solicito a confirmação do pagamento e a prorrogação de *+${optAtiva.dias} dias* no prazo da campanha.`
+        : `Solicito a confirmação do pagamento do pacote mensal de *${optAtiva?.dias || 30} dias* (sem taxa de adesão; prazo contado a partir do lançamento).`;
 
       const msg =
         `Olá Master Admin! Segue o *aviso de pagamento e solicitação* no *CotaClick*:\n\n` +
@@ -2109,7 +2081,7 @@
     }
 
     async function comunicarPagamentoServicoWhatsApp() {
-      await enviarAvisoSolicitacaoWhatsApp(tipoModalServicoAtual, solicitacaoModalAtual, opcaoModalServicoAtual);
+      await enviarAvisoSolicitacaoWhatsApp('novo_lancamento', solicitacaoModalAtual, opcaoModalServicoAtual);
     }
 
     function extrairSegundosErroLimite(mensagem) {
@@ -2185,7 +2157,6 @@
         timeStyle: 'medium'
       });
       const timestampIso = dataHoraReferencia.toISOString();
-      const valorAdesaoFmt = formatarMoeda(obterValorAdesaoInicial());
 
       return [
         `TERMO DE ADESÃO E PRESTAÇÃO DE SERVIÇOS DE ORGANIZAÇÃO DE COTAS (LEITURA PRÉVIA E ACEITE ELETRÔNICO) — VERSÃO ${TERMO_VERSAO}`,
@@ -2213,10 +2184,10 @@
         `Cláusula 3ª — Da Responsabilidade do Contratante`,
         `O CONTRATANTE declara ser o único responsável pela legalidade da campanha, pela veracidade das informações divulgadas aos participantes, pela realização do sorteio, pela entrega dos prêmios e pelo atendimento a eventuais participantes ou autoridades.`,
         ``,
-        `Cláusula 4ª — Da Contratação por Campanha, Contagem a Partir do Lançamento e Prorrogações`,
-        `Parágrafo 1º — Adesão Inicial: A adesão inicial da conta (${valorAdesaoFmt}) habilita o CONTRATANTE no painel operacional após liberação do Master Admin.`,
-        `Parágrafo 2º — Pacotes por Campanha: As campanhas são contratadas por prazo contado a partir da data de lançamento: 30 dias (${formatarMoeda(tab.campanha30)}), 60 dias (${formatarMoeda(tab.campanha60)}) ou 90 dias (${formatarMoeda(tab.campanha90)}).`,
-        `Parágrafo 3º — Prorrogação de Prazo: Faltando 24 horas ou menos para o término do prazo da campanha, o CONTRATANTE recebe aviso e opções de prorrogação por campanha: +15 dias (${formatarMoeda(tab.prorrog15)}) ou +30 dias (${formatarMoeda(tab.prorrog30)}), somados ao prazo vigente após confirmação.`,
+        `Cláusula 4ª — Da Cobrança por Pacotes Mensais por Campanha e Prorrogações`,
+        `Parágrafo 1º — Ausência de Pix de Adesão Inicial: Não há cobrança de Pix de adesão inicial para cadastro ou acesso ao painel do operador.`,
+        `Parágrafo 2º — Pacotes Mensais por Campanha: As campanhas são contratadas por pacotes mensais com prazo contado a partir da data de lançamento: 30 dias / 1 mês (${formatarMoeda(tab.campanha30)}), 60 dias / 2 meses (${formatarMoeda(tab.campanha60)}) ou 90 dias / 3 meses (${formatarMoeda(tab.campanha90)}).`,
+        `Parágrafo 3º — Prorrogação de Prazo: Faltando 24 horas ou menos para o término do prazo da campanha (ou após o vencimento), o CONTRATANTE recebe aviso e opções de prorrogação por campanha: +15 dias (${formatarMoeda(tab.prorrog15)}) ou +30 dias (${formatarMoeda(tab.prorrog30)}), somados ao prazo vigente após confirmação.`,
         ``,
         `Cláusula 5ª — Da Imutabilidade Após a Publicação`,
         `Enquanto em modo Rascunho, o CONTRATANTE pode editar livremente. Após publicado, produto (título e descrição), quantidade de cotas e valores tornam-se definitivos e imutáveis.`,
@@ -2304,7 +2275,7 @@
         return;
       }
 
-      btn.innerText = 'Criar Conta e Gerar Pix do Serviço';
+      btn.innerText = 'Criar Conta e Acessar Painel';
       btn.disabled = !(termoFoiMaximizado && checkAceite.checked);
     }
 
@@ -2526,8 +2497,8 @@
         .maybeSingle();
 
       configPlataforma = {
-        valor_servico: 40.00,
-        descricao_servico: 'Adesão inicial ao CotaClick',
+        valor_servico: 0,
+        descricao_servico: 'Pacotes mensais por campanha CotaClick',
         pix_chave: '',
         pix_recebedor: '',
         pix_cidade: 'CAMPO GRANDE',
@@ -2584,12 +2555,12 @@
       return crc.toString(16).toUpperCase().padStart(4, '0');
     }
 
-    function gerarPayloadPixServico(tipo = 'adesao') {
+    function gerarPayloadPixServico(tipo = 'novo_lancamento') {
       const chave = formatarChavePix(configPlataforma?.pix_chave);
       if (!chave) return '';
       const nome = limparTextoPix(configPlataforma?.pix_recebedor, 25) || 'COTACLICK';
       const cidade = limparTextoPix(configPlataforma?.pix_cidade, 15) || 'CAMPO GRANDE';
-      const valorNumerico = tipo === 'novo_lancamento' ? obterValorOpcaoCampanhaAtual() : obterValorAdesaoInicial();
+      const valorNumerico = obterValorOpcaoCampanhaAtual();
       if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) return '';
 
       const valorStr = Number(valorNumerico).toFixed(2);
@@ -2625,13 +2596,10 @@
     }
 
     function renderizarQrEValorModalServico() {
-      const payload = gerarPayloadPixServico(tipoModalServicoAtual);
+      const payload = gerarPayloadPixServico('novo_lancamento');
       const temChaveValida = Boolean(payload);
-      const isNovoLancamento = tipoModalServicoAtual === 'novo_lancamento';
 
-      document.getElementById('srv-valor').innerText = formatarMoeda(
-        isNovoLancamento ? obterValorOpcaoCampanhaAtual() : obterValorAdesaoInicial()
-      );
+      document.getElementById('srv-valor').innerText = formatarMoeda(obterValorOpcaoCampanhaAtual());
       document.getElementById('srv-aviso-chave').classList.toggle('hidden', temChaveValida);
 
       const qrBox = document.getElementById('srv-qr-box');
@@ -2675,59 +2643,49 @@
       solicitacaoModalAtual = await registrarSolicitacaoNovoLancamento();
     }
 
-    async function abrirModalPixServico(tipo = 'adesao', optInicial = null) {
-      tipoModalServicoAtual = tipo;
+    async function abrirModalPixServico(tipo = 'novo_lancamento', optInicial = null) {
+      tipoModalServicoAtual = 'novo_lancamento';
       solicitacaoModalAtual = null;
 
       await carregarConfigPlataforma();
       const tab = obterTabelaPrecosPlataforma();
-      const isNovoLancamento = tipo === 'novo_lancamento';
       const seletorBox = document.getElementById('srv-seletor-pacote-box');
       const alvoNomeEl = document.getElementById('srv-campanha-alvo-nome');
 
-      if (isNovoLancamento) {
-        const baseOpt = optInicial || {
-          chave: 'campanha_30',
-          modo: 'campanha',
-          dias: 30,
-          valor: tab.campanha30,
-          produtoId: produtoAtual?.id || null,
-          produtoTitulo: produtoAtual?.titulo || ''
-        };
-        const chaveResolvida = baseOpt.chave || (baseOpt.modo === 'prorrogacao' ? `prorrogar_${baseOpt.dias}` : `campanha_${baseOpt.dias}`);
-        const mapaValores = {
-          campanha_30: tab.campanha30,
-          campanha_60: tab.campanha60,
-          campanha_90: tab.campanha90,
-          prorrogar_15: tab.prorrog15,
-          prorrogar_30: tab.prorrog30
-        };
-        opcaoModalServicoAtual = {
-          chave: chaveResolvida,
-          modo: baseOpt.modo || 'campanha',
-          dias: Number(baseOpt.dias || 30),
-          valor: Object.prototype.hasOwnProperty.call(mapaValores, chaveResolvida) ? mapaValores[chaveResolvida] : Number(baseOpt.valor ?? tab.campanha30),
-          produtoId: baseOpt.produtoId || produtoAtual?.id || null,
-          produtoTitulo: baseOpt.produtoTitulo || produtoAtual?.titulo || ''
-        };
-        seletorBox?.classList.remove('hidden');
-        if (alvoNomeEl) {
-          alvoNomeEl.innerText = opcaoModalServicoAtual.produtoTitulo ? `Campanha: ${opcaoModalServicoAtual.produtoTitulo}` : '';
-        }
-        atualizarDestaqueBotoesModalServico();
-        await carregarSolicitacoesContratante();
-        await registrarSolicitacaoNovoLancamento();
-      } else {
-        seletorBox?.classList.add('hidden');
-        atualizarStatusSolicitacaoModal(null);
+      const baseOpt = optInicial || {
+        chave: 'campanha_30',
+        modo: 'campanha',
+        dias: 30,
+        valor: tab.campanha30,
+        produtoId: produtoAtual?.id || null,
+        produtoTitulo: produtoAtual?.titulo || ''
+      };
+      const chaveResolvida = baseOpt.chave || (baseOpt.modo === 'prorrogacao' ? `prorrogar_${baseOpt.dias}` : `campanha_${baseOpt.dias}`);
+      const mapaValores = {
+        campanha_30: tab.campanha30,
+        campanha_60: tab.campanha60,
+        campanha_90: tab.campanha90,
+        prorrogar_15: tab.prorrog15,
+        prorrogar_30: tab.prorrog30
+      };
+      opcaoModalServicoAtual = {
+        chave: chaveResolvida,
+        modo: baseOpt.modo || 'campanha',
+        dias: Number(baseOpt.dias || 30),
+        valor: Object.prototype.hasOwnProperty.call(mapaValores, chaveResolvida) ? mapaValores[chaveResolvida] : Number(baseOpt.valor ?? tab.campanha30),
+        produtoId: baseOpt.produtoId || produtoAtual?.id || null,
+        produtoTitulo: baseOpt.produtoTitulo || produtoAtual?.titulo || ''
+      };
+      seletorBox?.classList.remove('hidden');
+      if (alvoNomeEl) {
+        alvoNomeEl.innerText = opcaoModalServicoAtual.produtoTitulo ? `Campanha: ${opcaoModalServicoAtual.produtoTitulo}` : '';
       }
+      atualizarDestaqueBotoesModalServico();
+      await carregarSolicitacoesContratante();
+      await registrarSolicitacaoNovoLancamento();
 
-      document.getElementById('srv-titulo-modal').innerText = isNovoLancamento
-        ? 'Campanha ou Prorrogação por Campanha'
-        : 'Pagamento da Adesão Inicial';
-      document.getElementById('srv-desc').innerText = isNovoLancamento
-        ? `Escolha 30, 60 ou 90 dias a partir do lançamento, ou prorrogue com +15 dias (${formatarValorCurtoSemZero(tab.prorrog15)}) / +30 dias (${formatarValorCurtoSemZero(tab.prorrog30)})`
-        : (configPlataforma?.descricao_servico || 'Adesão inicial ao CotaClick');
+      document.getElementById('srv-titulo-modal').innerText = 'Pacote Mensal por Campanha / Prorrogação';
+      document.getElementById('srv-desc').innerText = `Sem Pix de adesão inicial • Escolha 30d (${formatarValorCurtoSemZero(tab.campanha30)}), 60d (${formatarValorCurtoSemZero(tab.campanha60)}) ou 90d (${formatarValorCurtoSemZero(tab.campanha90)}), ou prorrogue (+15d / +30d)`;
       document.getElementById('srv-recebedor').innerText = configPlataforma?.pix_recebedor || 'Não configurado';
 
       renderizarQrEValorModalServico();
@@ -2837,6 +2795,7 @@
           nome_operacao: nome_completo,
           status_autorizacao: 'pendente_pagamento',
           autorizado_publico: false,
+          adesao_paga: true,
           termo_aceito: true,
           termo_versao: TERMO_VERSAO,
           termo_aceito_em: momentoAceite.toISOString(),
@@ -2856,12 +2815,11 @@
           };
           const retry = await sb.from('contratantes').insert([payloadBase]).select().single();
           if (retry.error) throw retry.error;
-          contrCriado = { ...retry.data, termo_aceito: true, termo_versao: TERMO_VERSAO, termo_aceito_em: momentoAceite.toISOString(), termo_texto_snapshot: termoIncorporado };
+          contrCriado = { ...retry.data, adesao_paga: true, termo_aceito: true, termo_versao: TERMO_VERSAO, termo_aceito_em: momentoAceite.toISOString(), termo_texto_snapshot: termoIncorporado };
         }
 
         contratanteAtual = contrCriado;
         await mostrarPainelLogado();
-        await abrirModalPixServico('adesao');
       } catch (err) {
         alert('Erro no cadastro: ' + formatarErroCadastro(err));
       } finally {
@@ -2964,16 +2922,13 @@
       const tab = obterTabelaPrecosPlataforma();
       const autorizado = contratanteAtual.status_autorizacao === 'autorizado' && contratanteAtual.autorizado_publico === true;
       const suspenso = contratanteAtual.status_autorizacao === 'suspenso';
-      const adesaoPaga = adesaoInicialJaPaga();
 
       const banner = document.getElementById('banner-autorizacao');
       const badge = document.getElementById('badge-status-conta');
       const titulo = document.getElementById('titulo-status-conta');
       const desc = document.getElementById('desc-status-conta');
-      const btnPixAdesao = document.getElementById('btn-pix-adesao-inicial');
       const btnTaxaLancamento = document.getElementById('btn-taxa-novo-lancamento');
 
-      if (btnPixAdesao) btnPixAdesao.classList.toggle('hidden', adesaoPaga);
       if (btnTaxaLancamento) btnTaxaLancamento.classList.remove('hidden');
 
       if (autorizado) {
@@ -2981,7 +2936,7 @@
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-emerald-500 text-slate-950';
         badge.innerText = 'AUTORIZADO PARA O PÚBLICO';
         titulo.innerText = 'Sua vitrine CotaClick está liberada para o público';
-        desc.innerText = `Campanhas de 30d (${formatarValorCurtoSemZero(tab.campanha30)}), 60d (${formatarValorCurtoSemZero(tab.campanha60)}) ou 90d (${formatarValorCurtoSemZero(tab.campanha90)}) contadas a partir do lançamento, com prorrogação de +15d (${formatarValorCurtoSemZero(tab.prorrog15)}) ou +30d (${formatarValorCurtoSemZero(tab.prorrog30)}).`;
+        desc.innerText = `Sem Pix de adesão inicial • Pacotes mensais por campanha: 30d (${formatarValorCurtoSemZero(tab.campanha30)}), 60d (${formatarValorCurtoSemZero(tab.campanha60)}) ou 90d (${formatarValorCurtoSemZero(tab.campanha90)}) a partir do lançamento, com prorrogação de +15d (${formatarValorCurtoSemZero(tab.prorrog15)}) ou +30d (${formatarValorCurtoSemZero(tab.prorrog30)}).`;
       } else if (suspenso) {
         banner.className = 'rounded-xl p-4 border border-rose-500/40 bg-rose-500/10 space-y-4 no-print';
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-rose-600 text-white';
@@ -2991,9 +2946,9 @@
       } else {
         banner.className = 'rounded-xl p-4 border border-amber-500/40 bg-amber-500/10 space-y-4 no-print';
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-amber-400 text-slate-950';
-        badge.innerText = 'MODO RASCUNHO (AGUARDANDO AUTORIZAÇÃO)';
-        titulo.innerText = 'Apenas você pode visualizar seus rascunhos no momento';
-        desc.innerText = `Realize o pagamento da adesão inicial (${formatarMoeda(obterValorAdesaoInicial())}) via QR Code Pix para liberar sua conta e campanhas.`;
+        badge.innerText = 'MODO RASCUNHO (AGUARDANDO ATIVAÇÃO DE PACOTE)';
+        titulo.innerText = 'Sem Pix de adesão inicial — ative um pacote mensal por campanha';
+        desc.innerText = `Não há cobrança inicial de adesão. Selecione um pacote mensal por campanha (30d ${formatarValorCurtoSemZero(tab.campanha30)}, 60d ${formatarValorCurtoSemZero(tab.campanha60)} ou 90d ${formatarValorCurtoSemZero(tab.campanha90)}) para liberar sua campanha.`;
       }
     }
 
@@ -3470,7 +3425,7 @@
         pix: 'Minha Conta Pix',
         cadastrar_produto: 'Produtos Cadastrados',
         produtos_publicados: 'Produtos Publicados',
-        pagamentos: 'Pagamentos',
+        pagamentos: 'Pacotes & Pagamentos',
         comunicacao: 'Comunicação / Cotistas',
         relatorios: 'Relatórios (PDF)'
       };
@@ -3644,7 +3599,7 @@
 
       if (status === 'ativo') {
         const confirmouPublicacao = confirm(
-          `Lançar campanha de ${pacote_dias} dias (${formatarMoeda(pacoteObj.valor)}) agora? O prazo contará ${pacote_dias} dias a partir do lançamento, e produto, cotas e valores ficarão bloqueados.`
+          `Lançar campanha no pacote mensal de ${pacote_dias} dias (${formatarMoeda(pacoteObj.valor)}) agora? O prazo contará ${pacote_dias} dias a partir do lançamento, e produto, cotas e valores ficarão bloqueados.`
         );
         if (!confirmouPublicacao) return;
       }
@@ -3701,7 +3656,7 @@
 
         if (inserido) produtoAtual = enriquecerProdutoComPrazo({ ...inserido, ...extras });
         alert(status === 'rascunho'
-          ? `Rascunho salvo com pacote de ${pacote_dias} dias! A contagem começará quando você lançar.`
+          ? `Rascunho salvo com pacote mensal de ${pacote_dias} dias! A contagem começará quando você lançar.`
           : `Campanha de ${pacote_dias} dias lançada! Vencimento em ${formatarDataHoraCurta(dataTerminoMs)}.`
         );
         await carregarProdutos();
@@ -3755,7 +3710,7 @@
 
         const prazoDetalhe = p.data_lancamento
           ? ` • Início: ${formatarDataHoraCurta(p.data_lancamento)} • Término: ${formatarDataHoraCurta(p.data_termino)}`
-          : ` • Prazo: ${p.pacote_dias} dias a partir do lançamento`;
+          : ` • Pacote mensal: ${p.pacote_dias} dias a partir do lançamento`;
 
         const row = document.createElement('div');
         row.className = 'flex flex-wrap justify-between items-center bg-slate-900 p-2.5 rounded-lg border border-slate-800 gap-2 text-xs';
@@ -3794,7 +3749,7 @@
       if (novoStatus === 'ativo') {
         const dias = Number(prodAlvo.pacote_dias || 30);
         const confirmarPub = confirm(
-          `Lançar "${prodAlvo.titulo}" com prazo de ${dias} dias a partir de agora? Produto, cotas e valores ficarão bloqueados.`
+          `Lançar "${prodAlvo.titulo}" com pacote mensal de ${dias} dias a partir de agora? Produto, cotas e valores ficarão bloqueados.`
         );
         if (!confirmarPub) return;
 
@@ -3874,9 +3829,9 @@
       const resumoPrazo = document.getElementById('edit-resumo-prazo-box');
       if (resumoPrazo) {
         if (p.data_lancamento) {
-          resumoPrazo.innerHTML = `Lançamento: <strong>${formatarDataHoraCurta(p.data_lancamento)}</strong> • Pacote: <strong>${p.pacote_dias}d</strong>${p.dias_prorrogados ? ` + <strong>${p.dias_prorrogados}d</strong> prorrogados` : ''} • Término: <strong class="text-emerald-400">${formatarDataHoraCurta(p.data_termino)}</strong>`;
+          resumoPrazo.innerHTML = `Lançamento: <strong>${formatarDataHoraCurta(p.data_lancamento)}</strong> • Pacote mensal: <strong>${p.pacote_dias}d</strong>${p.dias_prorrogados ? ` + <strong>${p.dias_prorrogados}d</strong> prorrogados` : ''} • Término: <strong class="text-emerald-400">${formatarDataHoraCurta(p.data_termino)}</strong>`;
         } else {
-          resumoPrazo.innerHTML = `Rascunho com pacote de <strong>${p.pacote_dias} dias</strong> (${formatarMoeda(tab.pacotes[p.pacote_dias]?.valor || tab.campanha30)}). A contagem começa ao lançar.`;
+          resumoPrazo.innerHTML = `Rascunho com pacote mensal de <strong>${p.pacote_dias} dias</strong> (${formatarMoeda(tab.pacotes[p.pacote_dias]?.valor || tab.campanha30)}). A contagem começa ao lançar.`;
         }
       }
 
@@ -3919,7 +3874,7 @@
 
       if (!jaPublicado && prodOriginal.status === 'rascunho' && status === 'ativo') {
         const confirmarPub = confirm(
-          `Lançar "${titulo}" com prazo de ${pacote_dias} dias a partir de agora? Produto, cotas e valores ficarão bloqueados.`
+          `Lançar "${titulo}" com pacote mensal de ${pacote_dias} dias a partir de agora? Produto, cotas e valores ficarão bloqueados.`
         );
         if (!confirmarPub) return;
       }
