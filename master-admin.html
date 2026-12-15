@@ -21,26 +21,26 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
 
-  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 p-4 sticky top-0 z-20 no-print">
-    <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
-      <div>
+  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3 sticky top-0 z-20 no-print">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5">
+      <div class="min-w-0">
         <div class="flex items-center gap-2.5">
           <img
             src="./logo.PNG"
             alt="CotaClick"
             onerror="this.classList.add('hidden'); document.getElementById('fallback-logo-master').classList.remove('hidden');"
-            class="h-8 sm:h-9 w-auto rounded-lg object-contain bg-white p-0.5 shrink-0"
+            class="h-7 sm:h-9 w-auto rounded-lg object-contain bg-white p-0.5 shrink-0"
           >
           <span id="fallback-logo-master" class="hidden text-[10px] font-extrabold uppercase tracking-widest bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">
             Master Admin
           </span>
-          <h1 class="text-xl font-bold text-white tracking-tight">Controle Geral — CotaClick</h1>
+          <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight truncate">Controle Geral — CotaClick</h1>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Contratação por pacote de dias para novos lançamentos, avaliação de prorrogações e gestão geral</p>
+        <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Contratação por pacote de dias para novos lançamentos, avaliação de prorrogações e gestão geral</p>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="master-usuario-badge" class="hidden text-[11px] text-slate-400 bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-lg"></span>
-        <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold">
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <span id="master-usuario-badge" class="hidden text-[11px] text-slate-300 bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-lg truncate max-w-[210px]"></span>
+        <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold shrink-0">
           Sair
         </button>
       </div>
@@ -198,7 +198,7 @@
         </section>
 
         <!-- 1) Contratação para Lançamento de Novas Campanhas (por Pacote de Dias) -->
-        <section class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 space-y-3">
+        <section class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
               <h2 class="text-base font-bold text-amber-400">Contratação de Novo Lançamento (Pacote de Dias)</h2>
@@ -218,7 +218,7 @@
         </section>
 
         <!-- 2) Pedidos de Prorrogação de Campanha Já Lançada -->
-        <section class="bg-slate-900 border border-sky-500/30 rounded-2xl p-5 space-y-3">
+        <section class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
               <h2 class="text-base font-bold text-sky-400">Pedidos de Prorrogação (Campanha Já Lançada)</h2>
@@ -237,63 +237,76 @@
           <div id="lista-prorrogacoes-master" class="space-y-2.5"></div>
         </section>
 
-        <!-- Configuração de Taxas, Pacote de Dias Padrão, Pix e WhatsApp do Master Admin -->
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap justify-between items-center gap-2">
+        <!-- 3) Configuração de Taxas, Pacote de Dias Padrão, Pix e WhatsApp do Master Admin -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 border-b border-slate-800/80 pb-3">
             <div>
-              <h2 class="text-base font-bold text-emerald-400">Pacotes de Dias, Taxas, Chave Pix e WhatsApp (Master Admin)</h2>
-              <p class="text-[11px] text-slate-400">Define valores, pacote de dias padrão para novas campanhas e o número de WhatsApp do Master Admin</p>
+              <h2 class="text-base font-bold text-emerald-400">Pacotes de Dias, Taxas, Chave Pix e WhatsApp</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Define valores, pacote de dias padrão para novas campanhas e o número de WhatsApp do Master Admin</p>
             </div>
-            <span id="badge-whats-master-salvo" class="text-[11px] font-bold px-2.5 py-1 rounded bg-slate-950 text-emerald-400 border border-slate-800">
+            <span id="badge-whats-master-salvo" class="self-start sm:self-auto text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-950 text-emerald-400 border border-emerald-500/20">
               WhatsApp: não configurado
             </span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Valor Adesão Inicial (R$)</label>
-              <input id="cfg-valor-adesao" type="number" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Valor Adesão Inicial (R$)</label>
+              <input id="cfg-valor-adesao" type="text" inputmode="decimal" placeholder="69.90" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-sm text-white outline-none">
             </div>
+
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Taxa Novo Lançamento (R$)</label>
-              <input id="cfg-valor-taxa-lanc" type="number" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Taxa Novo Lançamento (R$)</label>
+              <input id="cfg-valor-taxa-lanc" type="text" inputmode="decimal" placeholder="49.59" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-sm text-white outline-none">
             </div>
+
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Pacote Padrão (Dias)</label>
-              <input id="cfg-pacote-dias" type="number" step="1" min="1" value="30" oninput="atualizarKPIs()" class="w-full bg-slate-950 border border-sky-500/40 rounded-lg p-2 text-sm text-white">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Pacote Padrão (Dias)</label>
+              <input id="cfg-pacote-dias" type="number" step="1" min="1" value="30" oninput="atualizarKPIs()" class="w-full bg-slate-950 border border-sky-500/40 focus:border-sky-400 rounded-xl p-2.5 text-sm text-white outline-none">
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                <button type="button" onclick="definirPacoteRapido(15)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200">15d</button>
+                <button type="button" onclick="definirPacoteRapido(30)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200">30d</button>
+                <button type="button" onclick="definirPacoteRapido(45)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200">45d</button>
+                <button type="button" onclick="definirPacoteRapido(60)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200">60d</button>
+              </div>
             </div>
+
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">WhatsApp Master Admin</label>
-              <input id="cfg-whatsapp-admin" type="text" placeholder="Ex: 5567999999999" class="w-full bg-slate-950 border border-emerald-500/40 rounded-lg p-2 text-sm text-white">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">WhatsApp Master Admin (DDI+DDD)</label>
+              <input id="cfg-whatsapp-admin" type="tel" inputmode="tel" placeholder="Ex: 5567999999999" class="w-full bg-slate-950 border border-emerald-500/40 focus:border-emerald-400 rounded-xl p-2.5 text-sm text-white outline-none">
             </div>
+
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Chave Pix Recebedora</label>
-              <input id="cfg-pix-chave" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Chave Pix Recebedora</label>
+              <input id="cfg-pix-chave" type="text" placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-sm text-white outline-none">
             </div>
+
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Nome do Recebedor</label>
-              <input id="cfg-pix-recebedor" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nome do Recebedor</label>
+              <input id="cfg-pix-recebedor" type="text" placeholder="Nome completo ou razão social" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-sm text-white outline-none">
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Cidade do Recebedor</label>
-              <input id="cfg-pix-cidade" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Cidade do Recebedor</label>
+              <input id="cfg-pix-cidade" type="text" placeholder="CAMPO GRANDE" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-sm text-white uppercase outline-none">
             </div>
-            <div class="sm:col-span-2 lg:col-span-3">
-              <label class="block text-[11px] text-slate-400 mb-1">Descrição do Serviço / Pacotes de Dias</label>
-              <input id="cfg-desc-servico" type="text" placeholder="Ex: Pacotes de 15, 30, 45 ou 60 dias a partir do lançamento" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Descrição do Serviço / Pacotes de Dias</label>
+              <input id="cfg-desc-servico" type="text" placeholder="Ex: Acesso ao painel de campanhas, gestão de cotas e pacotes de dias" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-sm text-white outline-none">
             </div>
           </div>
 
-          <button id="btn-salvar-config-master" onclick="salvarConfigMaster()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
-            Salvar Configurações da Plataforma
-          </button>
+          <div class="pt-1">
+            <button id="btn-salvar-config-master" onclick="salvarConfigMaster()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs transition">
+              Salvar Configurações da Plataforma
+            </button>
+          </div>
         </section>
 
-        <!-- Todos os Produtos / Publicações dos Contratantes -->
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <!-- 4) Todos os Produtos / Publicações dos Contratantes -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
               <h2 class="text-base font-bold text-amber-400">Todos os Produtos / Publicações (Prazo, Prorrogação, Autorização e Exclusão)</h2>
@@ -332,7 +345,7 @@
       </div>
 
       <!-- ABA RELATÓRIOS -->
-      <div id="area-relatorio-master" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+      <div id="area-relatorio-master" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5">
         <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-4">
           <div>
             <h2 class="text-lg font-bold text-emerald-400">Relatório Consolidado da Plataforma CotaClick</h2>
@@ -426,6 +439,24 @@
     let acaoEmAndamento = false;
     let toastTimer = null;
     let colunasConfigDisponiveis = null;
+
+    function parseDecimalBR(valor) {
+      if (typeof valor === 'number') return Number.isFinite(valor) ? valor : 0;
+      const limpo = String(valor ?? '')
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/^R\$/i, '')
+        .replace(',', '.');
+      const num = parseFloat(limpo);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function definirPacoteRapido(dias) {
+      const el = document.getElementById('cfg-pacote-dias');
+      if (!el) return;
+      el.value = String(dias);
+      atualizarKPIs();
+    }
 
     function obterPacotePadraoDias() {
       const n = parseInt(document.getElementById('cfg-pacote-dias')?.value || '30', 10);
@@ -676,11 +707,11 @@
     }
 
     function obterValoresConfigAtuais() {
-      const adesao = parseFloat(document.getElementById('cfg-valor-adesao')?.value || '69.90');
-      const taxaLanc = parseFloat(document.getElementById('cfg-valor-taxa-lanc')?.value || '0');
+      const adesao = parseDecimalBR(document.getElementById('cfg-valor-adesao')?.value ?? '69.90');
+      const taxaLanc = parseDecimalBR(document.getElementById('cfg-valor-taxa-lanc')?.value ?? '0');
       return {
-        valorAdesao: Number.isFinite(adesao) && adesao >= 0 ? adesao : 69.90,
-        valorTaxaLanc: Number.isFinite(taxaLanc) && taxaLanc >= 0 ? taxaLanc : 0
+        valorAdesao: adesao >= 0 ? adesao : 69.90,
+        valorTaxaLanc: taxaLanc >= 0 ? taxaLanc : 0
       };
     }
 
@@ -1374,8 +1405,10 @@
         return;
       }
       colunasConfigDisponiveis = Object.keys(data);
-      document.getElementById('cfg-valor-adesao').value = data.valor_servico ?? 69.90;
-      document.getElementById('cfg-valor-taxa-lanc').value = data.valor_taxa_lancamento ?? 0;
+      const adesaoVal = data.valor_servico ?? 69.90;
+      const taxaVal = data.valor_taxa_lancamento ?? 0;
+      document.getElementById('cfg-valor-adesao').value = Number(adesaoVal).toFixed(2);
+      document.getElementById('cfg-valor-taxa-lanc').value = Number(taxaVal).toFixed(2);
       if (data.pacote_padrao_dias || data.dias_pacote) {
         document.getElementById('cfg-pacote-dias').value = data.pacote_padrao_dias || data.dias_pacote;
       }
@@ -1395,12 +1428,13 @@
       btn.innerText = 'Salvando...';
 
       try {
+        const { valorAdesao, valorTaxaLanc } = obterValoresConfigAtuais();
         const whatsNormalizado = normalizarFoneWhatsApp(document.getElementById('cfg-whatsapp-admin')?.value || '');
         const pacoteDias = obterPacotePadraoDias();
         const basePayload = {
           id: 1,
-          valor_servico: parseFloat(document.getElementById('cfg-valor-adesao').value || '0'),
-          valor_taxa_lancamento: parseFloat(document.getElementById('cfg-valor-taxa-lanc').value || '0'),
+          valor_servico: valorAdesao,
+          valor_taxa_lancamento: valorTaxaLanc,
           pix_chave: document.getElementById('cfg-pix-chave').value.trim(),
           pix_recebedor: document.getElementById('cfg-pix-recebedor').value.trim(),
           pix_cidade: (document.getElementById('cfg-pix-cidade').value.trim() || 'CAMPO GRANDE').toUpperCase(),
@@ -1427,6 +1461,8 @@
           if (String(error.message || '').toLowerCase().includes('column')) {
             const retry = await sb.from('config_plataforma').upsert(basePayload, { onConflict: 'id' });
             if (retry.error) return mostrarToast('Erro ao salvar configurações: ' + retry.error.message, 'erro');
+            document.getElementById('cfg-valor-adesao').value = valorAdesao.toFixed(2);
+            document.getElementById('cfg-valor-taxa-lanc').value = valorTaxaLanc.toFixed(2);
             atualizarBadgeWhatsMaster(whatsNormalizado);
             atualizarKPIs();
             mostrarToast('Taxas e Pix salvos!', 'aviso');
@@ -1435,6 +1471,8 @@
           return mostrarToast('Erro ao salvar configurações: ' + error.message, 'erro');
         }
 
+        document.getElementById('cfg-valor-adesao').value = valorAdesao.toFixed(2);
+        document.getElementById('cfg-valor-taxa-lanc').value = valorTaxaLanc.toFixed(2);
         atualizarBadgeWhatsMaster(whatsNormalizado);
         atualizarKPIs();
         if (!document.getElementById('area-relatorio-master')?.classList.contains('hidden')) {
