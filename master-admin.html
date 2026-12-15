@@ -146,8 +146,8 @@
     <!-- Login Master -->
     <div id="tela-login-master" class="max-w-md mx-auto mt-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-3 no-print">
       <h2 class="text-lg font-bold text-amber-400">Acesso do Master Admin</h2>
-      <p class="text-xs text-slate-400">Entre com as credenciais administrativas da plataforma CotaClick.</p>
-      <input id="master-email" type="email" placeholder="E-mail do administrador" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+      <p class="text-xs text-slate-400">Acesso restrito a <strong class="text-slate-200">marllon.giggs@gmail.com</strong>.</p>
+      <input id="master-email" type="email" placeholder="marllon.giggs@gmail.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
       <input id="master-pass" type="password" placeholder="Senha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
       <button id="btn-login-master" onclick="fazerLoginMaster()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
         Entrar no Master Admin
@@ -448,6 +448,7 @@
   <script>
     const SUPABASE_URL = 'https://xeizajimdeecunpeqnhp.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_oDvab4vThZNLle5PLBsWhg_XHFDvFM-';
+    const MASTER_ADMIN_EMAIL = 'marllon.giggs@gmail.com';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let contratantes = [];
@@ -457,6 +458,25 @@
     let acaoEmAndamento = false;
     let toastTimer = null;
     let colunasConfigDisponiveis = null;
+
+    function emailEhMasterAdmin(email) {
+      return String(email || '').trim().toLowerCase() === MASTER_ADMIN_EMAIL;
+    }
+
+    function exibirAcessoNegadoMaster(emailTentado = '') {
+      document.getElementById('painel-master')?.classList.add('hidden');
+      document.getElementById('btn-sair')?.classList.add('hidden');
+      document.getElementById('master-usuario-badge')?.classList.add('hidden');
+      document.getElementById('tela-login-master')?.classList.remove('hidden');
+
+      const erroEl = document.getElementById('master-login-erro');
+      if (erroEl) {
+        erroEl.classList.remove('hidden');
+        erroEl.innerText = emailTentado
+          ? `Acesso negado para "${emailTentado}". Apenas ${MASTER_ADMIN_EMAIL} pode acessar o Master Admin.`
+          : `Acesso restrito. Apenas ${MASTER_ADMIN_EMAIL} pode acessar o Master Admin.`;
+      }
+    }
 
     function irParaSecao(id) {
       alternarAbaMaster('operacao');
@@ -971,6 +991,11 @@
     window.onload = async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
+        if (!emailEhMasterAdmin(session.user.email)) {
+          await sb.auth.signOut();
+          exibirAcessoNegadoMaster(session.user.email);
+          return;
+        }
         await abrirPainelMaster(session.user);
       }
     };
@@ -992,6 +1017,11 @@
         return;
       }
 
+      if (!emailEhMasterAdmin(email)) {
+        exibirAcessoNegadoMaster(email);
+        return;
+      }
+
       const btn = document.getElementById('btn-login-master');
       btn.disabled = true;
       btn.innerText = 'Entrando...';
@@ -1007,6 +1037,11 @@
           }
           return;
         }
+        if (!emailEhMasterAdmin(data?.user?.email)) {
+          await sb.auth.signOut();
+          exibirAcessoNegadoMaster(data?.user?.email);
+          return;
+        }
         await abrirPainelMaster(data?.user);
       } finally {
         btn.disabled = false;
@@ -1020,6 +1055,12 @@
     }
 
     async function abrirPainelMaster(user = null) {
+      if (!emailEhMasterAdmin(user?.email)) {
+        await sb.auth.signOut();
+        exibirAcessoNegadoMaster(user?.email);
+        return;
+      }
+
       document.getElementById('tela-login-master').classList.add('hidden');
       document.getElementById('painel-master').classList.remove('hidden');
       document.getElementById('btn-sair').classList.remove('hidden');
