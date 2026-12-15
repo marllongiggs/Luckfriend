@@ -3,208 +3,392 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Controle Geral — CotaClick (Master Admin)</title>
+  <title>Painel Master Admin — CotaClick</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden !important; }
+      #area-relatorio-master, #area-relatorio-master * { visibility: visible !important; }
+      #area-relatorio-master {
+        position: fixed !important; left: 0 !important; top: 0 !important;
+        width: 100% !important; background: #ffffff !important; color: #0f172a !important;
+        padding: 20px !important; margin: 0 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
 
-  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 p-4 sticky top-0 z-20">
+  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 p-4 sticky top-0 z-20 no-print">
     <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
       <div>
         <div class="flex items-center gap-2.5">
           <img
             src="./logo.PNG"
             alt="CotaClick"
-            onerror="if (!this.dataset.fb) { this.dataset.fb = '1'; this.src = '/logo.PNG'; } else { this.classList.add('hidden'); }"
-            class="h-8 w-auto rounded-lg object-contain bg-white p-0.5 shrink-0"
+            onerror="this.classList.add('hidden'); document.getElementById('fallback-logo-master').classList.remove('hidden');"
+            class="h-8 sm:h-9 w-auto rounded-lg object-contain bg-white p-0.5 shrink-0"
           >
+          <span id="fallback-logo-master" class="hidden text-[10px] font-extrabold uppercase tracking-widest bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">
+            Master Admin
+          </span>
           <h1 class="text-xl font-bold text-white tracking-tight">Controle Geral — CotaClick</h1>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">
-          Contratação por pacote de dias (30 / 60 / 90), prorrogações (+15 / +30), liberações e gestão de campanhas
-        </p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Configure taxas e Pix, aprove solicitações de novo lançamento e gerencie publicações</p>
       </div>
       <div class="flex items-center gap-2">
-        <span id="badge-admin-email" class="hidden text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold"></span>
-        <button id="btn-sair-master" onclick="fazerLogoutMaster()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold">
+        <span id="master-usuario-badge" class="hidden text-[11px] text-slate-400 bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-lg"></span>
+        <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold">
           Sair
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto p-4 pb-16">
-    <!-- Login Master Admin -->
-    <div id="tela-login-master" class="max-w-md mx-auto mt-10 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
-      <div>
-        <span class="text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded">
-          Acesso Restrito
-        </span>
-        <h2 class="text-lg font-bold text-white mt-2">Entrar no Master Admin</h2>
-        <p class="text-xs text-slate-400 mt-0.5">Use suas credenciais de administrador da plataforma CotaClick.</p>
-      </div>
+  <main class="max-w-6xl mx-auto p-4 pb-16 space-y-6">
+    <!-- Toast / Feedback Global -->
+    <div id="master-toast" class="hidden fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl no-print"></div>
 
-      <div class="space-y-3">
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">E-mail do Administrador</label>
-          <input id="master-email" type="email" placeholder="admin@cotaclick.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white">
+    <!-- Modal Detalhes do Contratante -->
+    <div id="modal-info-contratante" onclick="if(event.target === this) fecharModalInfoContratante()" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 no-print">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-sky-400">Informações do Contratante</h3>
+            <p id="info-contr-sub" class="text-[11px] text-slate-400"></p>
+          </div>
+          <button type="button" onclick="fecharModalInfoContratante()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg font-bold">Fechar</button>
         </div>
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Senha</label>
-          <input id="master-pass" type="password" placeholder="Sua senha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white">
+        <div id="info-contr-conteudo" class="space-y-2 text-xs"></div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button id="btn-info-editar-contr" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-xs">
+            Editar Cadastro
+          </button>
+          <button type="button" onclick="fecharModalInfoContratante()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3.5 py-1.5 rounded-lg text-xs">
+            Concluir
+          </button>
         </div>
-        <button id="btn-entrar-master" type="button" onclick="fazerLoginMaster()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
-          Acessar Controle Geral
-        </button>
       </div>
-      <div id="master-login-feedback" class="hidden text-xs rounded-lg p-3 border"></div>
     </div>
 
-    <!-- Painel Master Admin -->
+    <!-- Modal Editar Contratante -->
+    <div id="modal-editar-contratante" onclick="if(event.target === this) fecharModalEditarContratante()" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 no-print">
+      <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-amber-400">Editar Cadastro do Contratante</h3>
+            <p id="edit-contr-id-label" class="text-[11px] text-slate-400"></p>
+          </div>
+          <button type="button" onclick="fecharModalEditarContratante()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg font-bold">Fechar</button>
+        </div>
+
+        <input id="edit-contr-id" type="hidden">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Nome Completo</label>
+            <input id="edit-contr-nome-completo" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Nome da Operação / Vitrine</label>
+            <input id="edit-contr-nome-operacao" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">E-mail</label>
+            <input id="edit-contr-email" type="email" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Slug (URL da Vitrine)</label>
+            <input id="edit-contr-slug" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">WhatsApp do Operador / Telefone</label>
+            <input id="edit-contr-whats" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Créditos Extras Liberados</label>
+            <input id="edit-contr-extras" type="number" min="0" step="1" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Status de Autorização</label>
+            <select id="edit-contr-status" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+              <option value="autorizado">autorizado</option>
+              <option value="pendente_pagamento">pendente_pagamento</option>
+              <option value="pendente">pendente</option>
+              <option value="suspenso">suspenso</option>
+            </select>
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-200">
+              <input id="edit-contr-publico" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-emerald-500">
+              <span>Autorizado para exibição pública</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" onclick="fecharModalEditarContratante()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-lg text-xs">
+            Cancelar
+          </button>
+          <button id="btn-salvar-editar-contr" type="button" onclick="salvarEdicaoContratante()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+            Salvar Alterações
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Master -->
+    <div id="tela-login-master" class="max-w-md mx-auto mt-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-3 no-print">
+      <h2 class="text-lg font-bold text-amber-400">Acesso do Master Admin</h2>
+      <p class="text-xs text-slate-400">Entre com as credenciais administrativas da plataforma CotaClick.</p>
+      <input id="master-email" type="email" placeholder="E-mail do administrador" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+      <input id="master-pass" type="password" placeholder="Senha" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+      <button id="btn-login-master" onclick="fazerLoginMaster()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-sm">
+        Entrar no Master Admin
+      </button>
+      <div id="master-login-erro" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2.5"></div>
+    </div>
+
+    <!-- Conteúdo Master -->
     <div id="painel-master" class="hidden space-y-6">
 
       <!-- Navegação de Abas -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-wrap gap-2">
-        <button id="tab-cfg-valores" onclick="alternarAbaMaster('valores')" class="bg-emerald-500 text-slate-950 px-4 py-2 rounded-xl text-xs font-extrabold">
-          Valores, Pix e WhatsApp
-        </button>
-        <button id="tab-solicitacoes" onclick="alternarAbaMaster('solicitacoes')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-xl text-xs font-bold border border-slate-700">
-          Solicitações (30/60/90 • +15/+30)
-        </button>
-        <button id="tab-contratantes" onclick="alternarAbaMaster('contratantes')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-xl text-xs font-bold border border-slate-700">
-          Contratantes e Adesão
-        </button>
-        <button id="tab-campanhas" onclick="alternarAbaMaster('campanhas')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-xl text-xs font-bold border border-slate-700">
-          Campanhas Ativas
-        </button>
-      </section>
-
-      <!-- Aba 1: Valores (30, 60, 90, +15, +30), Pix e WhatsApp -->
-      <section id="aba-master-valores" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 block">WhatsApp & Tabela Oficial</span>
-            <h2 class="text-lg font-bold text-white mt-0.5">Define valores para 30 dias, 60 dias, 90 dias, Prorrogação +15 e Prorrogação +30</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Ao salvar aqui, o Painel do Operador passa a ler esses valores e prazos.</p>
-          </div>
-          <span id="badge-whats-salvo" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            WhatsApp Salvo: não informado
-          </span>
-        </div>
-
-        <div class="bg-slate-950/90 border border-slate-800 rounded-xl overflow-hidden">
-          <div class="grid grid-cols-12 px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 text-xs font-bold text-slate-300">
-            <div class="col-span-7 sm:col-span-8">Opção</div>
-            <div class="col-span-5 sm:col-span-4 text-right">Valor (R$)</div>
-          </div>
-
-          <div class="divide-y divide-slate-800/80 text-sm">
-            <div class="grid grid-cols-12 items-center px-4 py-3 gap-3">
-              <div class="col-span-7 sm:col-span-8 font-semibold text-white">30 dias</div>
-              <div class="col-span-5 sm:col-span-4">
-                <input id="cfg-val-30" type="number" step="0.01" min="0" placeholder="40.00" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-lg px-3 py-2 text-right font-bold text-emerald-300 outline-none">
-              </div>
-            </div>
-
-            <div class="grid grid-cols-12 items-center px-4 py-3 gap-3">
-              <div class="col-span-7 sm:col-span-8 font-semibold text-white">60 dias</div>
-              <div class="col-span-5 sm:col-span-4">
-                <input id="cfg-val-60" type="number" step="0.01" min="0" placeholder="50.00" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-lg px-3 py-2 text-right font-bold text-emerald-300 outline-none">
-              </div>
-            </div>
-
-            <div class="grid grid-cols-12 items-center px-4 py-3 gap-3 bg-emerald-500/5">
-              <div class="col-span-7 sm:col-span-8 font-semibold text-emerald-300">
-                90 dias <span class="text-[11px] font-normal text-slate-400 ml-1">(Pacote trimestral)</span>
-              </div>
-              <div class="col-span-5 sm:col-span-4">
-                <input id="cfg-val-90" type="number" step="0.01" min="0" placeholder="70.00" class="w-full bg-slate-900 border border-emerald-500/50 focus:border-emerald-400 rounded-lg px-3 py-2 text-right font-bold text-emerald-300 outline-none">
-              </div>
-            </div>
-
-            <div class="grid grid-cols-12 items-center px-4 py-3 gap-3">
-              <div class="col-span-7 sm:col-span-8 font-semibold text-sky-300">Prorrogação +15</div>
-              <div class="col-span-5 sm:col-span-4">
-                <input id="cfg-val-p15" type="number" step="0.01" min="0" placeholder="20.00" class="w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-right font-bold text-sky-300 outline-none">
-              </div>
-            </div>
-
-            <div class="grid grid-cols-12 items-center px-4 py-3 gap-3">
-              <div class="col-span-7 sm:col-span-8 font-semibold text-sky-300">Prorrogação +30</div>
-              <div class="col-span-5 sm:col-span-4">
-                <input id="cfg-val-p30" type="number" step="0.01" min="0" placeholder="50.00" class="w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-right font-bold text-sky-300 outline-none">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp Master Admin (DDI+DDD)</label>
-            <input id="cfg-whats-master" type="text" placeholder="55659999998940" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Adesão Inicial da Conta (R$)</label>
-            <input id="cfg-valor-adesao" type="number" step="0.01" min="0" placeholder="40.00" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Chave Pix Recebedora</label>
-            <input id="cfg-pix-chave" type="text" placeholder="Chave Pix do Master Admin" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Nome do Recebedor</label>
-            <input id="cfg-pix-recebedor" type="text" placeholder="Nome completo ou razão social" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white">
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Cidade do Recebedor</label>
-            <input id="cfg-pix-cidade" type="text" placeholder="CAMPO GRANDE" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white uppercase">
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <span id="feedback-salvar-config" class="text-xs text-slate-400"></span>
-          <button id="btn-salvar-config-master" type="button" onclick="salvarConfigPlataformaMaster()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs">
-            Salvar Tabela, Pix e WhatsApp
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 no-print">
+        <div class="flex flex-wrap gap-2">
+          <button id="tab-master-operacao" onclick="alternarAbaMaster('operacao')" class="bg-amber-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold">
+            Operação, Taxas e Publicações
+          </button>
+          <button id="tab-master-contratantes" onclick="alternarAbaMaster('contratantes')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold">
+            Contratantes Cadastrados
+          </button>
+          <button id="tab-master-relatorios" onclick="alternarAbaMaster('relatorios')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold">
+            Relatório Geral
           </button>
         </div>
-      </section>
+        <button onclick="atualizarTudoMaster()" class="text-xs text-emerald-400 underline">Atualizar Dados</button>
+      </div>
 
-      <!-- Aba 2: Solicitações de Campanha e Prorrogação -->
-      <section id="aba-master-solicitacoes" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-white">Solicitações de Campanha e Prorrogação</h2>
-            <p class="text-xs text-slate-400">Aprove ou recuse pedidos enviados pelos operadores.</p>
-          </div>
-          <button type="button" onclick="carregarSolicitacoesMaster()" class="text-xs text-emerald-400 underline font-semibold">Atualizar</button>
-        </div>
-        <div id="lista-solicitacoes-master" class="space-y-3"></div>
-      </section>
+      <!-- ABA OPERAÇÃO -->
+      <div id="conteudo-master-operacao" class="space-y-6 no-print">
 
-      <!-- Aba 3: Contratantes -->
-      <section id="aba-master-contratantes" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-white">Contratantes Cadastrados</h2>
-            <p class="text-xs text-slate-400">Autorize ou suspenda a exibição pública da vitrine de cada operador.</p>
+        <!-- Resumo / KPIs -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4">
+            <span class="text-[11px] text-amber-400 uppercase font-bold block">Solicitações Pendentes</span>
+            <span id="kpi-sol-pendentes" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="kpi-taxa-lanc-atual" class="text-[11px] text-slate-400 mt-0.5 block">Taxa lançamento: R$ 0,00</span>
           </div>
-          <button type="button" onclick="carregarContratantesMaster()" class="text-xs text-emerald-400 underline font-semibold">Atualizar</button>
-        </div>
-        <div id="lista-contratantes-master" class="space-y-3"></div>
-      </section>
+          <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4">
+            <span class="text-[11px] text-emerald-400 uppercase font-bold block">Contratantes Autorizados</span>
+            <span id="kpi-contr-autorizados" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="kpi-contr-total" class="text-[11px] text-slate-400 mt-0.5 block">Total cadastrados: 0</span>
+          </div>
+          <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4">
+            <span class="text-[11px] text-sky-400 uppercase font-bold block">Produtos Publicados</span>
+            <span id="kpi-prod-ativos" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="kpi-prod-rascunhos" class="text-[11px] text-slate-400 mt-0.5 block">Rascunhos: 0</span>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+            <span class="text-[11px] text-slate-400 uppercase font-bold block">Adesão Inicial Atual</span>
+            <span id="kpi-adesao-atual" class="text-2xl font-extrabold text-emerald-400 mt-1 block">R$ 0,00</span>
+            <span class="text-[11px] text-slate-400 mt-0.5 block">Inclui 1º lançamento</span>
+          </div>
+        </section>
 
-      <!-- Aba 4: Campanhas Ativas -->
-      <section id="aba-master-campanhas" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-white">Campanhas / Produtos na Plataforma</h2>
-            <p class="text-xs text-slate-400">Visão geral dos produtos, prazos de 30, 60 ou 90 dias e status.</p>
+        <!-- Solicitações de Taxa de Novo Lançamento -->
+        <section class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="text-base font-bold text-amber-400">Solicitações de Novo Lançamento</h2>
+              <p class="text-[11px] text-slate-400">Contratantes que solicitaram/pagaram a taxa de novo lançamento aguardam aqui para aprovar (+1 anúncio) ou recusar.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="filtro-status-solicitacao" onchange="renderizarSolicitacoesMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
+                <option value="pendente">Pendentes</option>
+                <option value="todos">Todas</option>
+                <option value="aprovado">Aprovadas</option>
+                <option value="recusado">Recusadas</option>
+              </select>
+              <button onclick="carregarSolicitacoesMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
+            </div>
           </div>
-          <button type="button" onclick="carregarCampanhasMaster()" class="text-xs text-emerald-400 underline font-semibold">Atualizar</button>
+          <div id="lista-solicitacoes-master" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Configuração de Taxas, Recebimento Pix e WhatsApp do Master Admin -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="text-base font-bold text-emerald-400">Taxas do Serviço, Chave Pix e WhatsApp (Master Admin)</h2>
+              <p class="text-[11px] text-slate-400">Define valores, recebimento e o número de WhatsApp que receberá os avisos e solicitações dos operadores</p>
+            </div>
+            <span id="badge-whats-master-salvo" class="text-[11px] font-bold px-2.5 py-1 rounded bg-slate-950 text-emerald-400 border border-slate-800">
+              WhatsApp: não configurado
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Valor Adesão Inicial (R$)</label>
+              <input id="cfg-valor-adesao" type="number" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Taxa por Novo Lançamento (R$)</label>
+              <input id="cfg-valor-taxa-lanc" type="number" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">WhatsApp Master Admin (DDI+DDD)</label>
+              <input id="cfg-whatsapp-admin" type="text" placeholder="Ex: 5567999999999" class="w-full bg-slate-950 border border-emerald-500/40 rounded-lg p-2 text-sm text-white">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Chave Pix Recebedora</label>
+              <input id="cfg-pix-chave" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Nome do Recebedor</label>
+              <input id="cfg-pix-recebedor" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Cidade do Recebedor</label>
+              <input id="cfg-pix-cidade" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+            <div class="sm:col-span-2 lg:col-span-3">
+              <label class="block text-[11px] text-slate-400 mb-1">Descrição do Serviço</label>
+              <input id="cfg-desc-servico" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+            </div>
+          </div>
+
+          <button id="btn-salvar-config-master" onclick="salvarConfigMaster()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
+            Salvar Configurações da Plataforma
+          </button>
+        </section>
+
+        <!-- Todos os Produtos / Publicações dos Contratantes -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="text-base font-bold text-amber-400">Todos os Produtos / Publicações (Análise, Autorização, Suspensão e Exclusão)</h2>
+              <p class="text-[11px] text-slate-400">Exibe todos os produtos lançados pelos contratantes para autorizar, suspender da vitrine ou apagar.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="busca-produto-master" type="text" oninput="renderizarProdutosMaster()" placeholder="Buscar produto ou contratante..." class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs w-56">
+              <select id="filtro-status-prod-master" onchange="renderizarProdutosMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
+                <option value="todos">Todos os status</option>
+                <option value="ativo">Publicados / Ativos</option>
+                <option value="suspenso">Suspensos</option>
+                <option value="rascunho">Rascunhos</option>
+                <option value="concluido">Concluídos</option>
+              </select>
+              <button onclick="carregarProdutosMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
+            </div>
+          </div>
+          <div id="lista-produtos-master" class="space-y-2.5"></div>
+        </section>
+
+      </div>
+
+      <!-- ABA CONTRATANTES CADASTRADOS -->
+      <div id="area-contratantes-master" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 no-print">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-base font-bold text-sky-400">Contratantes Cadastrados</h2>
+            <p class="text-[11px] text-slate-400">Lista compacta com acesso rápido a informações completas, edição de cadastro, créditos extras e status.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="busca-contratante-master" type="text" oninput="renderizarContratantes()" placeholder="Buscar nome, e-mail, slug ou WhatsApp..." class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs w-60">
+            <button onclick="carregarContratantes()" class="text-xs text-emerald-400 underline">Atualizar</button>
+          </div>
         </div>
-        <div id="lista-campanhas-master" class="space-y-3"></div>
-      </section>
+        <div id="lista-contratantes-master" class="space-y-1.5"></div>
+      </div>
+
+      <!-- ABA RELATÓRIOS -->
+      <div id="area-relatorio-master" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+        <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-emerald-400">Relatório Consolidado da Plataforma CotaClick</h2>
+            <p id="rel-master-subtitulo" class="text-xs text-slate-400 mt-0.5">Gerado em —</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="renderizarRelatorioMaster()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold">
+              Atualizar Relatório
+            </button>
+            <button onclick="window.print()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-extrabold">
+              Exportar / Imprimir PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros do Relatório -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 no-print">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Filtrar Contratante</label>
+            <input id="rel-master-busca" type="text" oninput="renderizarRelatorioMaster()" placeholder="Nome, e-mail, slug ou WhatsApp..." class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Situação do Contratante</label>
+            <select id="rel-master-status" onchange="renderizarRelatorioMaster()" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs">
+              <option value="todos">Todos os contratantes</option>
+              <option value="autorizado">Apenas autorizados / pagos</option>
+              <option value="pendente">Pendentes / não autorizados</option>
+              <option value="suspenso">Suspensos</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Cartões de Resumo do Relatório -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+            <span class="text-[11px] text-slate-400 uppercase font-bold block">Contratantes</span>
+            <span id="rel-kpi-qtd-contratantes" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="rel-kpi-detalhe-contratantes" class="text-[11px] text-sky-300 mt-0.5 block">0 autorizados</span>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+            <span class="text-[11px] text-slate-400 uppercase font-bold block">Total de Anúncios</span>
+            <span id="rel-kpi-qtd-anuncios" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="rel-kpi-detalhe-anuncios" class="text-[11px] text-amber-300 mt-0.5 block">0 publicados • 0 rascunhos</span>
+          </div>
+          <div class="bg-slate-950/80 border border-emerald-500/30 rounded-xl p-4">
+            <span class="text-[11px] text-emerald-400 uppercase font-bold block">Total Arrecadado (Estimado)</span>
+            <span id="rel-kpi-total-arrecadado" class="text-2xl font-extrabold text-emerald-400 mt-1 block">R$ 0,00</span>
+            <span id="rel-kpi-breakdown-arrecadado" class="text-[11px] text-slate-400 mt-0.5 block">Adesões: R$ 0,00 • Extras: R$ 0,00</span>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+            <span class="text-[11px] text-slate-400 uppercase font-bold block">Taxas Vigentes</span>
+            <span id="rel-kpi-taxas-vigentes" class="text-sm font-extrabold text-white mt-1.5 block">Adesão: R$ 0,00</span>
+            <span id="rel-kpi-taxa-extra-vigente" class="text-xs text-slate-300 mt-0.5 block">Novo lançamento: R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- Tabela Detalhada por Contratante -->
+        <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-2">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Detalhamento por Contratante</h3>
+            <span class="text-[11px] text-slate-400">Valor calculado com base na adesão confirmada + créditos extras liberados × taxa de novo lançamento</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-2 pr-3">Contratante</th>
+                  <th class="py-2 px-3">Status</th>
+                  <th class="py-2 px-3 text-center">Anúncios Publicados</th>
+                  <th class="py-2 px-3 text-center">Rascunhos</th>
+                  <th class="py-2 px-3 text-center">Total Anúncios</th>
+                  <th class="py-2 px-3 text-center">Extras Liberados</th>
+                  <th class="py-2 pl-3 text-right">Valor Pago / Estimado</th>
+                </tr>
+              </thead>
+              <tbody id="rel-master-tbody" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
 
     </div>
   </main>
@@ -214,384 +398,1064 @@
     const SUPABASE_KEY = 'sb_publishable_oDvab4vThZNLle5PLBsWhg_XHFDvFM-';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let usuarioMaster = null;
-    let configAtualMaster = null;
+    let contratantes = [];
+    let todosProdutosMaster = [];
+    let solicitacoesMaster = [];
+    let acaoEmAndamento = false;
+    let toastTimer = null;
+    let colunasConfigDisponiveis = null;
+
+    function lerMetaCampanhasMaster(contratanteId) {
+      try {
+        const raw = localStorage.getItem(`cotaclick_meta_campanhas_${contratanteId || 'anon'}`);
+        const obj = raw ? JSON.parse(raw) : {};
+        return obj && typeof obj === 'object' ? obj : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function calcularInfoPrazoProduto(p) {
+      const meta = lerMetaCampanhasMaster(p?.contratante_id);
+      const pacoteDias = Number(p?.pacote_dias || meta.pacote_dias || 30);
+      const diasProrrogados = Number(p?.dias_prorrogados || meta.dias_prorrogados || 0);
+      const totalDias = pacoteDias + diasProrrogados;
+      const dataLancamento = p?.data_lancamento || meta.data_lancamento || p?.criado_em || null;
+      const inicioMs = dataLancamento ? new Date(dataLancamento).getTime() : null;
+      const terminoMs = inicioMs ? (inicioMs + totalDias * 24 * 60 * 60 * 1000) : null;
+      const expirada = Boolean(terminoMs !== null && terminoMs <= Date.now());
+      const msgEnc = (p?.mensagem_encerramento || meta.mensagem_encerramento || '').trim();
+
+      return {
+        pacoteDias,
+        diasProrrogados,
+        totalDias,
+        dataLancamento,
+        terminoIso: terminoMs ? new Date(terminoMs).toISOString() : null,
+        expirada,
+        msgEnc
+      };
+    }
+
+    function normalizarFoneWhatsApp(fone) {
+      const digitos = String(fone || '').replace(/\D/g, '');
+      if (!digitos) return '';
+      if (digitos.startsWith('55') && digitos.length >= 12) return digitos;
+      if (digitos.length === 10 || digitos.length === 11) return `55${digitos}`;
+      return digitos;
+    }
+
+    function obterWhatsAppConfig(cfg) {
+      if (!cfg) return '';
+      return (
+        cfg.whatsapp_admin ||
+        cfg.whatsapp_master ||
+        cfg.telefone_admin ||
+        cfg.celular_admin ||
+        cfg.whatsapp ||
+        cfg.telefone ||
+        ''
+      );
+    }
+
+    function atualizarBadgeWhatsMaster(valor) {
+      const el = document.getElementById('badge-whats-master-salvo');
+      if (!el) return;
+      const fmt = normalizarFoneWhatsApp(valor);
+      el.innerText = fmt ? `WhatsApp Salvo: +${fmt}` : 'WhatsApp: não configurado';
+    }
+
+    function escaparHtml(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function mostrarToast(mensagem, tipo = 'sucesso') {
+      const el = document.getElementById('master-toast');
+      if (!el) return;
+      el.classList.remove('hidden');
+      if (tipo === 'erro') {
+        el.className = 'fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl bg-rose-950/95 border-rose-500/50 text-rose-200';
+      } else if (tipo === 'aviso') {
+        el.className = 'fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl bg-amber-950/95 border-amber-500/50 text-amber-200';
+      } else {
+        el.className = 'fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl bg-emerald-950/95 border-emerald-500/50 text-emerald-200';
+      }
+      el.innerText = mensagem;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
 
     function formatarMoeda(v) {
       return `R$ ${Number(v || 0).toFixed(2).replace('.', ',')}`;
     }
 
-    function parseNumero(val, fallback = 0) {
-      if (val === null || val === undefined || val === '') return fallback;
-      if (typeof val === 'number') return Number.isFinite(val) ? val : fallback;
-      const limpo = String(val)
-        .replace(/R\$/gi, '')
-        .replace(/\s+/g, '')
-        .replace(/\.(?=\d{3}(?:,|$))/g, '')
-        .replace(',', '.');
-      const num = Number(limpo);
-      return Number.isFinite(num) ? num : fallback;
-    }
-
-    function lerValorPorChaves(obj, chaves, fallback) {
-      if (!obj) return fallback;
-      for (const k of chaves) {
-        if (Object.prototype.hasOwnProperty.call(obj, k) && obj[k] !== null && obj[k] !== undefined && obj[k] !== '') {
-          return parseNumero(obj[k], fallback);
-        }
-      }
-      return fallback;
-    }
-
-    function lerTextoPorChaves(obj, chaves, fallback = '') {
-      if (!obj) return fallback;
-      for (const k of chaves) {
-        if (Object.prototype.hasOwnProperty.call(obj, k) && obj[k] !== null && obj[k] !== undefined && String(obj[k]).trim() !== '') {
-          return String(obj[k]).trim();
-        }
-      }
-      return fallback;
-    }
-
-    function exibirFeedbackMaster(tipo, msg) {
-      const el = document.getElementById('master-login-feedback');
-      if (!el) return;
-      el.classList.remove('hidden');
-      el.className = tipo === 'sucesso'
-        ? 'text-xs rounded-lg p-3 border bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-        : 'text-xs rounded-lg p-3 border bg-rose-500/10 border-rose-500/30 text-rose-300';
-      el.innerText = msg;
-    }
-
-    async function fazerLoginMaster() {
-      const email = (document.getElementById('master-email')?.value || '').trim();
-      const password = document.getElementById('master-pass')?.value || '';
-      if (!email || !password) return exibirFeedbackMaster('erro', 'Preencha e-mail e senha.');
-
-      const btn = document.getElementById('btn-entrar-master');
-      btn.disabled = true;
-      btn.innerText = 'Entrando...';
-
-      try {
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        usuarioMaster = data.user;
-        await iniciarPainelMaster();
-      } catch (err) {
-        exibirFeedbackMaster('erro', err.message || 'Falha ao entrar.');
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'Acessar Controle Geral';
-      }
-    }
-
-    async function fazerLogoutMaster() {
-      await sb.auth.signOut();
-      location.reload();
-    }
-
     function alternarAbaMaster(aba) {
-      const abas = ['valores', 'solicitacoes', 'contratantes', 'campanhas'];
-      abas.forEach(a => {
-        const sec = document.getElementById(`aba-master-${a}`);
-        if (sec) sec.classList.toggle('hidden', a !== aba);
-      });
+      const isOperacao = aba === 'operacao';
+      const isContratantes = aba === 'contratantes';
+      const isRel = aba === 'relatorios';
 
-      const mapaBotoes = {
-        valores: document.getElementById('tab-cfg-valores'),
-        solicitacoes: document.getElementById('tab-solicitacoes'),
-        contratantes: document.getElementById('tab-contratantes'),
-        campanhas: document.getElementById('tab-campanhas')
+      document.getElementById('conteudo-master-operacao')?.classList.toggle('hidden', !isOperacao);
+      document.getElementById('area-contratantes-master')?.classList.toggle('hidden', !isContratantes);
+      document.getElementById('area-relatorio-master')?.classList.toggle('hidden', !isRel);
+
+      const ativaClass = 'bg-amber-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold';
+      const inativaClass = 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold';
+
+      document.getElementById('tab-master-operacao').className = isOperacao ? ativaClass : inativaClass;
+      document.getElementById('tab-master-contratantes').className = isContratantes
+        ? 'bg-sky-400 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold'
+        : inativaClass;
+      document.getElementById('tab-master-relatorios').className = isRel
+        ? 'bg-emerald-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold'
+        : inativaClass;
+
+      if (isContratantes) {
+        renderizarContratantes();
+      } else if (isRel) {
+        renderizarRelatorioMaster();
+      }
+    }
+
+    function abrirModalInfoContratante(id) {
+      const c = contratantes.find(item => String(item.id) === String(id));
+      if (!c) return;
+
+      const qtdAnuncios = todosProdutosMaster.filter(p => String(p.contratante_id) === String(c.id)).length;
+      const criadosEm = c.criado_em || c.created_at || '';
+      const dataFmt = criadosEm ? new Date(criadosEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'Não informada';
+
+      document.getElementById('info-contr-sub').innerText = `ID: ${c.id}`;
+      document.getElementById('info-contr-conteudo').innerHTML = `
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div><span class="text-slate-400 block text-[11px]">Nome Completo</span><strong class="text-white">${escaparHtml(c.nome_completo || '—')}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">Nome da Operação</span><strong class="text-white">${escaparHtml(c.nome_operacao || '—')}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">E-mail</span><strong class="text-sky-300">${escaparHtml(c.email || '—')}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">Slug (Vitrine)</span><strong class="text-emerald-300">${escaparHtml(c.slug || '—')}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">WhatsApp / Telefone</span><strong class="text-white">${escaparHtml(c.whatsapp_operador || c.telefone || '—')}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">Status / Público</span><strong class="text-amber-300">${escaparHtml(c.status_autorizacao || 'pendente')} • ${c.autorizado_publico ? 'Público' : 'Privado'}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">Créditos Extras</span><strong class="text-emerald-400">${Number(c.lancamentos_extras_liberados || 0)}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">Anúncios / Cadastro</span><strong class="text-white">${qtdAnuncios} anúncio(s) • ${escaparHtml(dataFmt)}</strong></div>
+        </div>
+      `;
+
+      const btnEditar = document.getElementById('btn-info-editar-contr');
+      btnEditar.onclick = () => {
+        fecharModalInfoContratante();
+        abrirModalEditarContratante(c.id);
       };
 
-      Object.entries(mapaBotoes).forEach(([k, btn]) => {
-        if (!btn) return;
-        const ativa = k === aba;
-        btn.className = ativa
-          ? 'bg-emerald-500 text-slate-950 px-4 py-2 rounded-xl text-xs font-extrabold'
-          : 'bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-xl text-xs font-bold border border-slate-700';
-      });
-
-      if (aba === 'valores') carregarConfigMaster();
-      if (aba === 'solicitacoes') carregarSolicitacoesMaster();
-      if (aba === 'contratantes') carregarContratantesMaster();
-      if (aba === 'campanhas') carregarCampanhasMaster();
+      document.getElementById('modal-info-contratante').classList.remove('hidden');
     }
 
-    function atualizarBadgeWhatsMaster(whats) {
-      const el = document.getElementById('badge-whats-salvo');
-      if (!el) return;
-      const limpo = String(whats || '').replace(/\D/g, '');
-      el.innerText = limpo ? `WhatsApp Salvo: +${limpo}` : 'WhatsApp Salvo: não informado';
+    function fecharModalInfoContratante() {
+      document.getElementById('modal-info-contratante')?.classList.add('hidden');
     }
 
-    async function carregarConfigMaster() {
-      const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).maybeSingle();
-      configAtualMaster = data || {};
+    function abrirModalEditarContratante(id) {
+      const c = contratantes.find(item => String(item.id) === String(id));
+      if (!c) return;
 
-      const v30 = lerValorPorChaves(configAtualMaster, ['valor_30_dias', 'pacote_30_dias', 'valor_campanha_30', 'valor_taxa_lancamento'], 40);
-      const v60 = lerValorPorChaves(configAtualMaster, ['valor_60_dias', 'pacote_60_dias', 'valor_campanha_60'], 50);
-      const v90 = lerValorPorChaves(configAtualMaster, ['valor_90_dias', 'pacote_90_dias', 'valor_campanha_90'], 70);
-      const vp15 = lerValorPorChaves(configAtualMaster, ['valor_prorrogacao_15', 'prorrogacao_15', 'valor_prorrogar_15'], 20);
-      const vp30 = lerValorPorChaves(configAtualMaster, ['valor_prorrogacao_30', 'prorrogacao_30', 'valor_prorrogar_30'], 50);
-      const vAdesao = lerValorPorChaves(configAtualMaster, ['valor_servico', 'valor_adesao'], 40);
+      document.getElementById('edit-contr-id').value = c.id;
+      document.getElementById('edit-contr-id-label').innerText = `ID: ${c.id}`;
+      document.getElementById('edit-contr-nome-completo').value = c.nome_completo || '';
+      document.getElementById('edit-contr-nome-operacao').value = c.nome_operacao || '';
+      document.getElementById('edit-contr-email').value = c.email || '';
+      document.getElementById('edit-contr-slug').value = c.slug || '';
+      document.getElementById('edit-contr-whats').value = c.whatsapp_operador || c.telefone || '';
+      document.getElementById('edit-contr-extras').value = Number(c.lancamentos_extras_liberados || 0);
+      document.getElementById('edit-contr-status').value = c.status_autorizacao || 'pendente_pagamento';
+      document.getElementById('edit-contr-publico').checked = c.autorizado_publico === true;
 
-      const whats = lerTextoPorChaves(configAtualMaster, ['whatsapp_admin', 'whatsapp_master', 'whatsapp', 'telefone_admin'], '');
-      const pixChave = lerTextoPorChaves(configAtualMaster, ['pix_chave'], '');
-      const pixRec = lerTextoPorChaves(configAtualMaster, ['pix_recebedor'], '');
-      const pixCid = lerTextoPorChaves(configAtualMaster, ['pix_cidade'], 'CAMPO GRANDE');
-
-      document.getElementById('cfg-val-30').value = v30;
-      document.getElementById('cfg-val-60').value = v60;
-      document.getElementById('cfg-val-90').value = v90;
-      document.getElementById('cfg-val-p15').value = vp15;
-      document.getElementById('cfg-val-p30').value = vp30;
-      document.getElementById('cfg-valor-adesao').value = vAdesao;
-      document.getElementById('cfg-whats-master').value = whats;
-      document.getElementById('cfg-pix-chave').value = pixChave;
-      document.getElementById('cfg-pix-recebedor').value = pixRec;
-      document.getElementById('cfg-pix-cidade').value = pixCid;
-
-      atualizarBadgeWhatsMaster(whats);
+      document.getElementById('modal-editar-contratante').classList.remove('hidden');
     }
 
-    async function salvarConfigPlataformaMaster() {
-      const btn = document.getElementById('btn-salvar-config-master');
-      const fb = document.getElementById('feedback-salvar-config');
+    function fecharModalEditarContratante() {
+      document.getElementById('modal-editar-contratante')?.classList.add('hidden');
+    }
+
+    async function salvarEdicaoContratante() {
+      if (acaoEmAndamento) return;
+      const id = document.getElementById('edit-contr-id').value;
+      if (!id) return;
+
+      const btn = document.getElementById('btn-salvar-editar-contr');
       btn.disabled = true;
       btn.innerText = 'Salvando...';
-      if (fb) fb.innerText = '';
-
-      const v30 = parseNumero(document.getElementById('cfg-val-30').value, 40);
-      const v60 = parseNumero(document.getElementById('cfg-val-60').value, 50);
-      const v90 = parseNumero(document.getElementById('cfg-val-90').value, 70);
-      const vp15 = parseNumero(document.getElementById('cfg-val-p15').value, 20);
-      const vp30 = parseNumero(document.getElementById('cfg-val-p30').value, 50);
-      const vAdesao = parseNumero(document.getElementById('cfg-valor-adesao').value, 40);
-      const whats = (document.getElementById('cfg-whats-master').value || '').trim();
-      const pixChave = (document.getElementById('cfg-pix-chave').value || '').trim();
-      const pixRec = (document.getElementById('cfg-pix-recebedor').value || '').trim();
-      const pixCid = ((document.getElementById('cfg-pix-cidade').value || '').trim() || 'CAMPO GRANDE').toUpperCase();
-
-      const payloadCompleto = {
-        id: 1,
-        valor_30_dias: v30,
-        valor_60_dias: v60,
-        valor_90_dias: v90,
-        pacote_30_dias: v30,
-        pacote_60_dias: v60,
-        pacote_90_dias: v90,
-        valor_prorrogacao_15: vp15,
-        valor_prorrogacao_30: vp30,
-        prorrogacao_15: vp15,
-        prorrogacao_30: vp30,
-        valor_taxa_lancamento: v30,
-        valor_servico: vAdesao,
-        whatsapp_admin: whats,
-        whatsapp_master: whats,
-        pix_chave: pixChave,
-        pix_recebedor: pixRec,
-        pix_cidade: pixCid
-      };
-
-      const payloadEssencial = {
-        id: 1,
-        valor_30_dias: v30,
-        valor_60_dias: v60,
-        valor_90_dias: v90,
-        valor_prorrogacao_15: vp15,
-        valor_prorrogacao_30: vp30,
-        valor_servico: vAdesao,
-        whatsapp_admin: whats,
-        pix_chave: pixChave,
-        pix_recebedor: pixRec,
-        pix_cidade: pixCid
-      };
+      acaoEmAndamento = true;
 
       try {
-        let res = await sb.from('config_plataforma').upsert(payloadCompleto, { onConflict: 'id' }).select().maybeSingle();
-        if (res.error) {
-          res = await sb.from('config_plataforma').upsert(payloadEssencial, { onConflict: 'id' }).select().maybeSingle();
-        }
-        if (res.error) throw res.error;
+        const extrasNum = Math.max(0, parseInt(document.getElementById('edit-contr-extras').value || '0', 10) || 0);
+        const payload = {
+          nome_completo: document.getElementById('edit-contr-nome-completo').value.trim() || null,
+          nome_operacao: document.getElementById('edit-contr-nome-operacao').value.trim() || null,
+          email: document.getElementById('edit-contr-email').value.trim() || null,
+          slug: document.getElementById('edit-contr-slug').value.trim() || null,
+          whatsapp_operador: document.getElementById('edit-contr-whats').value.trim() || null,
+          lancamentos_extras_liberados: extrasNum,
+          status_autorizacao: document.getElementById('edit-contr-status').value,
+          autorizado_publico: document.getElementById('edit-contr-publico').checked
+        };
 
-        configAtualMaster = { ...(res.data || payloadCompleto) };
-        atualizarBadgeWhatsMaster(whats);
-        if (fb) {
-          fb.className = 'text-xs text-emerald-400 font-semibold';
-          fb.innerText = `Salvo! 30d: ${formatarMoeda(v30)} • 60d: ${formatarMoeda(v60)} • 90d: ${formatarMoeda(v90)} • +15d: ${formatarMoeda(vp15)} • +30d: ${formatarMoeda(vp30)}`;
-        }
-        alert('Configurações salvas com sucesso!');
-      } catch (err) {
-        if (fb) {
-          fb.className = 'text-xs text-rose-400 font-semibold';
-          fb.innerText = 'Erro ao salvar: ' + (err.message || err);
-        }
-        alert('Erro ao salvar configurações: ' + (err.message || err));
+        const { error } = await sb
+          .from('contratantes')
+          .update(payload)
+          .eq('id', id);
+
+        if (error) return mostrarToast('Erro ao salvar cadastro: ' + error.message, 'erro');
+
+        fecharModalEditarContratante();
+        mostrarToast('Cadastro do contratante atualizado!', 'sucesso');
+        await carregarContratantes();
+        await carregarSolicitacoesMaster();
+        await carregarProdutosMaster();
       } finally {
+        acaoEmAndamento = false;
         btn.disabled = false;
-        btn.innerText = 'Salvar Tabela, Pix e WhatsApp';
+        btn.innerText = 'Salvar Alterações';
       }
     }
 
-    async function carregarSolicitacoesMaster() {
-      const box = document.getElementById('lista-solicitacoes-master');
-      if (!box) return;
-      box.innerHTML = '<p class="text-xs text-slate-400">Carregando solicitações...</p>';
+    function obterValoresConfigAtuais() {
+      const adesao = parseFloat(document.getElementById('cfg-valor-adesao')?.value || '69.90');
+      const taxaLanc = parseFloat(document.getElementById('cfg-valor-taxa-lanc')?.value || '0');
+      return {
+        valorAdesao: Number.isFinite(adesao) && adesao >= 0 ? adesao : 69.90,
+        valorTaxaLanc: Number.isFinite(taxaLanc) && taxaLanc >= 0 ? taxaLanc : 0
+      };
+    }
 
-      const { data, error } = await sb
-        .from('solicitacoes_lancamento')
-        .select('*')
-        .order('criado_em', { ascending: false });
+    function calcularValorEstimadoContratante(contr, valorAdesao, valorTaxaLanc) {
+      const st = String(contr?.status_autorizacao || '').toLowerCase();
+      const adesaoConfirmada =
+        contr?.adesao_paga === true ||
+        contr?.pix_adesao_pago === true ||
+        contr?.autorizado_publico === true ||
+        st === 'autorizado' ||
+        st === 'ativo' ||
+        st === 'pago';
 
-      if (error) {
-        box.innerHTML = `<p class="text-xs text-rose-400">Erro ao carregar solicitações: ${error.message}</p>`;
+      const extrasLiberados = Math.max(0, Number(contr?.lancamentos_extras_liberados || 0));
+      const valorAdesaoPago = adesaoConfirmada ? valorAdesao : 0;
+      const valorExtrasPago = extrasLiberados * valorTaxaLanc;
+
+      return {
+        adesaoConfirmada,
+        extrasLiberados,
+        valorAdesaoPago,
+        valorExtrasPago,
+        totalPagoEstimado: valorAdesaoPago + valorExtrasPago
+      };
+    }
+
+    function atualizarKPIs() {
+      const pendentes = solicitacoesMaster.filter(s => String(s.status || 'pendente').toLowerCase() === 'pendente').length;
+      const autorizados = contratantes.filter(c => c.status_autorizacao === 'autorizado' && c.autorizado_publico === true).length;
+      const ativos = todosProdutosMaster.filter(p => p.status === 'ativo').length;
+      const rascunhos = todosProdutosMaster.filter(p => p.status === 'rascunho').length;
+      const { valorAdesao, valorTaxaLanc } = obterValoresConfigAtuais();
+
+      const elPend = document.getElementById('kpi-sol-pendentes');
+      const elTaxa = document.getElementById('kpi-taxa-lanc-atual');
+      const elAut = document.getElementById('kpi-contr-autorizados');
+      const elTotC = document.getElementById('kpi-contr-total');
+      const elAtiv = document.getElementById('kpi-prod-ativos');
+      const elRasc = document.getElementById('kpi-prod-rascunhos');
+      const elAdesao = document.getElementById('kpi-adesao-atual');
+
+      if (elPend) elPend.innerText = pendentes;
+      if (elTaxa) elTaxa.innerText = `Taxa lançamento: ${formatarMoeda(valorTaxaLanc)}`;
+      if (elAut) elAut.innerText = autorizados;
+      if (elTotC) elTotC.innerText = `Total cadastrados: ${contratantes.length}`;
+      if (elAtiv) elAtiv.innerText = ativos;
+      if (elRasc) elRasc.innerText = `Rascunhos: ${rascunhos}`;
+      if (elAdesao) elAdesao.innerText = formatarMoeda(valorAdesao);
+    }
+
+    function renderizarRelatorioMaster() {
+      const busca = (document.getElementById('rel-master-busca')?.value || '').trim().toLowerCase();
+      const statusFiltro = document.getElementById('rel-master-status')?.value || 'todos';
+      const { valorAdesao, valorTaxaLanc } = obterValoresConfigAtuais();
+
+      const produtosPorContratante = new Map();
+      todosProdutosMaster.forEach(p => {
+        const key = String(p.contratante_id || '');
+        if (!produtosPorContratante.has(key)) {
+          produtosPorContratante.set(key, { publicados: 0, rascunhos: 0, concluidos: 0, total: 0 });
+        }
+        const resumo = produtosPorContratante.get(key);
+        resumo.total += 1;
+        if (p.status === 'ativo') resumo.publicados += 1;
+        else if (p.status === 'rascunho') resumo.rascunhos += 1;
+        else if (p.status === 'concluido') resumo.concluidos += 1;
+      });
+
+      const linhas = contratantes
+        .filter(c => {
+          const st = String(c.status_autorizacao || 'pendente_pagamento').toLowerCase();
+          const isAut = c.status_autorizacao === 'autorizado' && c.autorizado_publico === true;
+          const isSusp = st === 'suspenso';
+
+          if (statusFiltro === 'autorizado' && !isAut) return false;
+          if (statusFiltro === 'suspenso' && !isSusp) return false;
+          if (statusFiltro === 'pendente' && (isAut || isSusp)) return false;
+
+          if (!busca) return true;
+          const alvo = `${c.nome_completo || ''} ${c.nome_operacao || ''} ${c.email || ''} ${c.slug || ''} ${c.whatsapp_operador || ''} ${c.telefone || ''}`.toLowerCase();
+          return alvo.includes(busca);
+        })
+        .map(c => {
+          const pStats = produtosPorContratante.get(String(c.id)) || { publicados: 0, rascunhos: 0, concluidos: 0, total: 0 };
+          const financeiro = calcularValorEstimadoContratante(c, valorAdesao, valorTaxaLanc);
+          return { contr: c, pStats, financeiro };
+        });
+
+      let totalContratantes = linhas.length;
+      let totalAutorizados = 0;
+      let totalPublicados = 0;
+      let totalRascunhos = 0;
+      let totalAnuncios = 0;
+      let somaAdesoes = 0;
+      let somaExtras = 0;
+      let totalArrecadado = 0;
+
+      linhas.forEach(({ contr, pStats, financeiro }) => {
+        if (contr.status_autorizacao === 'autorizado' && contr.autorizado_publico === true) totalAutorizados += 1;
+        totalPublicados += pStats.publicados;
+        totalRascunhos += pStats.rascunhos;
+        totalAnuncios += pStats.total;
+        somaAdesoes += financeiro.valorAdesaoPago;
+        somaExtras += financeiro.valorExtrasPago;
+        totalArrecadado += financeiro.totalPagoEstimado;
+      });
+
+      document.getElementById('rel-master-subtitulo').innerText = `Gerado em ${new Date().toLocaleString('pt-BR')}`;
+      document.getElementById('rel-kpi-qtd-contratantes').innerText = totalContratantes;
+      document.getElementById('rel-kpi-detalhe-contratantes').innerText = `${totalAutorizados} autorizado(s)`;
+      document.getElementById('rel-kpi-qtd-anuncios').innerText = totalAnuncios;
+      document.getElementById('rel-kpi-detalhe-anuncios').innerText = `${totalPublicados} publicados • ${totalRascunhos} rascunhos`;
+      document.getElementById('rel-kpi-total-arrecadado').innerText = formatarMoeda(totalArrecadado);
+      document.getElementById('rel-kpi-breakdown-arrecadado').innerText = `Adesões: ${formatarMoeda(somaAdesoes)} • Extras: ${formatarMoeda(somaExtras)}`;
+      document.getElementById('rel-kpi-taxas-vigentes').innerText = `Adesão: ${formatarMoeda(valorAdesao)}`;
+      document.getElementById('rel-kpi-taxa-extra-vigente').innerText = `Novo lançamento: ${formatarMoeda(valorTaxaLanc)}`;
+
+      const tbody = document.getElementById('rel-master-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (!linhas.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-slate-400">Nenhum contratante encontrado para o filtro selecionado.</td></tr>';
         return;
       }
 
-      if (!data || !data.length) {
-        box.innerHTML = '<p class="text-xs text-slate-400">Nenhuma solicitação encontrada.</p>';
-        return;
-      }
+      linhas.forEach(({ contr, pStats, financeiro }) => {
+        const nome = contr.nome_completo || contr.nome_operacao || contr.slug || 'Contratante';
+        const stRaw = String(contr.status_autorizacao || 'pendente').toLowerCase();
+        const isAut = contr.status_autorizacao === 'autorizado' && contr.autorizado_publico === true;
 
-      box.innerHTML = data.map(s => {
-        const st = String(s.status || 'pendente').toLowerCase();
-        const corBadge = st === 'aprovado' || st === 'aprovada'
-          ? 'bg-emerald-500/15 text-emerald-300'
-          : (st === 'recusado' || st === 'recusada' ? 'bg-rose-500/15 text-rose-300' : 'bg-amber-500/15 text-amber-300');
+        const statusBadge = isAut
+          ? '<span class="px-2 py-0.5 rounded font-bold bg-emerald-500/15 text-emerald-300">Autorizado</span>'
+          : (stRaw === 'suspenso'
+            ? '<span class="px-2 py-0.5 rounded font-bold bg-rose-500/15 text-rose-300">Suspenso</span>'
+            : '<span class="px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300">Pendente</span>');
 
-        return `
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div>
-              <div class="font-bold text-white text-sm">${s.contratante_nome || s.contratante_email || 'Operador'}</div>
-              <div class="text-slate-400 mt-0.5">
-                WhatsApp: <span class="text-slate-200">${s.contratante_whatsapp || '—'}</span> •
-                Valor: <strong class="text-emerald-400">${formatarMoeda(s.valor_taxa)}</strong> •
-                <span class="px-2 py-0.5 rounded font-bold ${corBadge}">${s.status || 'pendente'}</span>
-              </div>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="atualizarStatusSolicitacaoMaster('${s.id}', 'aprovado')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
-                Aprovar
-              </button>
-              <button type="button" onclick="atualizarStatusSolicitacaoMaster('${s.id}', 'recusado')" class="bg-rose-700 hover:bg-rose-600 text-white font-bold px-3 py-1.5 rounded-lg">
-                Recusar
-              </button>
-            </div>
-          </div>
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 pr-3">
+            <div class="font-bold text-white">${escaparHtml(nome)}</div>
+            <div class="text-[11px] text-slate-400">${escaparHtml(contr.email || contr.slug || '')}</div>
+          </td>
+          <td class="py-2.5 px-3">${statusBadge}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-emerald-300">${pStats.publicados}</td>
+          <td class="py-2.5 px-3 text-center text-sky-300">${pStats.rascunhos}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-white">${pStats.total}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-amber-300">${financeiro.extrasLiberados}</td>
+          <td class="py-2.5 pl-3 text-right font-extrabold text-emerald-400">${formatarMoeda(financeiro.totalPagoEstimado)}</td>
         `;
-      }).join('');
+        tbody.appendChild(tr);
+      });
     }
 
-    async function atualizarStatusSolicitacaoMaster(id, novoStatus) {
-      const { error } = await sb.from('solicitacoes_lancamento').update({ status: novoStatus }).eq('id', id);
-      if (error) return alert('Erro ao atualizar solicitação: ' + error.message);
-      await carregarSolicitacoesMaster();
+    function lerTodasSolicitacoesLocais() {
+      const resultado = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('cotaclick_solicitacoes_lanc_')) {
+            const arr = JSON.parse(localStorage.getItem(k) || '[]');
+            if (Array.isArray(arr)) resultado.push(...arr);
+          }
+        }
+      } catch (_) {}
+      return resultado;
     }
 
-    async function carregarContratantesMaster() {
-      const box = document.getElementById('lista-contratantes-master');
-      if (!box) return;
-      box.innerHTML = '<p class="text-xs text-slate-400">Carregando contratantes...</p>';
-
-      const { data, error } = await sb.from('contratantes').select('*').order('nome_completo', { ascending: true });
-      if (error) {
-        box.innerHTML = `<p class="text-xs text-rose-400">Erro: ${error.message}</p>`;
-        return;
-      }
-
-      if (!data || !data.length) {
-        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum contratante cadastrado.</p>';
-        return;
-      }
-
-      box.innerHTML = data.map(c => {
-        const autorizado = c.status_autorizacao === 'autorizado' && c.autorizado_publico === true;
-        return `
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div>
-              <div class="font-bold text-white text-sm">${c.nome_completo || c.nome_operacao || c.email}</div>
-              <div class="text-slate-400 mt-0.5">
-                Slug: <span class="text-sky-300">${c.slug || '—'}</span> •
-                WhatsApp: <span class="text-slate-200">${c.whatsapp_operador || c.telefone || '—'}</span> •
-                Status: <strong class="${autorizado ? 'text-emerald-400' : 'text-amber-300'}">${autorizado ? 'Autorizado' : (c.status_autorizacao || 'pendente')}</strong>
-              </div>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="alterarAutorizacaoContratante('${c.id}', true)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
-                Autorizar Vitrine
-              </button>
-              <button type="button" onclick="alterarAutorizacaoContratante('${c.id}', false)" class="bg-rose-700 hover:bg-rose-600 text-white font-bold px-3 py-1.5 rounded-lg">
-                Suspender
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function alterarAutorizacaoContratante(id, liberar) {
-      const payload = liberar
-        ? { status_autorizacao: 'autorizado', autorizado_publico: true, adesao_paga: true }
-        : { status_autorizacao: 'suspenso', autorizado_publico: false };
-      const { error } = await sb.from('contratantes').update(payload).eq('id', id);
-      if (error) return alert('Erro ao atualizar contratante: ' + error.message);
-      await carregarContratantesMaster();
-    }
-
-    async function carregarCampanhasMaster() {
-      const box = document.getElementById('lista-campanhas-master');
-      if (!box) return;
-      box.innerHTML = '<p class="text-xs text-slate-400">Carregando campanhas...</p>';
-
-      const { data, error } = await sb.from('produtos').select('*').order('criado_em', { ascending: false });
-      if (error) {
-        box.innerHTML = `<p class="text-xs text-rose-400">Erro: ${error.message}</p>`;
-        return;
-      }
-
-      if (!data || !data.length) {
-        box.innerHTML = '<p class="text-xs text-slate-400">Nenhuma campanha cadastrada.</p>';
-        return;
-      }
-
-      box.innerHTML = data.map(p => `
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div>
-            <div class="font-bold text-white text-sm">${p.titulo}</div>
-            <div class="text-slate-400 mt-0.5">
-              Cota: <strong class="text-emerald-400">${formatarMoeda(p.valor_numero)}</strong> •
-              Qtd: <span class="text-white">${p.total_numeros}</span> •
-              Prazo: <span class="text-sky-300">${p.pacote_dias || 30} dias</span> •
-              Status: <strong class="text-amber-300">${p.status || '—'}</strong>
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function iniciarPainelMaster() {
-      document.getElementById('tela-login-master').classList.add('hidden');
-      document.getElementById('painel-master').classList.remove('hidden');
-      document.getElementById('btn-sair-master').classList.remove('hidden');
-
-      const badgeEmail = document.getElementById('badge-admin-email');
-      if (badgeEmail && usuarioMaster?.email) {
-        badgeEmail.innerText = usuarioMaster.email;
-        badgeEmail.classList.remove('hidden');
-      }
-
-      await carregarConfigMaster();
-      await carregarSolicitacoesMaster();
+    function atualizarSolicitacaoLocalPorId(solicitacaoId, novoStatus, motivoRecusa = null) {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('cotaclick_solicitacoes_lanc_')) {
+            const arr = JSON.parse(localStorage.getItem(k) || '[]');
+            if (!Array.isArray(arr)) continue;
+            let alterou = false;
+            const atualizada = arr.map(item => {
+              if (String(item.id) === String(solicitacaoId)) {
+                alterou = true;
+                return {
+                  ...item,
+                  status: novoStatus,
+                  motivo_recusa: motivoRecusa,
+                  atualizado_em: new Date().toISOString()
+                };
+              }
+              return item;
+            });
+            if (alterou) {
+              localStorage.setItem(k, JSON.stringify(atualizada));
+            }
+          }
+        }
+      } catch (_) {}
     }
 
     window.onload = async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
-        usuarioMaster = session.user;
-        await iniciarPainelMaster();
+        await abrirPainelMaster(session.user);
       }
     };
+
+    async function fazerLoginMaster() {
+      const erroEl = document.getElementById('master-login-erro');
+      if (erroEl) {
+        erroEl.classList.add('hidden');
+        erroEl.innerText = '';
+      }
+
+      const email = document.getElementById('master-email').value.trim();
+      const password = document.getElementById('master-pass').value;
+      if (!email || !password) {
+        if (erroEl) {
+          erroEl.classList.remove('hidden');
+          erroEl.innerText = 'Informe e-mail e senha do administrador.';
+        }
+        return;
+      }
+
+      const btn = document.getElementById('btn-login-master');
+      btn.disabled = true;
+      btn.innerText = 'Entrando...';
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          if (erroEl) {
+            erroEl.classList.remove('hidden');
+            erroEl.innerText = 'Erro no login: ' + error.message;
+          }
+          return;
+        }
+        await abrirPainelMaster(data?.user);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Entrar no Master Admin';
+      }
+    }
+
+    async function fazerLogout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function abrirPainelMaster(user = null) {
+      document.getElementById('tela-login-master').classList.add('hidden');
+      document.getElementById('painel-master').classList.remove('hidden');
+      document.getElementById('btn-sair').classList.remove('hidden');
+
+      if (user?.email) {
+        const badge = document.getElementById('master-usuario-badge');
+        if (badge) {
+          badge.classList.remove('hidden');
+          badge.innerText = user.email;
+        }
+      }
+
+      await atualizarTudoMaster();
+    }
+
+    async function atualizarTudoMaster() {
+      await carregarConfigMaster();
+      await carregarContratantes();
+      await carregarSolicitacoesMaster();
+      await carregarProdutosMaster();
+      atualizarKPIs();
+      if (!document.getElementById('area-relatorio-master')?.classList.contains('hidden')) {
+        renderizarRelatorioMaster();
+      }
+    }
+
+    async function carregarSolicitacoesMaster() {
+      const locais = lerTodasSolicitacoesLocais();
+      let banco = [];
+
+      try {
+        const { data, error } = await sb
+          .from('solicitacoes_lancamento')
+          .select('*')
+          .order('criado_em', { ascending: false });
+
+        if (!error && Array.isArray(data)) {
+          banco = data;
+        }
+      } catch (_) {}
+
+      const mapa = new Map();
+      [...banco, ...locais].forEach(item => {
+        if (!item) return;
+        const chave = String(item.id || `${item.contratante_id}_${item.criado_em}`);
+        const existente = mapa.get(chave);
+        if (!existente || (banco.includes(item) && !banco.includes(existente))) {
+          mapa.set(chave, item);
+        }
+      });
+
+      solicitacoesMaster = Array.from(mapa.values()).sort((a, b) =>
+        new Date(b.criado_em || 0) - new Date(a.criado_em || 0)
+      );
+      renderizarSolicitacoesMaster();
+      atualizarKPIs();
+    }
+
+    function renderizarSolicitacoesMaster() {
+      const box = document.getElementById('lista-solicitacoes-master');
+      const filtro = document.getElementById('filtro-status-solicitacao')?.value || 'pendente';
+      if (!box) return;
+      box.innerHTML = '';
+
+      const mapaContr = new Map(contratantes.map(c => [String(c.id), c]));
+      const lista = solicitacoesMaster.filter(s => {
+        const st = String(s.status || 'pendente').toLowerCase();
+        if (filtro === 'todos') return true;
+        if (filtro === 'aprovado') return st === 'aprovado' || st === 'aprovada';
+        if (filtro === 'recusado') return st === 'recusado' || st === 'recusada';
+        return st === 'pendente';
+      });
+
+      if (!lista.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhuma solicitação encontrada para este filtro.</p>';
+        return;
+      }
+
+      lista.forEach(s => {
+        const contr = mapaContr.get(String(s.contratante_id));
+        const nomeContr = s.contratante_nome || contr?.nome_completo || contr?.nome_operacao || s.contratante_email || 'Contratante';
+        const whatsContr = s.contratante_whatsapp || contr?.whatsapp_operador || contr?.telefone || 'Sem WhatsApp';
+        const extrasAtuais = Number(contr?.lancamentos_extras_liberados || 0);
+        const st = String(s.status || 'pendente').toLowerCase();
+        const jaAprovada = st === 'aprovado' || st === 'aprovada';
+        const jaRecusada = st === 'recusado' || st === 'recusada';
+        const dataFmt = s.criado_em ? new Date(s.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+
+        let badge = '<span class="px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300">PENDENTE</span>';
+        if (jaAprovada) {
+          badge = '<span class="px-2 py-0.5 rounded font-bold bg-emerald-500/15 text-emerald-300">APROVADO</span>';
+        } else if (jaRecusada) {
+          badge = '<span class="px-2 py-0.5 rounded font-bold bg-rose-500/15 text-rose-300">RECUSADO</span>';
+        }
+
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap justify-between items-center bg-slate-950/90 border border-slate-800 rounded-xl p-3 gap-3 text-xs';
+        row.innerHTML = `
+          <div>
+            <div class="font-bold text-white text-sm">${escaparHtml(nomeContr)} <span class="text-slate-400 font-normal">(${escaparHtml(whatsContr)})</span></div>
+            <div class="text-slate-400 mt-0.5">
+              Taxa: <strong class="text-emerald-400">${formatarMoeda(s.valor_taxa)}</strong>
+              • Anúncios extras atuais: <strong class="text-sky-300">${extrasAtuais}</strong>
+              ${dataFmt ? `• Enviado em: ${escaparHtml(dataFmt)}` : ''}
+            </div>
+            <div class="mt-1">${badge} ${s.motivo_recusa ? `<span class="text-rose-300 ml-2">Motivo: ${escaparHtml(s.motivo_recusa)}</span>` : ''}</div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${!jaAprovada
+              ? `<button onclick="aprovarSolicitacaoLancamento('${escaparHtml(s.id)}', '${escaparHtml(s.contratante_id)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
+                  Aprovar e Liberar (+1 Anúncio)
+                </button>`
+              : `<span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-300 font-bold border border-emerald-500/20">Crédito Liberado</span>`
+            }
+            ${!jaRecusada && !jaAprovada
+              ? `<button onclick="recusarSolicitacaoLancamento('${escaparHtml(s.id)}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
+                  Recusar
+                </button>`
+              : ''
+            }
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    async function aprovarSolicitacaoLancamento(solicitacaoId, contratanteId) {
+      if (acaoEmAndamento) return;
+      if (!contratanteId) {
+        return mostrarToast('Solicitação sem contratante vinculado.', 'erro');
+      }
+
+      acaoEmAndamento = true;
+      try {
+        const { data: contrBanco, error: errBusca } = await sb
+          .from('contratantes')
+          .select('id, lancamentos_extras_liberados')
+          .eq('id', contratanteId)
+          .maybeSingle();
+
+        if (errBusca) {
+          return mostrarToast('Erro ao consultar contratante: ' + errBusca.message, 'erro');
+        }
+
+        const extrasAtuais = Number(contrBanco?.lancamentos_extras_liberados ?? 0);
+        const novoExtras = extrasAtuais + 1;
+
+        const { data: atualizados, error: errContr } = await sb
+          .from('contratantes')
+          .update({ lancamentos_extras_liberados: novoExtras })
+          .eq('id', contratanteId)
+          .select('id, lancamentos_extras_liberados');
+
+        if (errContr) {
+          return mostrarToast('Erro ao liberar +1 lançamento: ' + errContr.message, 'erro');
+        }
+
+        if (!atualizados || atualizados.length === 0) {
+          return mostrarToast('Nenhuma linha atualizada em contratantes (verifique RLS no Supabase).', 'erro');
+        }
+
+        try {
+          await sb
+            .from('solicitacoes_lancamento')
+            .update({ status: 'aprovado', motivo_recusa: null, atualizado_em: new Date().toISOString() })
+            .eq('id', solicitacaoId);
+        } catch (_) {}
+
+        atualizarSolicitacaoLocalPorId(solicitacaoId, 'aprovado', null);
+        mostrarToast(`Solicitação aprovada! Extras liberados agora: ${novoExtras}.`, 'sucesso');
+        await carregarContratantes();
+        await carregarSolicitacoesMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
+
+    async function recusarSolicitacaoLancamento(solicitacaoId) {
+      if (acaoEmAndamento) return;
+      const motivo = prompt('Informe o motivo da recusa (opcional):');
+      if (motivo === null) return;
+
+      acaoEmAndamento = true;
+      try {
+        const motivoLimpo = motivo.trim() || null;
+        try {
+          await sb
+            .from('solicitacoes_lancamento')
+            .update({ status: 'recusado', motivo_recusa: motivoLimpo, atualizado_em: new Date().toISOString() })
+            .eq('id', solicitacaoId);
+        } catch (_) {}
+
+        atualizarSolicitacaoLocalPorId(solicitacaoId, 'recusado', motivoLimpo);
+        mostrarToast('Solicitação marcada como recusada.', 'aviso');
+        await carregarSolicitacoesMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
+
+    async function carregarConfigMaster() {
+      const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).maybeSingle();
+      if (!data) {
+        atualizarBadgeWhatsMaster('');
+        atualizarKPIs();
+        return;
+      }
+      colunasConfigDisponiveis = Object.keys(data);
+      document.getElementById('cfg-valor-adesao').value = data.valor_servico ?? 69.90;
+      document.getElementById('cfg-valor-taxa-lanc').value = data.valor_taxa_lancamento ?? 0;
+      const whatsAtual = obterWhatsAppConfig(data);
+      document.getElementById('cfg-whatsapp-admin').value = whatsAtual;
+      atualizarBadgeWhatsMaster(whatsAtual);
+      document.getElementById('cfg-pix-chave').value = data.pix_chave || '';
+      document.getElementById('cfg-pix-recebedor').value = data.pix_recebedor || '';
+      document.getElementById('cfg-pix-cidade').value = data.pix_cidade || 'CAMPO GRANDE';
+      document.getElementById('cfg-desc-servico').value = data.descricao_servico || '';
+      atualizarKPIs();
+    }
+
+    async function salvarConfigMaster() {
+      if (acaoEmAndamento) return;
+      const btn = document.getElementById('btn-salvar-config-master');
+      btn.disabled = true;
+      btn.innerText = 'Salvando...';
+      acaoEmAndamento = true;
+
+      try {
+        const whatsNormalizado = normalizarFoneWhatsApp(document.getElementById('cfg-whatsapp-admin')?.value || '');
+        const basePayload = {
+          id: 1,
+          valor_servico: parseFloat(document.getElementById('cfg-valor-adesao').value || '0'),
+          valor_taxa_lancamento: parseFloat(document.getElementById('cfg-valor-taxa-lanc').value || '0'),
+          pix_chave: document.getElementById('cfg-pix-chave').value.trim(),
+          pix_recebedor: document.getElementById('cfg-pix-recebedor').value.trim(),
+          pix_cidade: (document.getElementById('cfg-pix-cidade').value.trim() || 'CAMPO GRANDE').toUpperCase(),
+          descricao_servico: document.getElementById('cfg-desc-servico').value.trim()
+        };
+
+        const camposWhats = ['whatsapp_admin', 'whatsapp_master', 'telefone_admin', 'celular_admin'];
+        const payloadCompleto = { ...basePayload };
+        if (colunasConfigDisponiveis && colunasConfigDisponiveis.length > 0) {
+          camposWhats.forEach(col => {
+            if (colunasConfigDisponiveis.includes(col)) payloadCompleto[col] = whatsNormalizado;
+          });
+          if (!camposWhats.some(col => colunasConfigDisponiveis.includes(col))) {
+            payloadCompleto.whatsapp_admin = whatsNormalizado;
+          }
+        } else {
+          payloadCompleto.whatsapp_admin = whatsNormalizado;
+        }
+
+        const { error } = await sb.from('config_plataforma').upsert(payloadCompleto, { onConflict: 'id' });
+        if (error) {
+          if (String(error.message || '').toLowerCase().includes('column')) {
+            const retry = await sb.from('config_plataforma').upsert(basePayload, { onConflict: 'id' });
+            if (retry.error) return mostrarToast('Erro ao salvar configurações: ' + retry.error.message, 'erro');
+            atualizarBadgeWhatsMaster(whatsNormalizado);
+            atualizarKPIs();
+            mostrarToast('Taxas e Pix salvos. Crie a coluna "whatsapp_admin" (text) em config_plataforma para salvar o WhatsApp.', 'aviso');
+            return;
+          }
+          return mostrarToast('Erro ao salvar configurações: ' + error.message, 'erro');
+        }
+
+        atualizarBadgeWhatsMaster(whatsNormalizado);
+        atualizarKPIs();
+        if (!document.getElementById('area-relatorio-master')?.classList.contains('hidden')) {
+          renderizarRelatorioMaster();
+        }
+        mostrarToast('Configurações e WhatsApp do Master Admin salvos!', 'sucesso');
+      } finally {
+        acaoEmAndamento = false;
+        btn.disabled = false;
+        btn.innerText = 'Salvar Configurações da Plataforma';
+      }
+    }
+
+    async function carregarContratantes() {
+      const { data, error } = await sb.from('contratantes').select('*').order('id', { ascending: false });
+      if (error) {
+        console.error(error);
+        mostrarToast('Erro ao carregar contratantes: ' + error.message, 'erro');
+        return;
+      }
+      contratantes = data || [];
+      renderizarContratantes();
+      atualizarKPIs();
+    }
+
+    function renderizarContratantes() {
+      const box = document.getElementById('lista-contratantes-master');
+      if (!box) return;
+      const busca = (document.getElementById('busca-contratante-master')?.value || '').trim().toLowerCase();
+      box.innerHTML = '';
+
+      const filtrados = contratantes.filter(c => {
+        if (!busca) return true;
+        const alvo = `${c.nome_completo || ''} ${c.nome_operacao || ''} ${c.email || ''} ${c.slug || ''} ${c.whatsapp_operador || ''} ${c.telefone || ''}`.toLowerCase();
+        return alvo.includes(busca);
+      });
+
+      if (!filtrados.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum contratante encontrado.</p>';
+        return;
+      }
+
+      filtrados.forEach(c => {
+        const autorizado = c.status_autorizacao === 'autorizado' && c.autorizado_publico === true;
+        const suspenso = c.status_autorizacao === 'suspenso';
+        const extras = Number(c.lancamentos_extras_liberados || 0);
+        const nomeExibicao = c.nome_completo || c.nome_operacao || c.slug || 'Contratante';
+        const whats = c.whatsapp_operador || c.telefone || '';
+
+        const statusTag = autorizado
+          ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300">autorizado</span>'
+          : (suspenso
+            ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-300">suspenso</span>'
+            : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300">${escaparHtml(c.status_autorizacao || 'pendente')}</span>`);
+
+        const row = document.createElement('div');
+        row.className = 'flex flex-col sm:flex-row sm:items-center justify-between bg-slate-950/85 border border-slate-800 rounded-lg px-3 py-2 gap-2 text-xs';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-white truncate">${escaparHtml(nomeExibicao)}</span>
+              ${statusTag}
+              <span class="text-[11px] font-semibold text-emerald-300">Extras: ${extras}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 truncate mt-0.5">
+              ${c.email ? `${escaparHtml(c.email)} • ` : ''}<span class="text-sky-300">${escaparHtml(c.slug || '')}</span>${whats ? ` • ${escaparHtml(whats)}` : ''}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1 shrink-0">
+            <button onclick="abrirModalInfoContratante('${escaparHtml(c.id)}')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 px-2 py-1 rounded font-bold text-[11px]">Info</button>
+            <button onclick="abrirModalEditarContratante('${escaparHtml(c.id)}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2 py-1 rounded font-bold text-[11px]">Editar</button>
+            <button onclick="ajustarExtrasContratante('${escaparHtml(c.id)}', -1)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2 py-1 rounded font-bold text-[11px]" title="Remover 1 crédito extra">-1</button>
+            <button onclick="ajustarExtrasContratante('${escaparHtml(c.id)}', 1)" class="bg-sky-700 hover:bg-sky-600 text-white px-2 py-1 rounded font-bold text-[11px]" title="Adicionar 1 crédito extra">+1</button>
+            <button onclick="definirAutorizacaoContratante('${escaparHtml(c.id)}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold text-[11px]">Autorizar</button>
+            <button onclick="definirAutorizacaoContratante('${escaparHtml(c.id)}', false)" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded font-bold text-[11px]">Suspender</button>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    async function ajustarExtrasContratante(id, delta) {
+      if (acaoEmAndamento) return;
+      const contr = contratantes.find(c => String(c.id) === String(id));
+      if (!contr) return;
+
+      const atual = Number(contr.lancamentos_extras_liberados || 0);
+      const novoValor = Math.max(0, atual + Number(delta || 0));
+
+      acaoEmAndamento = true;
+      try {
+        const { error } = await sb
+          .from('contratantes')
+          .update({ lancamentos_extras_liberados: novoValor })
+          .eq('id', id);
+
+        if (error) return mostrarToast('Erro ao ajustar extras: ' + error.message, 'erro');
+        mostrarToast(`Créditos extras atualizados para ${novoValor}.`, 'sucesso');
+        await carregarContratantes();
+        await carregarSolicitacoesMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
+
+    async function definirAutorizacaoContratante(id, liberar) {
+      if (acaoEmAndamento) return;
+      acaoEmAndamento = true;
+      try {
+        const payload = liberar
+          ? {
+              status_autorizacao: 'autorizado',
+              autorizado_publico: true
+            }
+          : {
+              status_autorizacao: 'suspenso',
+              autorizado_publico: false
+            };
+
+        const { error } = await sb
+          .from('contratantes')
+          .update(payload)
+          .eq('id', id);
+
+        if (error) return mostrarToast('Erro ao atualizar contratante: ' + error.message, 'erro');
+        mostrarToast(liberar ? 'Contratante autorizado para o público!' : 'Contratante suspenso.', liberar ? 'sucesso' : 'aviso');
+        await carregarContratantes();
+        await carregarSolicitacoesMaster();
+        await carregarProdutosMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
+
+    async function carregarProdutosMaster() {
+      const { data, error } = await sb
+        .from('produtos')
+        .select('*')
+        .order('criado_em', { ascending: false });
+
+      if (error) {
+        mostrarToast('Erro ao carregar produtos: ' + error.message, 'erro');
+        return;
+      }
+
+      todosProdutosMaster = data || [];
+      renderizarProdutosMaster();
+      atualizarKPIs();
+    }
+
+    function renderizarProdutosMaster() {
+      const box = document.getElementById('lista-produtos-master');
+      const filtro = document.getElementById('filtro-status-prod-master')?.value || 'todos';
+      const busca = (document.getElementById('busca-produto-master')?.value || '').trim().toLowerCase();
+      box.innerHTML = '';
+
+      const mapaContr = new Map(contratantes.map(c => [String(c.id), c]));
+      const lista = todosProdutosMaster.filter(p => {
+        if (filtro !== 'todos' && p.status !== filtro) return false;
+        if (!busca) return true;
+        const contr = mapaContr.get(String(p.contratante_id));
+        const nomeContr = contr?.nome_completo || contr?.nome_operacao || contr?.slug || '';
+        return `${p.titulo || ''} ${p.descricao || ''} ${nomeContr}`.toLowerCase().includes(busca);
+      });
+
+      if (!lista.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum produto encontrado para o filtro selecionado.</p>';
+        return;
+      }
+
+      lista.forEach(p => {
+        const contr = mapaContr.get(String(p.contratante_id));
+        const nomeContr = contr?.nome_completo || contr?.nome_operacao || contr?.slug || p.contratante_id;
+        const contrAutorizado = contr?.status_autorizacao === 'autorizado' && contr?.autorizado_publico === true;
+        const imgUrl = p.imagem_url || (Array.isArray(p.imagens_url) ? p.imagens_url[0] : '') || '';
+        const stProd = String(p.status || 'rascunho').toLowerCase();
+        const prazo = calcularInfoPrazoProduto(p);
+
+        const badgeProdClass = stProd === 'ativo'
+          ? 'bg-emerald-500/15 text-emerald-300'
+          : (stProd === 'suspenso' ? 'bg-rose-500/15 text-rose-300' : 'bg-sky-500/15 text-sky-300');
+
+        const terminoFmt = prazo.terminoIso
+          ? new Date(prazo.terminoIso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+          : '';
+
+        const prazoTag = terminoFmt
+          ? `<span class="px-2 py-0.5 rounded font-bold ${prazo.expirada ? 'bg-rose-500/15 text-rose-300' : 'bg-sky-500/15 text-sky-300'}">
+               ${prazo.expirada ? `Expirou em ${escaparHtml(terminoFmt)}` : `Vigência: ${prazo.totalDias}d (até ${escaparHtml(terminoFmt)})`}
+             </span>`
+          : '';
+
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap justify-between items-center bg-slate-950/80 border border-slate-800 rounded-xl p-3 gap-3 text-xs';
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            ${imgUrl ? `<img src="${escaparHtml(imgUrl)}" class="w-11 h-11 rounded-lg object-cover border border-slate-800">` : ''}
+            <div>
+              <div class="font-bold text-white text-sm">${escaparHtml(p.titulo)}</div>
+              <div class="text-slate-400">
+                Contratante: <strong class="text-slate-200">${escaparHtml(nomeContr)}</strong>
+                • Cota: <span class="text-emerald-400 font-semibold">${formatarMoeda(p.valor_numero)}</span>
+                • Qtd: <span class="text-slate-200">${escaparHtml(p.total_numeros)}</span>
+              </div>
+              <div class="mt-0.5 flex flex-wrap gap-2">
+                <span class="px-2 py-0.5 rounded font-bold ${badgeProdClass}">
+                  Produto: ${escaparHtml(p.status || 'rascunho')}
+                </span>
+                <span class="px-2 py-0.5 rounded font-bold ${contrAutorizado ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
+                  Conta/Taxa: ${contrAutorizado ? 'Autorizado' : 'Pendente / Sem confirmação'}
+                </span>
+                ${prazoTag}
+              </div>
+              ${prazo.msgEnc ? `<div class="text-[11px] text-amber-200/90 mt-1">Msg encerramento: "${escaparHtml(prazo.msgEnc)}"</div>` : ''}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="autorizarProdutoMaster('${escaparHtml(p.id)}', '${escaparHtml(p.contratante_id)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
+              Autorizar / Publicar
+            </button>
+            <button onclick="suspenderProdutoMaster('${escaparHtml(p.id)}')" class="bg-amber-600 hover:bg-amber-500 text-slate-950 px-3 py-1.5 rounded-lg font-bold">
+              Suspender
+            </button>
+            <button onclick="excluirPublicacaoMaster('${escaparHtml(p.id)}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
+              Apagar Publicação
+            </button>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    async function autorizarProdutoMaster(produtoId, contratanteId) {
+      if (acaoEmAndamento) return;
+      acaoEmAndamento = true;
+      try {
+        if (contratanteId) {
+          const { error: errContr } = await sb
+            .from('contratantes')
+            .update({
+              status_autorizacao: 'autorizado',
+              autorizado_publico: true
+            })
+            .eq('id', contratanteId);
+          if (errContr) return mostrarToast('Erro ao autorizar contratante: ' + errContr.message, 'erro');
+        }
+
+        const prodAtual = todosProdutosMaster.find(item => String(item.id) === String(produtoId));
+        const updateProd = { status: 'ativo', ativo: true };
+        if (!prodAtual?.data_lancamento) {
+          updateProd.data_lancamento = new Date().toISOString();
+        }
+
+        const { error: errProd } = await sb
+          .from('produtos')
+          .update(updateProd)
+          .eq('id', produtoId);
+
+        if (errProd && String(errProd.message || '').toLowerCase().includes('data_lancamento')) {
+          const retry = await sb
+            .from('produtos')
+            .update({ status: 'ativo', ativo: true })
+            .eq('id', produtoId);
+          if (retry.error) return mostrarToast('Erro ao autorizar produto: ' + retry.error.message, 'erro');
+        } else if (errProd) {
+          return mostrarToast('Erro ao autorizar produto: ' + errProd.message, 'erro');
+        }
+
+        mostrarToast('Produto autorizado e publicado!', 'sucesso');
+        await carregarContratantes();
+        await carregarProdutosMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
+
+    async function suspenderProdutoMaster(produtoId) {
+      if (acaoEmAndamento) return;
+      const prod = todosProdutosMaster.find(item => String(item.id) === String(produtoId));
+      const nomeProd = prod?.titulo || 'este anúncio';
+      if (!confirm(`Suspender "${nomeProd}"? O anúncio deixará de aparecer na vitrine pública.`)) return;
+
+      acaoEmAndamento = true;
+      try {
+        const { error: errProd } = await sb
+          .from('produtos')
+          .update({ status: 'suspenso', ativo: false })
+          .eq('id', produtoId);
+
+        if (errProd) return mostrarToast('Erro ao suspender anúncio: ' + errProd.message, 'erro');
+        mostrarToast('Anúncio suspenso da vitrine pública.', 'aviso');
+        await carregarProdutosMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
+
+    async function excluirPublicacaoMaster(produtoId) {
+      if (acaoEmAndamento) return;
+      const prod = todosProdutosMaster.find(item => String(item.id) === String(produtoId));
+      const nomeProd = prod?.titulo || 'esta publicação';
+      if (!confirm(`Tem certeza que deseja apagar permanentemente "${nomeProd}" e suas cotas vinculadas?`)) return;
+
+      acaoEmAndamento = true;
+      try {
+        const { error: errNum } = await sb.from('numeros').delete().eq('produto_id', produtoId);
+        if (errNum) return mostrarToast('Erro ao apagar números vinculados: ' + errNum.message, 'erro');
+
+        const { error: errProd } = await sb.from('produtos').delete().eq('id', produtoId);
+        if (errProd) return mostrarToast('Erro ao apagar publicação: ' + errProd.message, 'erro');
+
+        mostrarToast('Publicação apagada com sucesso!', 'sucesso');
+        await carregarProdutosMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
   </script>
 </body>
 </html>
