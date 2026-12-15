@@ -534,7 +534,6 @@
             </span>
           </div>
 
-          <!-- Explicação clara da regra de pacotes mensais por campanha -->
           <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 text-xs text-slate-200 space-y-1.5 leading-relaxed">
             <div class="font-bold text-emerald-300 flex items-center gap-1.5">
               <span>Como funciona a cobrança por pacotes mensais por campanha:</span>
@@ -550,7 +549,6 @@
             </p>
           </div>
 
-          <!-- Card Único: Pacote Mensal por Campanha ou Prorrogação -->
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -782,7 +780,6 @@
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto flex-1">
-        <!-- Seletor de Pacote Mensal / Prorrogação por Campanha -->
         <div id="srv-seletor-pacote-box" class="bg-slate-950 rounded-xl p-3 border border-slate-800 space-y-2 text-xs">
           <div class="flex items-center justify-between">
             <span class="font-bold text-emerald-400">Selecione o pacote mensal ou prorrogação:</span>
@@ -992,9 +989,9 @@
     const TERMO_VERSAO = '1.3';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Valores iniciais de apoio caso a coluna ainda esteja vazia no banco
+    // Valores de apoio quando o banco ainda não retornou registro
     const VALORES_PADRAO_PLATAFORMA = {
-      campanha30: 40,
+      campanha30: 49.59,
       campanha60: 60,
       campanha90: 80,
       prorrog15: 20,
@@ -1004,6 +1001,7 @@
     let usuarioLogado = null;
     let contratanteAtual = null;
     let configPlataforma = null;
+    let ultimoErroConfigSupabase = '';
     let produtos = [];
     let produtoAtual = null;
     let produtoInstagramAtual = null;
@@ -1019,7 +1017,7 @@
       chave: 'campanha_30',
       modo: 'campanha',
       dias: 30,
-      valor: 40,
+      valor: 49.59,
       produtoId: null,
       produtoTitulo: ''
     };
@@ -1185,11 +1183,32 @@
       }
     }
 
+    function salvarConfigLocalEspelhada(cfgObj) {
+      if (!cfgObj || typeof cfgObj !== 'object') return;
+      try {
+        localStorage.setItem('cotaclick_config_plataforma', JSON.stringify(cfgObj));
+        const tab = obterTabelaPrecosPlataforma();
+        localStorage.setItem('cotaclick_tabela_valores_v1', JSON.stringify({
+          valor_30_dias: tab.campanha30,
+          valor_60_dias: tab.campanha60,
+          valor_90_dias: tab.campanha90,
+          valor_prorrogacao_15: tab.prorrog15,
+          valor_prorrogacao_30: tab.prorrog30,
+          atualizado_em: new Date().toISOString()
+        }));
+      } catch (_) {}
+    }
+
     async function sincronizarTabelaForcada() {
-      await carregarConfigPlataforma();
+      const ok = await carregarConfigPlataforma();
       const tab = obterTabelaPrecosPlataforma();
+      const origemMsg = ok
+        ? 'Fonte: Supabase (config_plataforma)'
+        : `Aviso: não foi possível ler config_plataforma no Supabase${ultimoErroConfigSupabase ? ` (${ultimoErroConfigSupabase})` : ''}. Exibindo valores em memória/espelho.`;
+
       alert(
-        `Tabela de pacotes mensais por campanha sincronizada:\n` +
+        `${origemMsg}\n\n` +
+        `Tabela atual:\n` +
         `• Sem Pix de adesão inicial\n` +
         `• 30 dias (1 mês): ${formatarMoeda(tab.campanha30)}\n` +
         `• 60 dias (2 meses): ${formatarMoeda(tab.campanha60)}\n` +
@@ -1223,7 +1242,6 @@
       });
     }
 
-    // --- Helpers de Prazo por Campanha (a partir do lançamento + prorrogações) ---
     function chaveMetaCampanhas() {
       return `cotaclick_meta_campanhas_${contratanteAtual?.id || 'anon'}`;
     }
@@ -1783,7 +1801,6 @@
       return Number.isFinite(num) ? num : NaN;
     }
 
-    // Pix de adesão inicial revogado: não há cobrança de adesão inicial
     function obterValorAdesaoInicial() {
       return 0;
     }
@@ -2303,6 +2320,7 @@
     window.addEventListener('cotaclick:config-atualizada', (ev) => {
       if (ev?.detail && typeof ev.detail === 'object') {
         configPlataforma = { ...(configPlataforma || {}), ...ev.detail };
+        salvarConfigLocalEspelhada(configPlataforma);
         sincronizarValoresTabelaNaInterface();
         atualizarResumoAbaPagamentosServico();
       }
@@ -2489,12 +2507,18 @@
     }
 
     async function carregarConfigPlataforma() {
+      ultimoErroConfigSupabase = '';
       const espelhoLocal = lerConfigLocalEspelhada();
-      const { data } = await sb
+      const { data, error } = await sb
         .from('config_plataforma')
         .select('*')
         .eq('id', 1)
         .maybeSingle();
+
+      if (error) {
+        ultimoErroConfigSupabase = error.message || 'erro ao consultar config_plataforma';
+        console.warn('Erro ao ler config_plataforma:', error);
+      }
 
       configPlataforma = {
         valor_servico: 0,
@@ -2506,9 +2530,14 @@
         ...(data || {})
       };
 
+      if (data && !error) {
+        salvarConfigLocalEspelhada(configPlataforma);
+      }
+
       sincronizarValoresTabelaNaInterface();
       atualizarResumoAbaPagamentosServico();
       atualizarIndicadorFranquiaLancamentos();
+      return Boolean(!error && data);
     }
 
     function limparTextoPix(texto, maxLen) {
@@ -4199,3 +4228,4 @@
   </script>
 </body>
 </html>
+
