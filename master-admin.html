@@ -21,26 +21,26 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
 
-  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 p-4 sticky top-0 z-20 no-print">
-    <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
-      <div>
+  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3 sticky top-0 z-20 no-print">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5">
+      <div class="min-w-0">
         <div class="flex items-center gap-2.5">
           <img
             src="./logo.PNG"
             alt="CotaClick"
             onerror="this.classList.add('hidden'); document.getElementById('fallback-logo-master').classList.remove('hidden');"
-            class="h-8 sm:h-9 w-auto rounded-lg object-contain bg-white p-0.5 shrink-0"
+            class="h-7 sm:h-9 w-auto rounded-lg object-contain bg-white p-0.5 shrink-0"
           >
           <span id="fallback-logo-master" class="hidden text-[10px] font-extrabold uppercase tracking-widest bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">
             Master Admin
           </span>
-          <h1 class="text-xl font-bold text-white tracking-tight">Controle Geral — CotaClick</h1>
+          <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight truncate">Controle Geral — CotaClick</h1>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Configure taxas e Pix, aprove solicitações de novo lançamento e gerencie publicações</p>
+        <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Contratação por pacote de dias, prorrogações (+15 / +30), cortesias e gestão de campanhas</p>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="master-usuario-badge" class="hidden text-[11px] text-slate-400 bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-lg"></span>
-        <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold">
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <span id="master-usuario-badge" class="hidden text-[11px] text-slate-300 bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-lg truncate max-w-[210px]"></span>
+        <button id="btn-sair" onclick="fazerLogout()" class="hidden text-xs bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-white font-semibold shrink-0">
           Sair
         </button>
       </div>
@@ -112,6 +112,10 @@
             <input id="edit-contr-extras" type="number" min="0" step="1" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
           </div>
           <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Cortesias (Não Contabilizam)</label>
+            <input id="edit-contr-cortesias" type="number" min="0" step="1" class="w-full bg-slate-950 border border-fuchsia-500/40 rounded-lg p-2 text-white">
+          </div>
+          <div>
             <label class="block text-[11px] text-slate-400 mb-1">Status de Autorização</label>
             <select id="edit-contr-status" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
               <option value="autorizado">autorizado</option>
@@ -120,7 +124,7 @@
               <option value="suspenso">suspenso</option>
             </select>
           </div>
-          <div class="flex items-end pb-1">
+          <div class="sm:col-span-2 flex items-center pt-1">
             <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-200">
               <input id="edit-contr-publico" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-emerald-500">
               <span>Autorizado para exibição pública</span>
@@ -158,7 +162,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 no-print">
         <div class="flex flex-wrap gap-2">
           <button id="tab-master-operacao" onclick="alternarAbaMaster('operacao')" class="bg-amber-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold">
-            Operação, Taxas e Publicações
+            Solicitações, Campanhas e Pacotes
           </button>
           <button id="tab-master-contratantes" onclick="alternarAbaMaster('contratantes')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold">
             Contratantes Cadastrados
@@ -173,36 +177,36 @@
       <!-- ABA OPERAÇÃO -->
       <div id="conteudo-master-operacao" class="space-y-6 no-print">
 
-        <!-- Resumo / KPIs -->
+        <!-- Resumo / KPIs Interativos -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4">
-            <span class="text-[11px] text-amber-400 uppercase font-bold block">Solicitações Pendentes</span>
+          <button type="button" onclick="irParaSecao('secao-solicitacoes-lanc')" class="text-left bg-slate-900 hover:border-amber-400/60 border border-amber-500/30 rounded-2xl p-4 transition">
+            <span class="text-[11px] text-amber-400 uppercase font-bold block">Solicitações (Novos)</span>
             <span id="kpi-sol-pendentes" class="text-2xl font-extrabold text-white mt-1 block">0</span>
-            <span id="kpi-taxa-lanc-atual" class="text-[11px] text-slate-400 mt-0.5 block">Taxa lançamento: R$ 0,00</span>
-          </div>
-          <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4">
-            <span class="text-[11px] text-emerald-400 uppercase font-bold block">Contratantes Autorizados</span>
+            <span id="kpi-taxa-lanc-atual" class="text-[11px] text-slate-400 mt-0.5 block">30d: R$ 0,00 • 60d: R$ 0,00</span>
+          </button>
+          <button type="button" onclick="irParaSecao('secao-solicitacoes-prorrog')" class="text-left bg-slate-900 hover:border-sky-400/60 border border-sky-500/30 rounded-2xl p-4 transition">
+            <span class="text-[11px] text-sky-400 uppercase font-bold block">Solicitações (Prorrogação)</span>
+            <span id="kpi-prorrog-pendentes" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="kpi-pacote-padrao-dias" class="text-[11px] text-slate-400 mt-0.5 block">+15: R$ 0,00 • +30: R$ 0,00</span>
+          </button>
+          <button type="button" onclick="irParaSecao('secao-produtos-master')" class="text-left bg-slate-900 hover:border-emerald-400/60 border border-emerald-500/30 rounded-2xl p-4 transition">
+            <span class="text-[11px] text-emerald-400 uppercase font-bold block">Quantidade de Anúncios</span>
+            <span id="kpi-qtd-anuncios-total" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="kpi-prod-ativos" class="text-[11px] text-emerald-300 mt-0.5 block">0 publicados / ativos</span>
+          </button>
+          <button type="button" onclick="alternarAbaMaster('contratantes')" class="text-left bg-slate-900 hover:border-fuchsia-400/60 border border-slate-800 rounded-2xl p-4 transition">
+            <span class="text-[11px] text-fuchsia-300 uppercase font-bold block">Contratantes / Cortesias</span>
             <span id="kpi-contr-autorizados" class="text-2xl font-extrabold text-white mt-1 block">0</span>
-            <span id="kpi-contr-total" class="text-[11px] text-slate-400 mt-0.5 block">Total cadastrados: 0</span>
-          </div>
-          <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4">
-            <span class="text-[11px] text-sky-400 uppercase font-bold block">Produtos Publicados</span>
-            <span id="kpi-prod-ativos" class="text-2xl font-extrabold text-white mt-1 block">0</span>
-            <span id="kpi-prod-rascunhos" class="text-[11px] text-slate-400 mt-0.5 block">Rascunhos: 0</span>
-          </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <span class="text-[11px] text-slate-400 uppercase font-bold block">Adesão Inicial Atual</span>
-            <span id="kpi-adesao-atual" class="text-2xl font-extrabold text-emerald-400 mt-1 block">R$ 0,00</span>
-            <span class="text-[11px] text-slate-400 mt-0.5 block">Inclui 1º lançamento</span>
-          </div>
+            <span id="kpi-contr-total" class="text-[11px] text-slate-400 mt-0.5 block">Cortesias (sem relatório): 0</span>
+          </button>
         </section>
 
-        <!-- Solicitações de Taxa de Novo Lançamento -->
-        <section class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 space-y-3">
+        <!-- 1) Solicitações — Contratação de Novo Lançamento (Pacote de Dias) -->
+        <section id="secao-solicitacoes-lanc" class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h2 class="text-base font-bold text-amber-400">Solicitações de Novo Lançamento</h2>
-              <p class="text-[11px] text-slate-400">Contratantes que solicitaram/pagaram a taxa de novo lançamento aguardam aqui para aprovar (+1 anúncio) ou recusar.</p>
+              <h2 class="text-base font-bold text-amber-400">Solicitações — Novo Lançamento (Pacote de Dias)</h2>
+              <p class="text-[11px] text-slate-400">Avalie solicitações de novas campanhas conforme o pacote de dias (30 ou 60 dias) e libere +1 anúncio.</p>
             </div>
             <div class="flex items-center gap-2">
               <select id="filtro-status-solicitacao" onchange="renderizarSolicitacoesMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
@@ -217,63 +221,115 @@
           <div id="lista-solicitacoes-master" class="space-y-2.5"></div>
         </section>
 
-        <!-- Configuração de Taxas, Recebimento Pix e WhatsApp do Master Admin -->
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <!-- 2) Solicitações — Pedidos de Prorrogação de Campanha Já Lançada -->
+        <section id="secao-solicitacoes-prorrog" class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h2 class="text-base font-bold text-emerald-400">Taxas do Serviço, Chave Pix e WhatsApp (Master Admin)</h2>
-              <p class="text-[11px] text-slate-400">Define valores, recebimento e o número de WhatsApp que receberá os avisos e solicitações dos operadores</p>
+              <h2 class="text-base font-bold text-sky-400">Solicitações — Prorrogação (Campanha Já Lançada)</h2>
+              <p class="text-[11px] text-slate-400">Avalie pedidos de extensão de prazo (+15 ou +30 dias) para campanhas já lançadas.</p>
             </div>
-            <span id="badge-whats-master-salvo" class="text-[11px] font-bold px-2.5 py-1 rounded bg-slate-950 text-emerald-400 border border-slate-800">
+            <div class="flex items-center gap-2">
+              <select id="filtro-status-prorrogacao" onchange="renderizarProrrogacoesMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
+                <option value="pendente">Pendentes</option>
+                <option value="todos">Todas</option>
+                <option value="aprovado">Aprovadas</option>
+                <option value="recusado">Recusadas</option>
+              </select>
+              <button onclick="carregarProrrogacoesMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
+            </div>
+          </div>
+          <div id="lista-prorrogacoes-master" class="space-y-2.5"></div>
+        </section>
+
+        <!-- 3) Tabela de Pacotes e Prorrogações, Chave Pix e WhatsApp do Master Admin -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 border-b border-slate-800/80 pb-3">
+            <div>
+              <h2 class="text-base font-bold text-emerald-400">Tabela de Pacotes, Prorrogações, Chave Pix e WhatsApp</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Define valores para 30 dias, 60 dias, Prorrogação +15 e Prorrogação+30</p>
+            </div>
+            <span id="badge-whats-master-salvo" class="self-start sm:self-auto text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-950 text-emerald-400 border border-emerald-500/20">
               WhatsApp: não configurado
             </span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="overflow-x-auto bg-slate-950/80 border border-slate-800 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 bg-slate-900/70">
+                  <th class="py-2.5 px-3.5 font-bold">Opção</th>
+                  <th class="py-2.5 px-3.5 font-bold text-right">Valor (R$)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80">
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold text-white">30 dias</td>
+                  <td class="py-2 px-3.5 text-right">
+                    <input id="cfg-valor-30-dias" type="text" inputmode="decimal" placeholder="0.00" oninput="atualizarKPIs()" class="w-32 ml-auto bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg px-2.5 py-1.5 text-xs text-white text-right outline-none">
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold text-white">60 dias</td>
+                  <td class="py-2 px-3.5 text-right">
+                    <input id="cfg-valor-60-dias" type="text" inputmode="decimal" placeholder="0.00" oninput="atualizarKPIs()" class="w-32 ml-auto bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg px-2.5 py-1.5 text-xs text-white text-right outline-none">
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold text-sky-300">Prorrogação +15</td>
+                  <td class="py-2 px-3.5 text-right">
+                    <input id="cfg-valor-prorrog-15" type="text" inputmode="decimal" placeholder="0.00" oninput="atualizarKPIs()" class="w-32 ml-auto bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-white text-right outline-none">
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold text-sky-300">Prorrogação+30</td>
+                  <td class="py-2 px-3.5 text-right">
+                    <input id="cfg-valor-prorrog-30" type="text" inputmode="decimal" placeholder="0.00" oninput="atualizarKPIs()" class="w-32 ml-auto bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-lg px-2.5 py-1.5 text-xs text-white text-right outline-none">
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Valor Adesão Inicial (R$)</label>
-              <input id="cfg-valor-adesao" type="number" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">WhatsApp Master Admin (DDI+DDD)</label>
+              <input id="cfg-whatsapp-admin" type="tel" inputmode="tel" placeholder="Ex: 5567999999999" class="w-full bg-slate-950 border border-emerald-500/40 focus:border-emerald-400 rounded-xl p-2.5 text-sm text-white outline-none">
             </div>
+
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Taxa por Novo Lançamento (R$)</label>
-              <input id="cfg-valor-taxa-lanc" type="number" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Chave Pix Recebedora</label>
+              <input id="cfg-pix-chave" type="text" placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-sm text-white outline-none">
             </div>
+
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">WhatsApp Master Admin (DDI+DDD)</label>
-              <input id="cfg-whatsapp-admin" type="text" placeholder="Ex: 5567999999999" class="w-full bg-slate-950 border border-emerald-500/40 rounded-lg p-2 text-sm text-white">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nome do Recebedor</label>
+              <input id="cfg-pix-recebedor" type="text" placeholder="Nome completo ou razão social" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-sm text-white outline-none">
             </div>
+
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Chave Pix Recebedora</label>
-              <input id="cfg-pix-chave" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Cidade do Recebedor</label>
+              <input id="cfg-pix-cidade" type="text" placeholder="CAMPO GRANDE" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-sm text-white uppercase outline-none">
             </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Nome do Recebedor</label>
-              <input id="cfg-pix-recebedor" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Descrição do Serviço / Pacotes</label>
+              <input id="cfg-desc-servico" type="text" placeholder="Ex: Pacotes de 30 e 60 dias; prorrogações +15 e +30" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-sm text-white outline-none">
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Cidade do Recebedor</label>
-              <input id="cfg-pix-cidade" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-            </div>
-            <div class="sm:col-span-2 lg:col-span-3">
-              <label class="block text-[11px] text-slate-400 mb-1">Descrição do Serviço</label>
-              <input id="cfg-desc-servico" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
-            </div>
+          <div class="pt-1">
+            <button id="btn-salvar-config-master" onclick="salvarConfigMaster()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs transition">
+              Salvar Configurações da Plataforma
+            </button>
           </div>
-
-          <button id="btn-salvar-config-master" onclick="salvarConfigMaster()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
-            Salvar Configurações da Plataforma
-          </button>
         </section>
 
-        <!-- Todos os Produtos / Publicações dos Contratantes -->
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <!-- 4) Todos os Produtos / Publicações (Validade, Prorrogação +15 / +30, Autorização e Exclusão) -->
+        <section id="secao-produtos-master" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h2 class="text-base font-bold text-amber-400">Todos os Produtos / Publicações (Análise, Autorização, Suspensão e Exclusão)</h2>
-              <p class="text-[11px] text-slate-400">Exibe todos os produtos lançados pelos contratantes para autorizar, suspender da vitrine ou apagar.</p>
+              <h2 class="text-base font-bold text-amber-400">Todos os Produtos / Publicações (Validade, Prorrogação +15 / +30 e Status)</h2>
+              <p id="subtitulo-qtd-anuncios" class="text-[11px] text-slate-400">Quantidade de anúncios: 0 • Validade calculada a partir do lançamento + dias prorrogados.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <input id="busca-produto-master" type="text" oninput="renderizarProdutosMaster()" placeholder="Buscar produto ou contratante..." class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs w-56">
@@ -297,18 +353,18 @@
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
             <h2 class="text-base font-bold text-sky-400">Contratantes Cadastrados</h2>
-            <p class="text-[11px] text-slate-400">Lista compacta com acesso rápido a informações completas, edição de cadastro, créditos extras e status.</p>
+            <p class="text-[11px] text-slate-400">Quantidade de anúncios, créditos extras, cortesias (não entram no relatório) e status por contratante.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="busca-contratante-master" type="text" oninput="renderizarContratantes()" placeholder="Buscar nome, e-mail, slug ou WhatsApp..." class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs w-60">
             <button onclick="carregarContratantes()" class="text-xs text-emerald-400 underline">Atualizar</button>
           </div>
         </div>
-        <div id="lista-contratantes-master" class="space-y-1.5"></div>
+        <div id="lista-contratantes-master" class="space-y-2"></div>
       </div>
 
       <!-- ABA RELATÓRIOS -->
-      <div id="area-relatorio-master" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+      <div id="area-relatorio-master" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5">
         <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-4">
           <div>
             <h2 class="text-lg font-bold text-emerald-400">Relatório Consolidado da Plataforma CotaClick</h2>
@@ -324,7 +380,6 @@
           </div>
         </div>
 
-        <!-- Filtros do Relatório -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 no-print">
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Filtrar Contratante</label>
@@ -341,7 +396,6 @@
           </div>
         </div>
 
-        <!-- Cartões de Resumo do Relatório -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
             <span class="text-[11px] text-slate-400 uppercase font-bold block">Contratantes</span>
@@ -349,27 +403,26 @@
             <span id="rel-kpi-detalhe-contratantes" class="text-[11px] text-sky-300 mt-0.5 block">0 autorizados</span>
           </div>
           <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
-            <span class="text-[11px] text-slate-400 uppercase font-bold block">Total de Anúncios</span>
+            <span class="text-[11px] text-slate-400 uppercase font-bold block">Quantidade de Anúncios</span>
             <span id="rel-kpi-qtd-anuncios" class="text-2xl font-extrabold text-white mt-1 block">0</span>
             <span id="rel-kpi-detalhe-anuncios" class="text-[11px] text-amber-300 mt-0.5 block">0 publicados • 0 rascunhos</span>
           </div>
           <div class="bg-slate-950/80 border border-emerald-500/30 rounded-xl p-4">
-            <span class="text-[11px] text-emerald-400 uppercase font-bold block">Total Arrecadado (Estimado)</span>
-            <span id="rel-kpi-total-arrecadado" class="text-2xl font-extrabold text-emerald-400 mt-1 block">R$ 0,00</span>
-            <span id="rel-kpi-breakdown-arrecadado" class="text-[11px] text-slate-400 mt-0.5 block">Adesões: R$ 0,00 • Extras: R$ 0,00</span>
+            <span class="text-[11px] text-emerald-400 uppercase font-bold block">Extras Contabilizados</span>
+            <span id="rel-kpi-total-arrecadado" class="text-2xl font-extrabold text-emerald-400 mt-1 block">0</span>
+            <span id="rel-kpi-breakdown-arrecadado" class="text-[11px] text-fuchsia-300 mt-0.5 block">Cortesias fora do relatório: 0</span>
           </div>
           <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
-            <span class="text-[11px] text-slate-400 uppercase font-bold block">Taxas Vigentes</span>
-            <span id="rel-kpi-taxas-vigentes" class="text-sm font-extrabold text-white mt-1.5 block">Adesão: R$ 0,00</span>
-            <span id="rel-kpi-taxa-extra-vigente" class="text-xs text-slate-300 mt-0.5 block">Novo lançamento: R$ 0,00</span>
+            <span class="text-[11px] text-slate-400 uppercase font-bold block">Tabela Vigente</span>
+            <span id="rel-kpi-taxas-vigentes" class="text-xs font-extrabold text-white mt-1.5 block">30d: R$ 0,00 • 60d: R$ 0,00</span>
+            <span id="rel-kpi-taxa-extra-vigente" class="text-[11px] text-sky-300 mt-0.5 block">+15: R$ 0,00 • +30: R$ 0,00</span>
           </div>
         </div>
 
-        <!-- Tabela Detalhada por Contratante -->
         <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-2">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Detalhamento por Contratante</h3>
-            <span class="text-[11px] text-slate-400">Valor calculado com base na adesão confirmada + créditos extras liberados × taxa de novo lançamento</span>
+            <span class="text-[11px] text-fuchsia-300">Cortesias não são contabilizadas neste relatório</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
@@ -379,9 +432,8 @@
                   <th class="py-2 px-3">Status</th>
                   <th class="py-2 px-3 text-center">Anúncios Publicados</th>
                   <th class="py-2 px-3 text-center">Rascunhos</th>
-                  <th class="py-2 px-3 text-center">Total Anúncios</th>
-                  <th class="py-2 px-3 text-center">Extras Liberados</th>
-                  <th class="py-2 pl-3 text-right">Valor Pago / Estimado</th>
+                  <th class="py-2 px-3 text-center">Qtd. Anúncios</th>
+                  <th class="py-2 pl-3 text-right">Extras Contabilizados</th>
                 </tr>
               </thead>
               <tbody id="rel-master-tbody" class="divide-y divide-slate-800/80"></tbody>
@@ -401,9 +453,36 @@
     let contratantes = [];
     let todosProdutosMaster = [];
     let solicitacoesMaster = [];
+    let prorrogacoesMaster = [];
     let acaoEmAndamento = false;
     let toastTimer = null;
     let colunasConfigDisponiveis = null;
+
+    function irParaSecao(id) {
+      alternarAbaMaster('operacao');
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function parseDecimalBR(valor) {
+      if (typeof valor === 'number') return Number.isFinite(valor) ? valor : 0;
+      const limpo = String(valor ?? '')
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/^R\$/i, '')
+        .replace(',', '.');
+      const num = parseFloat(limpo);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function obterTabelaValoresAtuais() {
+      return {
+        valor30Dias: Math.max(0, parseDecimalBR(document.getElementById('cfg-valor-30-dias')?.value ?? '0')),
+        valor60Dias: Math.max(0, parseDecimalBR(document.getElementById('cfg-valor-60-dias')?.value ?? '0')),
+        valorProrrog15: Math.max(0, parseDecimalBR(document.getElementById('cfg-valor-prorrog-15')?.value ?? '0')),
+        valorProrrog30: Math.max(0, parseDecimalBR(document.getElementById('cfg-valor-prorrog-30')?.value ?? '0'))
+      };
+    }
 
     function lerMetaCampanhasMaster(contratanteId) {
       try {
@@ -415,9 +494,59 @@
       }
     }
 
+    function salvarMetaCampanhasMaster(contratanteId, novoObj) {
+      try {
+        localStorage.setItem(`cotaclick_meta_campanhas_${contratanteId || 'anon'}`, JSON.stringify(novoObj));
+      } catch (_) {}
+    }
+
+    function lerCortesiasLocais(contratanteId) {
+      try {
+        const raw = localStorage.getItem(`cotaclick_cortesias_${contratanteId || 'anon'}`);
+        const n = parseInt(raw || '0', 10);
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    function salvarCortesiasLocais(contratanteId, qtd) {
+      if (!contratanteId) return;
+      try {
+        localStorage.setItem(`cotaclick_cortesias_${contratanteId}`, String(Math.max(0, Number(qtd || 0))));
+      } catch (_) {}
+    }
+
+    function obterCortesiasContratante(c) {
+      if (!c) return 0;
+      const doBanco = Number(c.cortesias_liberadas ?? c.cortesia_qtd ?? 0);
+      if (Number.isFinite(doBanco) && doBanco > 0) return doBanco;
+      return lerCortesiasLocais(c.id);
+    }
+
+    function salvarPacoteContratadoContratante(contratanteId, pacoteDias) {
+      if (!contratanteId || !pacoteDias) return;
+      const meta = lerMetaCampanhasMaster(contratanteId);
+      meta._pacote_proximo_lancamento = Number(pacoteDias);
+      salvarMetaCampanhasMaster(contratanteId, meta);
+    }
+
+    function aplicarProrrogacaoNaMeta(contratanteId, produtoId, diasExtras) {
+      if (!contratanteId || !produtoId) return;
+      const meta = lerMetaCampanhasMaster(contratanteId);
+      const atual = meta[produtoId] || {};
+      const diasAtuais = Number(atual.dias_prorrogados || 0);
+      meta[produtoId] = {
+        ...atual,
+        dias_prorrogados: diasAtuais + Number(diasExtras || 0)
+      };
+      salvarMetaCampanhasMaster(contratanteId, meta);
+    }
+
     function calcularInfoPrazoProduto(p) {
-      const meta = lerMetaCampanhasMaster(p?.contratante_id);
-      const pacoteDias = Number(p?.pacote_dias || meta.pacote_dias || 30);
+      const metaMap = lerMetaCampanhasMaster(p?.contratante_id);
+      const meta = metaMap[p?.id] || {};
+      const pacoteDias = Number(p?.pacote_dias || meta.pacote_dias || metaMap._pacote_proximo_lancamento || 30);
       const diasProrrogados = Number(p?.dias_prorrogados || meta.dias_prorrogados || 0);
       const totalDias = pacoteDias + diasProrrogados;
       const dataLancamento = p?.data_lancamento || meta.data_lancamento || p?.criado_em || null;
@@ -526,6 +655,7 @@
       if (!c) return;
 
       const qtdAnuncios = todosProdutosMaster.filter(p => String(p.contratante_id) === String(c.id)).length;
+      const cortesias = obterCortesiasContratante(c);
       const criadosEm = c.criado_em || c.created_at || '';
       const dataFmt = criadosEm ? new Date(criadosEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'Não informada';
 
@@ -538,8 +668,8 @@
           <div><span class="text-slate-400 block text-[11px]">Slug (Vitrine)</span><strong class="text-emerald-300">${escaparHtml(c.slug || '—')}</strong></div>
           <div><span class="text-slate-400 block text-[11px]">WhatsApp / Telefone</span><strong class="text-white">${escaparHtml(c.whatsapp_operador || c.telefone || '—')}</strong></div>
           <div><span class="text-slate-400 block text-[11px]">Status / Público</span><strong class="text-amber-300">${escaparHtml(c.status_autorizacao || 'pendente')} • ${c.autorizado_publico ? 'Público' : 'Privado'}</strong></div>
-          <div><span class="text-slate-400 block text-[11px]">Créditos Extras</span><strong class="text-emerald-400">${Number(c.lancamentos_extras_liberados || 0)}</strong></div>
-          <div><span class="text-slate-400 block text-[11px]">Anúncios / Cadastro</span><strong class="text-white">${qtdAnuncios} anúncio(s) • ${escaparHtml(dataFmt)}</strong></div>
+          <div><span class="text-slate-400 block text-[11px]">Créditos Extras / Cortesias</span><strong class="text-emerald-400">${Number(c.lancamentos_extras_liberados || 0)} extra(s) • <span class="text-fuchsia-300">${cortesias} cortesia(s)</span></strong></div>
+          <div><span class="text-slate-400 block text-[11px]">Qtd. Anúncios / Cadastro</span><strong class="text-white">${qtdAnuncios} anúncio(s) • ${escaparHtml(dataFmt)}</strong></div>
         </div>
       `;
 
@@ -568,6 +698,7 @@
       document.getElementById('edit-contr-slug').value = c.slug || '';
       document.getElementById('edit-contr-whats').value = c.whatsapp_operador || c.telefone || '';
       document.getElementById('edit-contr-extras').value = Number(c.lancamentos_extras_liberados || 0);
+      document.getElementById('edit-contr-cortesias').value = obterCortesiasContratante(c);
       document.getElementById('edit-contr-status').value = c.status_autorizacao || 'pendente_pagamento';
       document.getElementById('edit-contr-publico').checked = c.autorizado_publico === true;
 
@@ -590,6 +721,9 @@
 
       try {
         const extrasNum = Math.max(0, parseInt(document.getElementById('edit-contr-extras').value || '0', 10) || 0);
+        const cortesiasNum = Math.max(0, parseInt(document.getElementById('edit-contr-cortesias').value || '0', 10) || 0);
+        salvarCortesiasLocais(id, cortesiasNum);
+
         const payload = {
           nome_completo: document.getElementById('edit-contr-nome-completo').value.trim() || null,
           nome_operacao: document.getElementById('edit-contr-nome-operacao').value.trim() || null,
@@ -612,6 +746,7 @@
         mostrarToast('Cadastro do contratante atualizado!', 'sucesso');
         await carregarContratantes();
         await carregarSolicitacoesMaster();
+        await carregarProrrogacoesMaster();
         await carregarProdutosMaster();
       } finally {
         acaoEmAndamento = false;
@@ -620,66 +755,40 @@
       }
     }
 
-    function obterValoresConfigAtuais() {
-      const adesao = parseFloat(document.getElementById('cfg-valor-adesao')?.value || '69.90');
-      const taxaLanc = parseFloat(document.getElementById('cfg-valor-taxa-lanc')?.value || '0');
-      return {
-        valorAdesao: Number.isFinite(adesao) && adesao >= 0 ? adesao : 69.90,
-        valorTaxaLanc: Number.isFinite(taxaLanc) && taxaLanc >= 0 ? taxaLanc : 0
-      };
-    }
-
-    function calcularValorEstimadoContratante(contr, valorAdesao, valorTaxaLanc) {
-      const st = String(contr?.status_autorizacao || '').toLowerCase();
-      const adesaoConfirmada =
-        contr?.adesao_paga === true ||
-        contr?.pix_adesao_pago === true ||
-        contr?.autorizado_publico === true ||
-        st === 'autorizado' ||
-        st === 'ativo' ||
-        st === 'pago';
-
-      const extrasLiberados = Math.max(0, Number(contr?.lancamentos_extras_liberados || 0));
-      const valorAdesaoPago = adesaoConfirmada ? valorAdesao : 0;
-      const valorExtrasPago = extrasLiberados * valorTaxaLanc;
-
-      return {
-        adesaoConfirmada,
-        extrasLiberados,
-        valorAdesaoPago,
-        valorExtrasPago,
-        totalPagoEstimado: valorAdesaoPago + valorExtrasPago
-      };
-    }
-
     function atualizarKPIs() {
       const pendentes = solicitacoesMaster.filter(s => String(s.status || 'pendente').toLowerCase() === 'pendente').length;
+      const prorrogPend = prorrogacoesMaster.filter(p => String(p.status || 'pendente').toLowerCase() === 'pendente').length;
       const autorizados = contratantes.filter(c => c.status_autorizacao === 'autorizado' && c.autorizado_publico === true).length;
+      const qtdAnuncios = todosProdutosMaster.length;
       const ativos = todosProdutosMaster.filter(p => p.status === 'ativo').length;
-      const rascunhos = todosProdutosMaster.filter(p => p.status === 'rascunho').length;
-      const { valorAdesao, valorTaxaLanc } = obterValoresConfigAtuais();
+      const totalCortesias = contratantes.reduce((acc, c) => acc + obterCortesiasContratante(c), 0);
+      const { valor30Dias, valor60Dias, valorProrrog15, valorProrrog30 } = obterTabelaValoresAtuais();
 
       const elPend = document.getElementById('kpi-sol-pendentes');
       const elTaxa = document.getElementById('kpi-taxa-lanc-atual');
+      const elProrrog = document.getElementById('kpi-prorrog-pendentes');
+      const elPacote = document.getElementById('kpi-pacote-padrao-dias');
+      const elQtdAn = document.getElementById('kpi-qtd-anuncios-total');
+      const elAtiv = document.getElementById('kpi-prod-ativos');
       const elAut = document.getElementById('kpi-contr-autorizados');
       const elTotC = document.getElementById('kpi-contr-total');
-      const elAtiv = document.getElementById('kpi-prod-ativos');
-      const elRasc = document.getElementById('kpi-prod-rascunhos');
-      const elAdesao = document.getElementById('kpi-adesao-atual');
+      const elSubAn = document.getElementById('subtitulo-qtd-anuncios');
 
       if (elPend) elPend.innerText = pendentes;
-      if (elTaxa) elTaxa.innerText = `Taxa lançamento: ${formatarMoeda(valorTaxaLanc)}`;
+      if (elTaxa) elTaxa.innerText = `30d: ${formatarMoeda(valor30Dias)} • 60d: ${formatarMoeda(valor60Dias)}`;
+      if (elProrrog) elProrrog.innerText = prorrogPend;
+      if (elPacote) elPacote.innerText = `+15: ${formatarMoeda(valorProrrog15)} • +30: ${formatarMoeda(valorProrrog30)}`;
+      if (elQtdAn) elQtdAn.innerText = qtdAnuncios;
+      if (elAtiv) elAtiv.innerText = `${ativos} publicado(s) / ativo(s)`;
       if (elAut) elAut.innerText = autorizados;
-      if (elTotC) elTotC.innerText = `Total cadastrados: ${contratantes.length}`;
-      if (elAtiv) elAtiv.innerText = ativos;
-      if (elRasc) elRasc.innerText = `Rascunhos: ${rascunhos}`;
-      if (elAdesao) elAdesao.innerText = formatarMoeda(valorAdesao);
+      if (elTotC) elTotC.innerText = `Cortesias (sem relatório): ${totalCortesias}`;
+      if (elSubAn) elSubAn.innerText = `Quantidade de anúncios: ${qtdAnuncios} (${ativos} ativos) • Validade a partir do lançamento + dias prorrogados.`;
     }
 
     function renderizarRelatorioMaster() {
       const busca = (document.getElementById('rel-master-busca')?.value || '').trim().toLowerCase();
       const statusFiltro = document.getElementById('rel-master-status')?.value || 'todos';
-      const { valorAdesao, valorTaxaLanc } = obterValoresConfigAtuais();
+      const { valor30Dias, valor60Dias, valorProrrog15, valorProrrog30 } = obterTabelaValoresAtuais();
 
       const produtosPorContratante = new Map();
       todosProdutosMaster.forEach(p => {
@@ -694,43 +803,36 @@
         else if (p.status === 'concluido') resumo.concluidos += 1;
       });
 
-      const linhas = contratantes
-        .filter(c => {
-          const st = String(c.status_autorizacao || 'pendente_pagamento').toLowerCase();
-          const isAut = c.status_autorizacao === 'autorizado' && c.autorizado_publico === true;
-          const isSusp = st === 'suspenso';
+      const linhas = contratantes.filter(c => {
+        const st = String(c.status_autorizacao || 'pendente_pagamento').toLowerCase();
+        const isAut = c.status_autorizacao === 'autorizado' && c.autorizado_publico === true;
+        const isSusp = st === 'suspenso';
 
-          if (statusFiltro === 'autorizado' && !isAut) return false;
-          if (statusFiltro === 'suspenso' && !isSusp) return false;
-          if (statusFiltro === 'pendente' && (isAut || isSusp)) return false;
+        if (statusFiltro === 'autorizado' && !isAut) return false;
+        if (statusFiltro === 'suspenso' && !isSusp) return false;
+        if (statusFiltro === 'pendente' && (isAut || isSusp)) return false;
 
-          if (!busca) return true;
-          const alvo = `${c.nome_completo || ''} ${c.nome_operacao || ''} ${c.email || ''} ${c.slug || ''} ${c.whatsapp_operador || ''} ${c.telefone || ''}`.toLowerCase();
-          return alvo.includes(busca);
-        })
-        .map(c => {
-          const pStats = produtosPorContratante.get(String(c.id)) || { publicados: 0, rascunhos: 0, concluidos: 0, total: 0 };
-          const financeiro = calcularValorEstimadoContratante(c, valorAdesao, valorTaxaLanc);
-          return { contr: c, pStats, financeiro };
-        });
+        if (!busca) return true;
+        const alvo = `${c.nome_completo || ''} ${c.nome_operacao || ''} ${c.email || ''} ${c.slug || ''} ${c.whatsapp_operador || ''} ${c.telefone || ''}`.toLowerCase();
+        return alvo.includes(busca);
+      });
 
       let totalContratantes = linhas.length;
       let totalAutorizados = 0;
       let totalPublicados = 0;
       let totalRascunhos = 0;
       let totalAnuncios = 0;
-      let somaAdesoes = 0;
-      let somaExtras = 0;
-      let totalArrecadado = 0;
+      let somaExtrasContabilizados = 0;
+      let somaCortesiasFora = 0;
 
-      linhas.forEach(({ contr, pStats, financeiro }) => {
-        if (contr.status_autorizacao === 'autorizado' && contr.autorizado_publico === true) totalAutorizados += 1;
+      linhas.forEach(c => {
+        const pStats = produtosPorContratante.get(String(c.id)) || { publicados: 0, rascunhos: 0, concluidos: 0, total: 0 };
+        if (c.status_autorizacao === 'autorizado' && c.autorizado_publico === true) totalAutorizados += 1;
         totalPublicados += pStats.publicados;
         totalRascunhos += pStats.rascunhos;
         totalAnuncios += pStats.total;
-        somaAdesoes += financeiro.valorAdesaoPago;
-        somaExtras += financeiro.valorExtrasPago;
-        totalArrecadado += financeiro.totalPagoEstimado;
+        somaExtrasContabilizados += Math.max(0, Number(c.lancamentos_extras_liberados || 0));
+        somaCortesiasFora += obterCortesiasContratante(c);
       });
 
       document.getElementById('rel-master-subtitulo').innerText = `Gerado em ${new Date().toLocaleString('pt-BR')}`;
@@ -738,21 +840,23 @@
       document.getElementById('rel-kpi-detalhe-contratantes').innerText = `${totalAutorizados} autorizado(s)`;
       document.getElementById('rel-kpi-qtd-anuncios').innerText = totalAnuncios;
       document.getElementById('rel-kpi-detalhe-anuncios').innerText = `${totalPublicados} publicados • ${totalRascunhos} rascunhos`;
-      document.getElementById('rel-kpi-total-arrecadado').innerText = formatarMoeda(totalArrecadado);
-      document.getElementById('rel-kpi-breakdown-arrecadado').innerText = `Adesões: ${formatarMoeda(somaAdesoes)} • Extras: ${formatarMoeda(somaExtras)}`;
-      document.getElementById('rel-kpi-taxas-vigentes').innerText = `Adesão: ${formatarMoeda(valorAdesao)}`;
-      document.getElementById('rel-kpi-taxa-extra-vigente').innerText = `Novo lançamento: ${formatarMoeda(valorTaxaLanc)}`;
+      document.getElementById('rel-kpi-total-arrecadado').innerText = String(somaExtrasContabilizados);
+      document.getElementById('rel-kpi-breakdown-arrecadado').innerText = `Cortesias fora do relatório: ${somaCortesiasFora}`;
+      document.getElementById('rel-kpi-taxas-vigentes').innerText = `30d: ${formatarMoeda(valor30Dias)} • 60d: ${formatarMoeda(valor60Dias)}`;
+      document.getElementById('rel-kpi-taxa-extra-vigente').innerText = `+15: ${formatarMoeda(valorProrrog15)} • +30: ${formatarMoeda(valorProrrog30)}`;
 
       const tbody = document.getElementById('rel-master-tbody');
       if (!tbody) return;
       tbody.innerHTML = '';
 
       if (!linhas.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-slate-400">Nenhum contratante encontrado para o filtro selecionado.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-4 text-slate-400">Nenhum contratante encontrado para o filtro selecionado.</td></tr>';
         return;
       }
 
-      linhas.forEach(({ contr, pStats, financeiro }) => {
+      linhas.forEach(contr => {
+        const pStats = produtosPorContratante.get(String(contr.id)) || { publicados: 0, rascunhos: 0, concluidos: 0, total: 0 };
+        const extrasContabilizados = Math.max(0, Number(contr.lancamentos_extras_liberados || 0));
         const nome = contr.nome_completo || contr.nome_operacao || contr.slug || 'Contratante';
         const stRaw = String(contr.status_autorizacao || 'pendente').toLowerCase();
         const isAut = contr.status_autorizacao === 'autorizado' && contr.autorizado_publico === true;
@@ -773,8 +877,7 @@
           <td class="py-2.5 px-3 text-center font-bold text-emerald-300">${pStats.publicados}</td>
           <td class="py-2.5 px-3 text-center text-sky-300">${pStats.rascunhos}</td>
           <td class="py-2.5 px-3 text-center font-bold text-white">${pStats.total}</td>
-          <td class="py-2.5 px-3 text-center font-bold text-amber-300">${financeiro.extrasLiberados}</td>
-          <td class="py-2.5 pl-3 text-right font-extrabold text-emerald-400">${formatarMoeda(financeiro.totalPagoEstimado)}</td>
+          <td class="py-2.5 pl-3 text-right font-extrabold text-amber-300">${extrasContabilizados}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -822,6 +925,49 @@
       } catch (_) {}
     }
 
+    function lerTodasProrrogacoesLocais() {
+      const resultado = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('cotaclick_solicitacoes_prorrogacao_') || k.startsWith('cotaclick_pedidos_prorrogacao_'))) {
+            const arr = JSON.parse(localStorage.getItem(k) || '[]');
+            if (Array.isArray(arr)) resultado.push(...arr);
+          }
+        }
+      } catch (_) {}
+      return resultado;
+    }
+
+    function atualizarProrrogacaoLocalPorId(prorrogId, novoStatus, motivoRecusa = null, diasAprovados = null) {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('cotaclick_solicitacoes_prorrogacao_') || k.startsWith('cotaclick_pedidos_prorrogacao_'))) {
+            const arr = JSON.parse(localStorage.getItem(k) || '[]');
+            if (!Array.isArray(arr)) continue;
+            let alterou = false;
+            const atualizada = arr.map(item => {
+              if (String(item.id) === String(prorrogId)) {
+                alterou = true;
+                return {
+                  ...item,
+                  status: novoStatus,
+                  motivo_recusa: motivoRecusa,
+                  dias_aprovados: diasAprovados !== null ? diasAprovados : (item.dias_aprovados ?? item.dias_solicitados ?? item.dias),
+                  atualizado_em: new Date().toISOString()
+                };
+              }
+              return item;
+            });
+            if (alterou) {
+              localStorage.setItem(k, JSON.stringify(atualizada));
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
     window.onload = async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
@@ -856,6 +1002,8 @@
           if (erroEl) {
             erroEl.classList.remove('hidden');
             erroEl.innerText = 'Erro no login: ' + error.message;
+          } else {
+            alert('Erro no login: ' + error.message);
           }
           return;
         }
@@ -891,6 +1039,7 @@
       await carregarConfigMaster();
       await carregarContratantes();
       await carregarSolicitacoesMaster();
+      await carregarProrrogacoesMaster();
       await carregarProdutosMaster();
       atualizarKPIs();
       if (!document.getElementById('area-relatorio-master')?.classList.contains('hidden')) {
@@ -936,6 +1085,7 @@
       if (!box) return;
       box.innerHTML = '';
 
+      const { valor30Dias, valor60Dias } = obterTabelaValoresAtuais();
       const mapaContr = new Map(contratantes.map(c => [String(c.id), c]));
       const lista = solicitacoesMaster.filter(s => {
         const st = String(s.status || 'pendente').toLowerCase();
@@ -946,7 +1096,7 @@
       });
 
       if (!lista.length) {
-        box.innerHTML = '<p class="text-xs text-slate-400">Nenhuma solicitação encontrada para este filtro.</p>';
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhuma solicitação de novo lançamento encontrada para este filtro.</p>';
         return;
       }
 
@@ -955,6 +1105,9 @@
         const nomeContr = s.contratante_nome || contr?.nome_completo || contr?.nome_operacao || s.contratante_email || 'Contratante';
         const whatsContr = s.contratante_whatsapp || contr?.whatsapp_operador || contr?.telefone || 'Sem WhatsApp';
         const extrasAtuais = Number(contr?.lancamentos_extras_liberados || 0);
+        const pacoteDias = Number(s.pacote_dias || s.dias || 30);
+        const valorTabela = pacoteDias === 60 ? valor60Dias : valor30Dias;
+        const valorExibido = (s.valor_taxa !== undefined && s.valor_taxa !== null) ? Number(s.valor_taxa) : valorTabela;
         const st = String(s.status || 'pendente').toLowerCase();
         const jaAprovada = st === 'aprovado' || st === 'aprovada';
         const jaRecusada = st === 'recusado' || st === 'recusada';
@@ -973,8 +1126,9 @@
           <div>
             <div class="font-bold text-white text-sm">${escaparHtml(nomeContr)} <span class="text-slate-400 font-normal">(${escaparHtml(whatsContr)})</span></div>
             <div class="text-slate-400 mt-0.5">
-              Taxa: <strong class="text-emerald-400">${formatarMoeda(s.valor_taxa)}</strong>
-              • Anúncios extras atuais: <strong class="text-sky-300">${extrasAtuais}</strong>
+              Pacote: <strong class="text-sky-300">${pacoteDias} dias</strong>
+              • Valor: <strong class="text-emerald-400">${formatarMoeda(valorExibido)}</strong>
+              • Anúncios extras atuais: <strong class="text-amber-300">${extrasAtuais}</strong>
               ${dataFmt ? `• Enviado em: ${escaparHtml(dataFmt)}` : ''}
             </div>
             <div class="mt-1">${badge} ${s.motivo_recusa ? `<span class="text-rose-300 ml-2">Motivo: ${escaparHtml(s.motivo_recusa)}</span>` : ''}</div>
@@ -982,13 +1136,13 @@
 
           <div class="flex flex-wrap gap-2">
             ${!jaAprovada
-              ? `<button onclick="aprovarSolicitacaoLancamento('${escaparHtml(s.id)}', '${escaparHtml(s.contratante_id)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
-                  Aprovar e Liberar (+1 Anúncio)
+              ? `<button onclick="aprovarSolicitacaoLancamento('${s.id}', '${s.contratante_id}', ${pacoteDias})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
+                  Aprovar (+1 Anúncio • ${pacoteDias}d)
                 </button>`
-              : `<span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-300 font-bold border border-emerald-500/20">Crédito Liberado</span>`
+              : `<span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-300 font-bold border border-emerald-500/20">Crédito Liberado (${pacoteDias}d)</span>`
             }
             ${!jaRecusada && !jaAprovada
-              ? `<button onclick="recusarSolicitacaoLancamento('${escaparHtml(s.id)}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
+              ? `<button onclick="recusarSolicitacaoLancamento('${s.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
                   Recusar
                 </button>`
               : ''
@@ -999,11 +1153,13 @@
       });
     }
 
-    async function aprovarSolicitacaoLancamento(solicitacaoId, contratanteId) {
+    async function aprovarSolicitacaoLancamento(solicitacaoId, contratanteId, pacoteDias = 30) {
       if (acaoEmAndamento) return;
       if (!contratanteId) {
         return mostrarToast('Solicitação sem contratante vinculado.', 'erro');
       }
+
+      const diasPacote = Number(pacoteDias || 30);
 
       acaoEmAndamento = true;
       try {
@@ -1034,6 +1190,8 @@
           return mostrarToast('Nenhuma linha atualizada em contratantes (verifique RLS no Supabase).', 'erro');
         }
 
+        salvarPacoteContratadoContratante(contratanteId, diasPacote);
+
         try {
           await sb
             .from('solicitacoes_lancamento')
@@ -1042,7 +1200,7 @@
         } catch (_) {}
 
         atualizarSolicitacaoLocalPorId(solicitacaoId, 'aprovado', null);
-        mostrarToast(`Solicitação aprovada! Extras liberados agora: ${novoExtras}.`, 'sucesso');
+        mostrarToast(`Lançamento aprovado! +1 crédito e pacote de ${diasPacote} dia(s) liberados.`, 'sucesso');
         await carregarContratantes();
         await carregarSolicitacoesMaster();
       } finally {
@@ -1073,6 +1231,201 @@
       }
     }
 
+    async function carregarProrrogacoesMaster() {
+      const locais = lerTodasProrrogacoesLocais();
+      let banco = [];
+
+      try {
+        const { data, error } = await sb
+          .from('solicitacoes_prorrogacao')
+          .select('*')
+          .order('criado_em', { ascending: false });
+
+        if (!error && Array.isArray(data)) {
+          banco = data;
+        }
+      } catch (_) {}
+
+      const mapa = new Map();
+      [...banco, ...locais].forEach(item => {
+        if (!item) return;
+        const chave = String(item.id || `${item.produto_id}_${item.criado_em}`);
+        const existente = mapa.get(chave);
+        if (!existente || (banco.includes(item) && !banco.includes(existente))) {
+          mapa.set(chave, item);
+        }
+      });
+
+      prorrogacoesMaster = Array.from(mapa.values()).sort((a, b) =>
+        new Date(b.criado_em || 0) - new Date(a.criado_em || 0)
+      );
+      renderizarProrrogacoesMaster();
+      atualizarKPIs();
+    }
+
+    function renderizarProrrogacoesMaster() {
+      const box = document.getElementById('lista-prorrogacoes-master');
+      const filtro = document.getElementById('filtro-status-prorrogacao')?.value || 'pendente';
+      if (!box) return;
+      box.innerHTML = '';
+
+      const { valorProrrog15, valorProrrog30 } = obterTabelaValoresAtuais();
+      const mapaContr = new Map(contratantes.map(c => [String(c.id), c]));
+      const mapaProd = new Map(todosProdutosMaster.map(p => [String(p.id), p]));
+
+      const lista = prorrogacoesMaster.filter(pr => {
+        const st = String(pr.status || 'pendente').toLowerCase();
+        if (filtro === 'todos') return true;
+        if (filtro === 'aprovado') return st === 'aprovado' || st === 'aprovada';
+        if (filtro === 'recusado') return st === 'recusado' || st === 'recusada';
+        return st === 'pendente';
+      });
+
+      if (!lista.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum pedido de prorrogação encontrado para este filtro.</p>';
+        return;
+      }
+
+      lista.forEach(pr => {
+        const prod = mapaProd.get(String(pr.produto_id));
+        const contrId = pr.contratante_id || prod?.contratante_id || '';
+        const contr = mapaContr.get(String(contrId));
+        const nomeContr = pr.contratante_nome || contr?.nome_completo || contr?.nome_operacao || contr?.slug || 'Contratante';
+        const tituloCamp = pr.produto_titulo || prod?.titulo || `Campanha ${pr.produto_id || ''}`;
+        const diasPed = Math.max(1, Number(pr.dias_solicitados || pr.dias || 15));
+        const valorTabela = diasPed >= 30 ? valorProrrog30 : valorProrrog15;
+        const valorExibido = (pr.valor_taxa !== undefined && pr.valor_taxa !== null) ? Number(pr.valor_taxa) : valorTabela;
+        const st = String(pr.status || 'pendente').toLowerCase();
+        const jaAprovada = st === 'aprovado' || st === 'aprovada';
+        const jaRecusada = st === 'recusado' || st === 'recusada';
+        const dataFmt = pr.criado_em ? new Date(pr.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+
+        const infoPrazo = prod ? calcularInfoPrazoProduto(prod) : null;
+
+        let badge = '<span class="px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300">PENDENTE</span>';
+        if (jaAprovada) {
+          badge = '<span class="px-2 py-0.5 rounded font-bold bg-emerald-500/15 text-emerald-300">APROVADA</span>';
+        } else if (jaRecusada) {
+          badge = '<span class="px-2 py-0.5 rounded font-bold bg-rose-500/15 text-rose-300">RECUSADA</span>';
+        }
+
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap justify-between items-center bg-slate-950/90 border border-slate-800 rounded-xl p-3 gap-3 text-xs';
+        row.innerHTML = `
+          <div>
+            <div class="font-bold text-white text-sm">${escaparHtml(tituloCamp)} <span class="text-slate-400 font-normal">• ${escaparHtml(nomeContr)}</span></div>
+            <div class="text-slate-400 mt-0.5">
+              Prorrogação solicitada: <strong class="text-sky-300">+${diasPed} dias</strong>
+              • Valor: <strong class="text-emerald-400">${formatarMoeda(valorExibido)}</strong>
+              ${infoPrazo ? `• Vigência atual: <strong class="text-emerald-300">${infoPrazo.totalDias}d</strong> (prorrogados: ${infoPrazo.diasProrrogados}d)` : ''}
+              ${dataFmt ? `• Enviado em: ${escaparHtml(dataFmt)}` : ''}
+            </div>
+            ${pr.justificativa || pr.motivo ? `<div class="text-[11px] text-slate-300 mt-1">Motivo do operador: "${escaparHtml(pr.justificativa || pr.motivo)}"</div>` : ''}
+            <div class="mt-1">${badge} ${pr.motivo_recusa ? `<span class="text-rose-300 ml-2">Recusa: ${escaparHtml(pr.motivo_recusa)}</span>` : ''}</div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${!jaAprovada
+              ? `<button onclick="aprovarProrrogacaoCampanha('${pr.id}', '${contrId}', '${pr.produto_id || ''}', ${diasPed})" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">
+                  Aprovar (+${diasPed}d)
+                </button>`
+              : `<span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-300 font-bold border border-emerald-500/20">Prorrogação Aplicada</span>`
+            }
+            ${!jaRecusada && !jaAprovada
+              ? `<button onclick="recusarProrrogacaoCampanha('${pr.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
+                  Recusar
+                </button>`
+              : ''
+            }
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    async function aplicarProrrogacaoDiretaProduto(contratanteId, produtoId, diasExtras, prorrogId = null) {
+      if (acaoEmAndamento) return;
+      const diasNum = Number(diasExtras);
+      if (!Number.isFinite(diasNum) || diasNum <= 0) return;
+
+      acaoEmAndamento = true;
+      try {
+        const prodAtual = todosProdutosMaster.find(p => String(p.id) === String(produtoId));
+        const targetContrId = contratanteId || prodAtual?.contratante_id || '';
+
+        if (targetContrId && produtoId) {
+          aplicarProrrogacaoNaMeta(targetContrId, produtoId, diasNum);
+        }
+
+        if (produtoId) {
+          const prorrogAtual = Number(prodAtual?.dias_prorrogados || 0);
+          try {
+            await sb
+              .from('produtos')
+              .update({ dias_prorrogados: prorrogAtual + diasNum })
+              .eq('id', produtoId);
+          } catch (_) {}
+        }
+
+        if (prorrogId) {
+          try {
+            await sb
+              .from('solicitacoes_prorrogacao')
+              .update({
+                status: 'aprovado',
+                dias_aprovados: diasNum,
+                motivo_recusa: null,
+                atualizado_em: new Date().toISOString()
+              })
+              .eq('id', prorrogId);
+          } catch (_) {}
+          atualizarProrrogacaoLocalPorId(prorrogId, 'aprovado', null, diasNum);
+        }
+
+        mostrarToast(`Prorrogação de +${diasNum} dia(s) aplicada!`, 'sucesso');
+        await carregarProrrogacoesMaster();
+        await carregarProdutosMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
+
+    async function aprovarProrrogacaoCampanha(prorrogId, contratanteId, produtoId, diasSolicitados) {
+      if (acaoEmAndamento) return;
+
+      const resposta = prompt('Quantos dias de prorrogação deseja aprovar para esta campanha?', String(diasSolicitados || 15));
+      if (resposta === null) return;
+      const diasAprovados = parseInt(resposta, 10);
+      if (!Number.isFinite(diasAprovados) || diasAprovados <= 0) {
+        return mostrarToast('Informe uma quantidade válida de dias (maior que zero).', 'erro');
+      }
+
+      await aplicarProrrogacaoDiretaProduto(contratanteId, produtoId, diasAprovados, prorrogId);
+    }
+
+    async function recusarProrrogacaoCampanha(prorrogId) {
+      if (acaoEmAndamento) return;
+      const motivo = prompt('Informe o motivo da recusa da prorrogação (opcional):');
+      if (motivo === null) return;
+
+      acaoEmAndamento = true;
+      try {
+        const motivoLimpo = motivo.trim() || null;
+        try {
+          await sb
+            .from('solicitacoes_prorrogacao')
+            .update({ status: 'recusado', motivo_recusa: motivoLimpo, atualizado_em: new Date().toISOString() })
+            .eq('id', prorrogId);
+        } catch (_) {}
+
+        atualizarProrrogacaoLocalPorId(prorrogId, 'recusado', motivoLimpo);
+        mostrarToast('Pedido de prorrogação recusado.', 'aviso');
+        await carregarProrrogacoesMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
+
     async function carregarConfigMaster() {
       const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).maybeSingle();
       if (!data) {
@@ -1081,8 +1434,17 @@
         return;
       }
       colunasConfigDisponiveis = Object.keys(data);
-      document.getElementById('cfg-valor-adesao').value = data.valor_servico ?? 69.90;
-      document.getElementById('cfg-valor-taxa-lanc').value = data.valor_taxa_lancamento ?? 0;
+
+      const v30 = data.valor_30_dias ?? data.pacote_30_dias ?? data.valor_taxa_lancamento ?? 0;
+      const v60 = data.valor_60_dias ?? data.pacote_60_dias ?? data.valor_servico ?? 0;
+      const vp15 = data.valor_prorrogacao_15 ?? data.prorrogacao_15 ?? 0;
+      const vp30 = data.valor_prorrogacao_30 ?? data.prorrogacao_30 ?? 0;
+
+      document.getElementById('cfg-valor-30-dias').value = Number(v30).toFixed(2);
+      document.getElementById('cfg-valor-60-dias').value = Number(v60).toFixed(2);
+      document.getElementById('cfg-valor-prorrog-15').value = Number(vp15).toFixed(2);
+      document.getElementById('cfg-valor-prorrog-30').value = Number(vp30).toFixed(2);
+
       const whatsAtual = obterWhatsAppConfig(data);
       document.getElementById('cfg-whatsapp-admin').value = whatsAtual;
       atualizarBadgeWhatsMaster(whatsAtual);
@@ -1094,31 +1456,35 @@
     }
 
     async function salvarConfigMaster() {
-      if (acaoEmAndamento) return;
       const btn = document.getElementById('btn-salvar-config-master');
       btn.disabled = true;
       btn.innerText = 'Salvando...';
-      acaoEmAndamento = true;
 
       try {
+        const { valor30Dias, valor60Dias, valorProrrog15, valorProrrog30 } = obterTabelaValoresAtuais();
         const whatsNormalizado = normalizarFoneWhatsApp(document.getElementById('cfg-whatsapp-admin')?.value || '');
+
         const basePayload = {
           id: 1,
-          valor_servico: parseFloat(document.getElementById('cfg-valor-adesao').value || '0'),
-          valor_taxa_lancamento: parseFloat(document.getElementById('cfg-valor-taxa-lanc').value || '0'),
           pix_chave: document.getElementById('cfg-pix-chave').value.trim(),
           pix_recebedor: document.getElementById('cfg-pix-recebedor').value.trim(),
           pix_cidade: (document.getElementById('cfg-pix-cidade').value.trim() || 'CAMPO GRANDE').toUpperCase(),
           descricao_servico: document.getElementById('cfg-desc-servico').value.trim()
         };
 
-        const camposWhats = ['whatsapp_admin', 'whatsapp_master', 'telefone_admin', 'celular_admin'];
-        const payloadCompleto = { ...basePayload };
+        const payloadCompleto = {
+          ...basePayload,
+          valor_30_dias: valor30Dias,
+          valor_60_dias: valor60Dias,
+          valor_prorrogacao_15: valorProrrog15,
+          valor_prorrogacao_30: valorProrrog30
+        };
+
         if (colunasConfigDisponiveis && colunasConfigDisponiveis.length > 0) {
-          camposWhats.forEach(col => {
+          ['whatsapp_admin', 'whatsapp_master', 'telefone_admin', 'celular_admin'].forEach(col => {
             if (colunasConfigDisponiveis.includes(col)) payloadCompleto[col] = whatsNormalizado;
           });
-          if (!camposWhats.some(col => colunasConfigDisponiveis.includes(col))) {
+          if (!['whatsapp_admin', 'whatsapp_master', 'telefone_admin', 'celular_admin'].some(col => colunasConfigDisponiveis.includes(col))) {
             payloadCompleto.whatsapp_admin = whatsNormalizado;
           }
         } else {
@@ -1130,22 +1496,31 @@
           if (String(error.message || '').toLowerCase().includes('column')) {
             const retry = await sb.from('config_plataforma').upsert(basePayload, { onConflict: 'id' });
             if (retry.error) return mostrarToast('Erro ao salvar configurações: ' + retry.error.message, 'erro');
+            document.getElementById('cfg-valor-30-dias').value = valor30Dias.toFixed(2);
+            document.getElementById('cfg-valor-60-dias').value = valor60Dias.toFixed(2);
+            document.getElementById('cfg-valor-prorrog-15').value = valorProrrog15.toFixed(2);
+            document.getElementById('cfg-valor-prorrog-30').value = valorProrrog30.toFixed(2);
             atualizarBadgeWhatsMaster(whatsNormalizado);
             atualizarKPIs();
-            mostrarToast('Taxas e Pix salvos. Crie a coluna "whatsapp_admin" (text) em config_plataforma para salvar o WhatsApp.', 'aviso');
+            mostrarToast('Configurações de Pix e WhatsApp salvas!', 'aviso');
             return;
           }
           return mostrarToast('Erro ao salvar configurações: ' + error.message, 'erro');
         }
 
+        document.getElementById('cfg-valor-30-dias').value = valor30Dias.toFixed(2);
+        document.getElementById('cfg-valor-60-dias').value = valor60Dias.toFixed(2);
+        document.getElementById('cfg-valor-prorrog-15').value = valorProrrog15.toFixed(2);
+        document.getElementById('cfg-valor-prorrog-30').value = valorProrrog30.toFixed(2);
         atualizarBadgeWhatsMaster(whatsNormalizado);
         atualizarKPIs();
+        renderizarSolicitacoesMaster();
+        renderizarProrrogacoesMaster();
         if (!document.getElementById('area-relatorio-master')?.classList.contains('hidden')) {
           renderizarRelatorioMaster();
         }
-        mostrarToast('Configurações e WhatsApp do Master Admin salvos!', 'sucesso');
+        mostrarToast('Tabela de pacotes, prorrogações e configurações salva!', 'sucesso');
       } finally {
-        acaoEmAndamento = false;
         btn.disabled = false;
         btn.innerText = 'Salvar Configurações da Plataforma';
       }
@@ -1169,6 +1544,12 @@
       const busca = (document.getElementById('busca-contratante-master')?.value || '').trim().toLowerCase();
       box.innerHTML = '';
 
+      const qtdPorContr = new Map();
+      todosProdutosMaster.forEach(p => {
+        const k = String(p.contratante_id || '');
+        qtdPorContr.set(k, (qtdPorContr.get(k) || 0) + 1);
+      });
+
       const filtrados = contratantes.filter(c => {
         if (!busca) return true;
         const alvo = `${c.nome_completo || ''} ${c.nome_operacao || ''} ${c.email || ''} ${c.slug || ''} ${c.whatsapp_operador || ''} ${c.telefone || ''}`.toLowerCase();
@@ -1184,6 +1565,8 @@
         const autorizado = c.status_autorizacao === 'autorizado' && c.autorizado_publico === true;
         const suspenso = c.status_autorizacao === 'suspenso';
         const extras = Number(c.lancamentos_extras_liberados || 0);
+        const cortesias = obterCortesiasContratante(c);
+        const qtdAnuncios = qtdPorContr.get(String(c.id)) || 0;
         const nomeExibicao = c.nome_completo || c.nome_operacao || c.slug || 'Contratante';
         const whats = c.whatsapp_operador || c.telefone || '';
 
@@ -1194,50 +1577,58 @@
             : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300">${escaparHtml(c.status_autorizacao || 'pendente')}</span>`);
 
         const row = document.createElement('div');
-        row.className = 'flex flex-col sm:flex-row sm:items-center justify-between bg-slate-950/85 border border-slate-800 rounded-lg px-3 py-2 gap-2 text-xs';
+        row.className = 'flex flex-col sm:flex-row sm:items-center justify-between bg-slate-950/85 border border-slate-800 rounded-lg px-3 py-2.5 gap-2 text-xs';
         row.innerHTML = `
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="font-bold text-white truncate">${escaparHtml(nomeExibicao)}</span>
               ${statusTag}
+              <span class="text-[11px] font-semibold text-sky-300">Anúncios: ${qtdAnuncios}</span>
               <span class="text-[11px] font-semibold text-emerald-300">Extras: ${extras}</span>
+              <span class="text-[11px] font-semibold text-fuchsia-300">Cortesias: ${cortesias}</span>
             </div>
             <div class="text-[11px] text-slate-400 truncate mt-0.5">
               ${c.email ? `${escaparHtml(c.email)} • ` : ''}<span class="text-sky-300">${escaparHtml(c.slug || '')}</span>${whats ? ` • ${escaparHtml(whats)}` : ''}
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-1 shrink-0">
-            <button onclick="abrirModalInfoContratante('${escaparHtml(c.id)}')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 px-2 py-1 rounded font-bold text-[11px]">Info</button>
-            <button onclick="abrirModalEditarContratante('${escaparHtml(c.id)}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2 py-1 rounded font-bold text-[11px]">Editar</button>
-            <button onclick="ajustarExtrasContratante('${escaparHtml(c.id)}', -1)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2 py-1 rounded font-bold text-[11px]" title="Remover 1 crédito extra">-1</button>
-            <button onclick="ajustarExtrasContratante('${escaparHtml(c.id)}', 1)" class="bg-sky-700 hover:bg-sky-600 text-white px-2 py-1 rounded font-bold text-[11px]" title="Adicionar 1 crédito extra">+1</button>
-            <button onclick="definirAutorizacaoContratante('${escaparHtml(c.id)}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold text-[11px]">Autorizar</button>
-            <button onclick="definirAutorizacaoContratante('${escaparHtml(c.id)}', false)" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded font-bold text-[11px]">Suspender</button>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button onclick="abrirModalInfoContratante('${c.id}')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 px-2.5 py-1 rounded font-bold text-[11px]">Info</button>
+            <button onclick="abrirModalEditarContratante('${c.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1 rounded font-bold text-[11px]">Editar</button>
+            <button onclick="concederCortesiaContratante('${c.id}')" class="bg-fuchsia-700 hover:bg-fuchsia-600 text-white px-2.5 py-1 rounded font-bold text-[11px]" title="Adiciona cortesia sem contabilizar no relatório">Cortesia</button>
+            <button onclick="definirAutorizacaoContratante('${c.id}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold text-[11px]">Autorizar</button>
+            <button onclick="definirAutorizacaoContratante('${c.id}', false)" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded font-bold text-[11px]">Suspender</button>
           </div>
         `;
         box.appendChild(row);
       });
     }
 
-    async function ajustarExtrasContratante(id, delta) {
+    async function concederCortesiaContratante(id) {
       if (acaoEmAndamento) return;
       const contr = contratantes.find(c => String(c.id) === String(id));
       if (!contr) return;
 
-      const atual = Number(contr.lancamentos_extras_liberados || 0);
-      const novoValor = Math.max(0, atual + Number(delta || 0));
+      const atual = obterCortesiasContratante(contr);
+      const novoValor = atual + 1;
 
       acaoEmAndamento = true;
       try {
-        const { error } = await sb
-          .from('contratantes')
-          .update({ lancamentos_extras_liberados: novoValor })
-          .eq('id', id);
+        salvarCortesiasLocais(id, novoValor);
+        contr.cortesias_liberadas = novoValor;
 
-        if (error) return mostrarToast('Erro ao ajustar extras: ' + error.message, 'erro');
-        mostrarToast(`Créditos extras atualizados para ${novoValor}.`, 'sucesso');
-        await carregarContratantes();
-        await carregarSolicitacoesMaster();
+        try {
+          await sb
+            .from('contratantes')
+            .update({ cortesias_liberadas: novoValor })
+            .eq('id', id);
+        } catch (_) {}
+
+        mostrarToast(`Cortesia adicionada (${novoValor} no total). Não contabiliza no relatório.`, 'sucesso');
+        renderizarContratantes();
+        atualizarKPIs();
+        if (!document.getElementById('area-relatorio-master')?.classList.contains('hidden')) {
+          renderizarRelatorioMaster();
+        }
       } finally {
         acaoEmAndamento = false;
       }
@@ -1266,6 +1657,7 @@
         mostrarToast(liberar ? 'Contratante autorizado para o público!' : 'Contratante suspenso.', liberar ? 'sucesso' : 'aviso');
         await carregarContratantes();
         await carregarSolicitacoesMaster();
+        await carregarProrrogacoesMaster();
         await carregarProdutosMaster();
       } finally {
         acaoEmAndamento = false;
@@ -1285,6 +1677,8 @@
 
       todosProdutosMaster = data || [];
       renderizarProdutosMaster();
+      renderizarProrrogacoesMaster();
+      renderizarContratantes();
       atualizarKPIs();
     }
 
@@ -1324,11 +1718,13 @@
           ? new Date(prazo.terminoIso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
           : '';
 
-        const prazoTag = terminoFmt
-          ? `<span class="px-2 py-0.5 rounded font-bold ${prazo.expirada ? 'bg-rose-500/15 text-rose-300' : 'bg-sky-500/15 text-sky-300'}">
-               ${prazo.expirada ? `Expirou em ${escaparHtml(terminoFmt)}` : `Vigência: ${prazo.totalDias}d (até ${escaparHtml(terminoFmt)})`}
-             </span>`
-          : '';
+        const validadeTexto = terminoFmt
+          ? (prazo.expirada
+            ? `Vencido em ${escaparHtml(terminoFmt)} (${prazo.totalDias}d)`
+            : `Validade até ${escaparHtml(terminoFmt)} (${prazo.totalDias}d • +${prazo.diasProrrogados}d prorrog.)`)
+          : `Prazo: ${prazo.totalDias}d`;
+
+        const prazoTag = `<span class="px-2 py-0.5 rounded font-bold ${prazo.expirada ? 'bg-rose-500/15 text-rose-300' : 'bg-sky-500/15 text-sky-300'}">${validadeTexto}</span>`;
 
         const row = document.createElement('div');
         row.className = 'flex flex-wrap justify-between items-center bg-slate-950/80 border border-slate-800 rounded-xl p-3 gap-3 text-xs';
@@ -1342,12 +1738,12 @@
                 • Cota: <span class="text-emerald-400 font-semibold">${formatarMoeda(p.valor_numero)}</span>
                 • Qtd: <span class="text-slate-200">${escaparHtml(p.total_numeros)}</span>
               </div>
-              <div class="mt-0.5 flex flex-wrap gap-2">
+              <div class="mt-1 flex flex-wrap gap-2">
                 <span class="px-2 py-0.5 rounded font-bold ${badgeProdClass}">
                   Produto: ${escaparHtml(p.status || 'rascunho')}
                 </span>
                 <span class="px-2 py-0.5 rounded font-bold ${contrAutorizado ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
-                  Conta/Taxa: ${contrAutorizado ? 'Autorizado' : 'Pendente / Sem confirmação'}
+                  Conta: ${contrAutorizado ? 'Autorizado' : 'Pendente'}
                 </span>
                 ${prazoTag}
               </div>
@@ -1356,13 +1752,19 @@
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button onclick="autorizarProdutoMaster('${escaparHtml(p.id)}', '${escaparHtml(p.contratante_id)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
+            <button onclick="aplicarProrrogacaoDiretaProduto('${p.contratante_id}', '${p.id}', 15)" class="bg-sky-700 hover:bg-sky-600 text-white px-2.5 py-1.5 rounded-lg font-bold">
+              Prorrogação +15
+            </button>
+            <button onclick="aplicarProrrogacaoDiretaProduto('${p.contratante_id}', '${p.id}', 30)" class="bg-indigo-700 hover:bg-indigo-600 text-white px-2.5 py-1.5 rounded-lg font-bold">
+              Prorrogação +30
+            </button>
+            <button onclick="autorizarProdutoMaster('${p.id}', '${p.contratante_id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
               Autorizar / Publicar
             </button>
-            <button onclick="suspenderProdutoMaster('${escaparHtml(p.id)}')" class="bg-amber-600 hover:bg-amber-500 text-slate-950 px-3 py-1.5 rounded-lg font-bold">
+            <button onclick="suspenderProdutoMaster('${p.id}')" class="bg-amber-600 hover:bg-amber-500 text-slate-950 px-3 py-1.5 rounded-lg font-bold">
               Suspender
             </button>
-            <button onclick="excluirPublicacaoMaster('${escaparHtml(p.id)}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
+            <button onclick="excluirPublicacaoMaster('${p.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
               Apagar Publicação
             </button>
           </div>
@@ -1438,7 +1840,7 @@
 
     async function excluirPublicacaoMaster(produtoId) {
       if (acaoEmAndamento) return;
-      const prod = todosProdutosMaster.find(item => String(item.id) === String(produtoId));
+      const prod = todosProdutosMaster.find(item => item.id === produtoId);
       const nomeProd = prod?.titulo || 'esta publicação';
       if (!confirm(`Tem certeza que deseja apagar permanentemente "${nomeProd}" e suas cotas vinculadas?`)) return;
 
