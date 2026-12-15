@@ -405,6 +405,38 @@
     let toastTimer = null;
     let colunasConfigDisponiveis = null;
 
+    function lerMetaCampanhasMaster(contratanteId) {
+      try {
+        const raw = localStorage.getItem(`cotaclick_meta_campanhas_${contratanteId || 'anon'}`);
+        const obj = raw ? JSON.parse(raw) : {};
+        return obj && typeof obj === 'object' ? obj : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function calcularInfoPrazoProduto(p) {
+      const meta = lerMetaCampanhasMaster(p?.contratante_id);
+      const pacoteDias = Number(p?.pacote_dias || meta.pacote_dias || 30);
+      const diasProrrogados = Number(p?.dias_prorrogados || meta.dias_prorrogados || 0);
+      const totalDias = pacoteDias + diasProrrogados;
+      const dataLancamento = p?.data_lancamento || meta.data_lancamento || p?.criado_em || null;
+      const inicioMs = dataLancamento ? new Date(dataLancamento).getTime() : null;
+      const terminoMs = inicioMs ? (inicioMs + totalDias * 24 * 60 * 60 * 1000) : null;
+      const expirada = Boolean(terminoMs !== null && terminoMs <= Date.now());
+      const msgEnc = (p?.mensagem_encerramento || meta.mensagem_encerramento || '').trim();
+
+      return {
+        pacoteDias,
+        diasProrrogados,
+        totalDias,
+        dataLancamento,
+        terminoIso: terminoMs ? new Date(terminoMs).toISOString() : null,
+        expirada,
+        msgEnc
+      };
+    }
+
     function normalizarFoneWhatsApp(fone) {
       const digitos = String(fone || '').replace(/\D/g, '');
       if (!digitos) return '';
@@ -1280,10 +1312,21 @@
         const contrAutorizado = contr?.status_autorizacao === 'autorizado' && contr?.autorizado_publico === true;
         const imgUrl = p.imagem_url || (Array.isArray(p.imagens_url) ? p.imagens_url[0] : '') || '';
         const stProd = String(p.status || 'rascunho').toLowerCase();
+        const prazo = calcularInfoPrazoProduto(p);
 
         const badgeProdClass = stProd === 'ativo'
           ? 'bg-emerald-500/15 text-emerald-300'
           : (stProd === 'suspenso' ? 'bg-rose-500/15 text-rose-300' : 'bg-sky-500/15 text-sky-300');
+
+        const terminoFmt = prazo.terminoIso
+          ? new Date(prazo.terminoIso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+          : '';
+
+        const prazoTag = terminoFmt
+          ? `<span class="px-2 py-0.5 rounded font-bold ${prazo.expirada ? 'bg-rose-500/15 text-rose-300' : 'bg-sky-500/15 text-sky-300'}">
+               ${prazo.expirada ? `Expirou em ${escaparHtml(terminoFmt)}` : `Vigência: ${prazo.totalDias}d (até ${escaparHtml(terminoFmt)})`}
+             </span>`
+          : '';
 
         const row = document.createElement('div');
         row.className = 'flex flex-wrap justify-between items-center bg-slate-950/80 border border-slate-800 rounded-xl p-3 gap-3 text-xs';
@@ -1304,7 +1347,9 @@
                 <span class="px-2 py-0.5 rounded font-bold ${contrAutorizado ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
                   Conta/Taxa: ${contrAutorizado ? 'Autorizado' : 'Pendente / Sem confirmação'}
                 </span>
+                ${prazoTag}
               </div>
+              ${prazo.msgEnc ? `<div class="text-[11px] text-amber-200/90 mt-1">Msg encerramento: "${escaparHtml(prazo.msgEnc)}"</div>` : ''}
             </div>
           </div>
 
@@ -1339,12 +1384,27 @@
           if (errContr) return mostrarToast('Erro ao autorizar contratante: ' + errContr.message, 'erro');
         }
 
+        const prodAtual = todosProdutosMaster.find(item => String(item.id) === String(produtoId));
+        const updateProd = { status: 'ativo', ativo: true };
+        if (!prodAtual?.data_lancamento) {
+          updateProd.data_lancamento = new Date().toISOString();
+        }
+
         const { error: errProd } = await sb
           .from('produtos')
-          .update({ status: 'ativo', ativo: true })
+          .update(updateProd)
           .eq('id', produtoId);
 
-        if (errProd) return mostrarToast('Erro ao autorizar produto: ' + errProd.message, 'erro');
+        if (errProd && String(errProd.message || '').toLowerCase().includes('data_lancamento')) {
+          const retry = await sb
+            .from('produtos')
+            .update({ status: 'ativo', ativo: true })
+            .eq('id', produtoId);
+          if (retry.error) return mostrarToast('Erro ao autorizar produto: ' + retry.error.message, 'erro');
+        } else if (errProd) {
+          return mostrarToast('Erro ao autorizar produto: ' + errProd.message, 'erro');
+        }
+
         mostrarToast('Produto autorizado e publicado!', 'sucesso');
         await carregarContratantes();
         await carregarProdutosMaster();
