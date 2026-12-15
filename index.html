@@ -76,6 +76,9 @@
           <a href="operador.html" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-7 py-3.5 rounded-xl text-sm shadow-lg shadow-emerald-500/10 transition">
             Criar Minha Campanha Agora
           </a>
+          <a href="#planos-divulgacao" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/30 font-bold px-7 py-3.5 rounded-xl text-sm transition">
+            Ver Planos de Divulgação
+          </a>
           <a href="#como-funciona" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold px-7 py-3.5 rounded-xl text-sm transition">
             Como Funciona
           </a>
@@ -714,6 +717,121 @@
       </div>
     </section>
 
+    <!-- Plano de Divulgação e Promoção (Valores sincronizados com o Master Admin) -->
+    <section id="planos-divulgacao" class="max-w-5xl mx-auto px-4 pt-14 space-y-6">
+      <div class="bg-slate-900/95 border border-emerald-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1.5 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full">
+              Plano de Divulgação e Promoção
+            </span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-white">
+              Pacotes por Campanha e Prorrogações
+            </h3>
+            <p id="index-plano-subtitulo" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Sem taxa de adesão inicial. Escolha o prazo da sua campanha (contagem a partir do lançamento) e prorrogue quando precisar.
+            </p>
+          </div>
+          <div class="flex flex-col items-start sm:items-end gap-1.5">
+            <button
+              id="btn-sincronizar-planos-index"
+              type="button"
+              onclick="carregarValoresMasterAdmin(true)"
+              class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold px-3.5 py-2 rounded-xl transition"
+            >
+              Atualizar Valores
+            </button>
+            <span id="status-sync-planos-index" class="text-[11px] text-slate-400">
+              Sincronizando com Master Admin...
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- 30 Dias -->
+          <div class="bg-slate-950/90 border border-slate-800 hover:border-emerald-500/40 rounded-xl p-5 flex flex-col justify-between space-y-4 transition">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">1 Mês • 30 Dias</span>
+                <span class="text-[11px] text-slate-400">Divulgação</span>
+              </div>
+              <h4 class="text-base font-bold text-white">Campanha 30 Dias</h4>
+              <p class="text-xs text-slate-400">Ideal para ações rápidas e promoções com link exclusivo e Pix direto.</p>
+            </div>
+            <div class="space-y-3 pt-2 border-t border-slate-800/80">
+              <div>
+                <span class="text-[11px] text-slate-400 block">Valor do pacote</span>
+                <strong id="idx-val-30" class="text-2xl font-black text-emerald-400">R$ 0,00</strong>
+              </div>
+              <a href="operador.html?pacote=30" class="block w-full text-center bg-slate-800 hover:bg-emerald-500 text-white hover:text-slate-950 font-extrabold py-2.5 rounded-lg text-xs transition">
+                Selecionar 30 Dias
+              </a>
+            </div>
+          </div>
+
+          <!-- 60 Dias -->
+          <div class="bg-slate-950/95 border-2 border-emerald-500/60 rounded-xl p-5 flex flex-col justify-between space-y-4 transition shadow-lg shadow-emerald-950/30">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500 text-slate-950 px-2 py-0.5 rounded">2 Meses • 60 Dias</span>
+                <span id="idx-badge-promo" class="text-[11px] font-bold text-emerald-300">Promoção</span>
+              </div>
+              <h4 class="text-base font-bold text-white">Campanha 60 Dias</h4>
+              <p class="text-xs text-slate-400">Mais tempo de divulgação no WhatsApp e Instagram com gestão completa.</p>
+            </div>
+            <div class="space-y-3 pt-2 border-t border-slate-800/80">
+              <div>
+                <span class="text-[11px] text-slate-400 block">Valor do pacote</span>
+                <strong id="idx-val-60" class="text-2xl font-black text-emerald-400">R$ 0,00</strong>
+              </div>
+              <a href="operador.html?pacote=60" class="block w-full text-center bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-lg text-xs transition">
+                Selecionar 60 Dias
+              </a>
+            </div>
+          </div>
+
+          <!-- 90 Dias -->
+          <div class="bg-slate-950/90 border border-slate-800 hover:border-emerald-500/40 rounded-xl p-5 flex flex-col justify-between space-y-4 transition">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300">3 Meses • 90 Dias</span>
+                <span class="text-[11px] text-slate-400">Estendido</span>
+              </div>
+              <h4 class="text-base font-bold text-white">Campanha 90 Dias</h4>
+              <p class="text-xs text-slate-400">Maior período de exposição contínua a partir da data de lançamento.</p>
+            </div>
+            <div class="space-y-3 pt-2 border-t border-slate-800/80">
+              <div>
+                <span class="text-[11px] text-slate-400 block">Valor do pacote</span>
+                <strong id="idx-val-90" class="text-2xl font-black text-emerald-400">R$ 0,00</strong>
+              </div>
+              <a href="operador.html?pacote=90" class="block w-full text-center bg-slate-800 hover:bg-emerald-500 text-white hover:text-slate-950 font-extrabold py-2.5 rounded-lg text-xs transition">
+                Selecionar 90 Dias
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prorrogações -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+          <div>
+            <strong class="text-white text-sm block">Prorrogação de Prazo por Campanha</strong>
+            <span class="text-slate-400">Estenda sua campanha com aviso faltando 24h ou após o vencimento sem perder o histórico.</span>
+          </div>
+          <div class="flex flex-wrap gap-3 shrink-0">
+            <div class="bg-slate-900 border border-sky-500/30 rounded-lg px-3.5 py-2">
+              <span class="text-sky-300 font-semibold block text-[11px]">Prorrogar +15 dias</span>
+              <strong id="idx-val-p15" class="text-white text-sm font-extrabold">R$ 0,00</strong>
+            </div>
+            <div class="bg-slate-900 border border-sky-500/30 rounded-lg px-3.5 py-2">
+              <span class="text-sky-300 font-semibold block text-[11px]">Prorrogar +30 dias</span>
+              <strong id="idx-val-p30" class="text-white text-sm font-extrabold">R$ 0,00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Como Funciona -->
     <section id="como-funciona" class="max-w-5xl mx-auto px-4 py-14 space-y-8">
       <div class="text-center space-y-2">
@@ -980,6 +1098,15 @@
     const SUPABASE_KEY = 'sb_publishable_oDvab4vThZNLle5PLBsWhg_XHFDvFM-';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const VALORES_PADRAO_MASTER = {
+      campanha30: 49.59,
+      campanha60: 60.00,
+      campanha90: 80.00,
+      prorrog15: 20.00,
+      prorrog30: 30.00
+    };
+
+    let configMasterIndex = { ...VALORES_PADRAO_MASTER };
     let contratanteAtual = null;
     let produtos = [];
     let produtoAtual = null;
@@ -990,6 +1117,165 @@
     let ultimaReservaWhatsAppUrl = '';
     let toastTimer = null;
 
+    function normalizarValorNumerico(valor) {
+      if (valor === null || valor === undefined || valor === '') return NaN;
+      if (typeof valor === 'number') return Number.isFinite(valor) ? valor : NaN;
+      const limpo = String(valor)
+        .replace(/R\$/gi, '')
+        .replace(/\s+/g, '')
+        .replace(/\.(?=\d{3}(?:,|$))/g, '')
+        .replace(',', '.');
+      const num = Number(limpo);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    function lerPrecoConfig(cfg, chavesPossiveis, fallback) {
+      const fonte = cfg || {};
+      for (const chave of chavesPossiveis) {
+        if (
+          Object.prototype.hasOwnProperty.call(fonte, chave) &&
+          fonte[chave] !== null &&
+          fonte[chave] !== undefined &&
+          String(fonte[chave]).trim() !== ''
+        ) {
+          const num = normalizarValorNumerico(fonte[chave]);
+          if (!Number.isNaN(num) && num >= 0) return num;
+        }
+      }
+      return fallback;
+    }
+
+    function lerConfigLocalIndex() {
+      try {
+        const rawCfg = localStorage.getItem('cotaclick_config_plataforma');
+        const rawTab = localStorage.getItem('cotaclick_tabela_valores_v1');
+        const objCfg = rawCfg ? JSON.parse(rawCfg) : {};
+        const objTab = rawTab ? JSON.parse(rawTab) : {};
+        const combinado = {
+          ...(objCfg && typeof objCfg === 'object' ? objCfg : {}),
+          ...(objTab && typeof objTab === 'object' ? objTab : {})
+        };
+        return Object.keys(combinado).length > 0 ? combinado : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function salvarConfigLocalIndex(cfg) {
+      if (!cfg || typeof cfg !== 'object') return;
+      try {
+        localStorage.setItem('cotaclick_config_plataforma', JSON.stringify(cfg));
+        localStorage.setItem('cotaclick_tabela_valores_v1', JSON.stringify({
+          valor_30_dias: lerPrecoConfig(cfg, ['valor_30_dias', 'pacote_30_dias', 'valor_campanha_30', 'preco_30_dias', 'valor_divulgacao_30', 'valor_promocao_30'], VALORES_PADRAO_MASTER.campanha30),
+          valor_60_dias: lerPrecoConfig(cfg, ['valor_60_dias', 'pacote_60_dias', 'valor_campanha_60', 'preco_60_dias', 'valor_divulgacao_60', 'valor_promocao_60'], VALORES_PADRAO_MASTER.campanha60),
+          valor_90_dias: lerPrecoConfig(cfg, ['valor_90_dias', 'pacote_90_dias', 'valor_campanha_90', 'preco_90_dias', 'valor_divulgacao_90', 'valor_promocao_90'], VALORES_PADRAO_MASTER.campanha90),
+          valor_prorrogacao_15: lerPrecoConfig(cfg, ['valor_prorrogacao_15', 'prorrogacao_15', 'valor_prorrogar_15', 'preco_prorrogacao_15'], VALORES_PADRAO_MASTER.prorrog15),
+          valor_prorrogacao_30: lerPrecoConfig(cfg, ['valor_prorrogacao_30', 'prorrogacao_30', 'valor_prorrogar_30', 'preco_prorrogacao_30'], VALORES_PADRAO_MASTER.prorrog30),
+          atualizado_em: new Date().toISOString()
+        }));
+      } catch (_) {}
+    }
+
+    function aplicarValoresPlanosIndex(cfg, statusTexto = '') {
+      const c30 = lerPrecoConfig(cfg, ['valor_30_dias', 'pacote_30_dias', 'valor_campanha_30', 'preco_30_dias', 'valor_divulgacao_30', 'valor_promocao_30', 'valor_taxa_lancamento'], VALORES_PADRAO_MASTER.campanha30);
+      const c60 = lerPrecoConfig(cfg, ['valor_60_dias', 'pacote_60_dias', 'valor_campanha_60', 'preco_60_dias', 'valor_divulgacao_60', 'valor_promocao_60'], VALORES_PADRAO_MASTER.campanha60);
+      const c90 = lerPrecoConfig(cfg, ['valor_90_dias', 'pacote_90_dias', 'valor_campanha_90', 'preco_90_dias', 'valor_divulgacao_90', 'valor_promocao_90'], VALORES_PADRAO_MASTER.campanha90);
+      const p15 = lerPrecoConfig(cfg, ['valor_prorrogacao_15', 'prorrogacao_15', 'valor_prorrogar_15', 'preco_prorrogacao_15'], VALORES_PADRAO_MASTER.prorrog15);
+      const p30 = lerPrecoConfig(cfg, ['valor_prorrogacao_30', 'prorrogacao_30', 'valor_prorrogar_30', 'preco_prorrogacao_30'], VALORES_PADRAO_MASTER.prorrog30);
+
+      const el30 = document.getElementById('idx-val-30');
+      const el60 = document.getElementById('idx-val-60');
+      const el90 = document.getElementById('idx-val-90');
+      const elP15 = document.getElementById('idx-val-p15');
+      const elP30 = document.getElementById('idx-val-p30');
+
+      if (el30) el30.innerText = formatarMoeda(c30);
+      if (el60) el60.innerText = formatarMoeda(c60);
+      if (el90) el90.innerText = formatarMoeda(c90);
+      if (elP15) elP15.innerText = formatarMoeda(p15);
+      if (elP30) elP30.innerText = formatarMoeda(p30);
+
+      const subEl = document.getElementById('index-plano-subtitulo');
+      const descPromo = cfg?.descricao_promocao || cfg?.mensagem_promocao || cfg?.descricao_divulgacao;
+      if (subEl && descPromo && String(descPromo).trim()) {
+        subEl.innerText = String(descPromo).trim();
+      }
+
+      const badgePromo = document.getElementById('idx-badge-promo');
+      const tagPromo = cfg?.badge_promocao || cfg?.destaque_promocao;
+      if (badgePromo && tagPromo && String(tagPromo).trim()) {
+        badgePromo.innerText = String(tagPromo).trim();
+      }
+
+      const statusEl = document.getElementById('status-sync-planos-index');
+      if (statusEl && statusTexto) {
+        statusEl.innerText = statusTexto;
+      }
+    }
+
+    async function carregarValoresMasterAdmin(mostrarAviso = false) {
+      const btn = document.getElementById('btn-sincronizar-planos-index');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Atualizando...';
+      }
+
+      const localEspelho = lerConfigLocalIndex();
+      if (localEspelho) {
+        configMasterIndex = { ...configMasterIndex, ...localEspelho };
+        aplicarValoresPlanosIndex(configMasterIndex, 'Valores carregados do cache local • consultando Master Admin...');
+      }
+
+      try {
+        const { data, error } = await sb
+          .from('config_plataforma')
+          .select('*')
+          .eq('id', 1)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data) {
+          configMasterIndex = { ...configMasterIndex, ...data };
+          salvarConfigLocalIndex(configMasterIndex);
+          aplicarValoresPlanosIndex(
+            configMasterIndex,
+            `Sincronizado com Master Admin às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
+          );
+          if (mostrarAviso) mostrarToast('Valores dos planos atualizados com o Master Admin!');
+        } else {
+          aplicarValoresPlanosIndex(configMasterIndex, 'Valores de referência ativos (sem registro em config_plataforma id=1)');
+          if (mostrarAviso) mostrarToast('Nenhum registro encontrado em config_plataforma (id = 1).', 'erro');
+        }
+      } catch (err) {
+        aplicarValoresPlanosIndex(configMasterIndex, 'Exibindo valores em cache local');
+        if (mostrarAviso) mostrarToast('Não foi possível consultar config_plataforma: ' + (err?.message || 'erro'), 'erro');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = 'Atualizar Valores';
+        }
+      }
+    }
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'cotaclick_tabela_valores_v1' || ev.key === 'cotaclick_config_plataforma') {
+        const atualizado = lerConfigLocalIndex();
+        if (atualizado) {
+          configMasterIndex = { ...configMasterIndex, ...atualizado };
+          aplicarValoresPlanosIndex(configMasterIndex, 'Atualizado automaticamente pelo Master Admin');
+        }
+      }
+    });
+
+    window.addEventListener('cotaclick:config-atualizada', (ev) => {
+      if (ev?.detail && typeof ev.detail === 'object') {
+        configMasterIndex = { ...configMasterIndex, ...ev.detail };
+        salvarConfigLocalIndex(configMasterIndex);
+        aplicarValoresPlanosIndex(configMasterIndex, 'Atualizado automaticamente pelo Master Admin');
+      }
+    });
+
     function escaparHtml(valor) {
       return String(valor ?? '')
         .replace(/&/g, '&amp;')
@@ -999,7 +1285,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    // --- Helpers de Prazo a partir do Lançamento + Prorrogação ---
     function lerMetaCampanhasVitrine(contratanteId) {
       try {
         const raw = localStorage.getItem(`cotaclick_meta_campanhas_${contratanteId || 'anon'}`);
@@ -1106,7 +1391,12 @@
     }
 
     window.onload = async () => {
+      aplicarValoresPlanosIndex(configMasterIndex);
       await carregarContratanteEProdutos();
+      if (!obterParametroContratante()) {
+        await carregarValoresMasterAdmin(false);
+        setInterval(() => carregarValoresMasterAdmin(false), 20000);
+      }
     };
 
     function exibirAviso(msg) {
