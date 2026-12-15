@@ -38,7 +38,7 @@
           </span>
           <h1 class="text-xl font-bold text-white tracking-tight">Painel do Operador Contratante</h1>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Monte seus rascunhos, configure seu Pix e acompanhe a liberação pública</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Campanhas de 30, 60 ou 90 dias a partir do lançamento, prorrogações e alerta de 24h</p>
       </div>
       <div class="flex items-center gap-2">
         <a id="link-vitrine-contratante" href="https://cotaclick.vercel.app/" target="_blank" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg text-white font-semibold">
@@ -94,7 +94,7 @@
         <div id="login-feedback" class="hidden text-xs rounded-lg p-3 border"></div>
       </div>
 
-      <!-- Recuperação de Senha: Solicitar Link -->
+      <!-- Recuperação de Senha -->
       <div id="box-recuperar-senha" class="hidden space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-emerald-400">Recuperar Senha</h2>
@@ -115,7 +115,7 @@
         <div id="rec-feedback" class="hidden text-xs rounded-lg p-3 border"></div>
       </div>
 
-      <!-- Redefinição de Senha: Nova Senha após clicar no link do e-mail -->
+      <!-- Redefinição de Senha -->
       <div id="box-nova-senha" class="hidden space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-emerald-400">Criar Nova Senha</h2>
@@ -172,7 +172,7 @@
         <div id="confirm-email-feedback" class="hidden text-xs rounded-lg p-3 border"></div>
       </div>
 
-      <!-- Formulário Cadastro Completo com Termo Minimizado -->
+      <!-- Formulário Cadastro Completo -->
       <div id="box-cadastro" class="hidden space-y-3">
         <h2 class="text-lg font-bold text-emerald-400">Cadastro do Contratante</h2>
         <p class="text-xs text-slate-400">Campos obrigatórios: <strong class="text-slate-200">Nome completo, CPF, RG e WhatsApp</strong> (além de e-mail e senha para acesso).</p>
@@ -209,7 +209,7 @@
           <input id="cad-endereco" type="text" oninput="atualizarTermoComDados()" placeholder="Rua, número, bairro, cidade - UF, CEP" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
         </div>
 
-        <!-- Termo de Adesão: Minimizado por padrão, maximiza ao clicar -->
+        <!-- Termo de Adesão -->
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -227,7 +227,7 @@
 
           <label id="label-aceite-termo" class="flex items-start gap-2.5 text-xs text-slate-400 pt-1 select-none opacity-60 cursor-not-allowed">
             <input id="aceite-termo" type="checkbox" disabled onchange="atualizarEstadoBotaoCadastro()" class="mt-0.5 w-4 h-4 accent-emerald-500 rounded shrink-0 cursor-not-allowed">
-            <span>Confirmo que li o inteiro teor maximizado do Termo de Adesão e aceito suas cláusulas (adesão inicial com direito a 1 lançamento, taxa por novos lançamentos definida pelo Master Admin, imutabilidade de produto, cotas e valores após publicação, sem sorteios pela plataforma, sem entrega de prêmios e sem intermediação do valor das cotas). *</span>
+            <span>Confirmo que li o inteiro teor maximizado do Termo de Adesão e aceito suas cláusulas (planos por campanha de 30, 60 ou 90 dias a partir do lançamento, prorrogações de +15 ou +30 dias, imutabilidade após publicação, sem sorteios pela plataforma, sem entrega de prêmios e sem intermediação do valor das cotas). *</span>
           </label>
         </div>
 
@@ -242,7 +242,10 @@
     <!-- Painel Logado -->
     <div id="area-impressao-pdf" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
 
-      <!-- Acima de tudo: Situação da Conta, Solicitação de Novo Lançamento (Master Admin) e Link Exclusivo da Vitrine -->
+      <!-- Alertas de Campanhas Próximas de Expirar (<= 24h) ou Expiradas -->
+      <div id="box-alertas-prazo-campanhas" class="hidden space-y-2 no-print"></div>
+
+      <!-- Situação da Conta, Planos/Prorrogações e Link Exclusivo da Vitrine -->
       <div id="banner-autorizacao" class="rounded-xl p-4 border space-y-4 no-print">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -255,27 +258,51 @@
               Pix Adesão Inicial
             </button>
             <button id="btn-taxa-novo-lancamento" onclick="abrirModalPixServico('novo_lancamento')" class="hidden bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-4 py-2 rounded-lg text-xs">
-              Taxa Novo Lançamento
+              Planos / Prorrogar Campanha
             </button>
           </div>
         </div>
 
-        <!-- Resumo da Franquia de Lançamentos -->
-        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div>
-            <span class="text-slate-400">Franquia de Lançamentos:</span>
-            <strong id="info-franquia-lancamentos" class="text-white ml-1">Aguardando confirmação da adesão inicial</strong>
+        <!-- Tabela de Referência dos Planos por Campanha -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-emerald-400">Tabela de Contratação por Campanha (contagem a partir do lançamento)</span>
+            <span id="badge-saldo-lancamentos" class="px-2.5 py-1 rounded font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Pacotes: 30 / 60 / 90 dias
+            </span>
           </div>
-          <span id="badge-saldo-lancamentos" class="px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-            Aguardando adesão inicial
-          </span>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-400 block text-[10px]">Campanha 30 dias</span>
+              <strong class="text-emerald-400 text-sm">R$ 40,00</strong>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-400 block text-[10px]">Campanha 60 dias</span>
+              <strong class="text-emerald-400 text-sm">R$ 60,00</strong>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-400 block text-[10px]">Campanha 90 dias</span>
+              <strong class="text-emerald-400 text-sm">R$ 80,00</strong>
+            </div>
+            <div class="bg-slate-900 border border-sky-500/30 rounded-lg p-2">
+              <span class="text-sky-300 block text-[10px]">Prorrogar +15 dias</span>
+              <strong class="text-white text-sm">R$ 20,00</strong>
+            </div>
+            <div class="bg-slate-900 border border-sky-500/30 rounded-lg p-2 col-span-2 sm:col-span-1">
+              <span class="text-sky-300 block text-[10px]">Prorrogar +30 dias</span>
+              <strong class="text-white text-sm">R$ 30,00</strong>
+            </div>
+          </div>
+          <p id="info-franquia-lancamentos" class="text-[11px] text-slate-400">
+            O prazo inicia na data de lançamento da campanha. Faltando 24h para vencer, você recebe aviso e opções de prorrogação (+15 ou +30 dias).
+          </p>
         </div>
 
-        <!-- Status das Solicitações de Taxa de Novo Lançamento (Master Admin) -->
+        <!-- Status das Solicitações de Campanha / Prorrogação (Master Admin) -->
         <div id="box-status-solicitacoes-lancamento" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="font-bold text-sky-400">Solicitações de Novo Lançamento (Master Admin)</span>
+              <span class="font-bold text-sky-400">Solicitações de Campanha / Prorrogação (Master Admin)</span>
               <span id="resumo-solicitacoes-minimizado" class="block text-[11px] text-slate-400">Minimizado — clique em "Mostrar" para ver o histórico</span>
             </div>
             <div class="flex items-center gap-2">
@@ -286,7 +313,7 @@
             </div>
           </div>
           <div id="lista-solicitacoes-contratante" class="hidden space-y-1.5 text-slate-300 pt-1">
-            <span class="text-slate-400">Nenhuma solicitação de taxa de novo lançamento enviada até o momento.</span>
+            <span class="text-slate-400">Nenhuma solicitação de campanha ou prorrogação enviada até o momento.</span>
           </div>
         </div>
 
@@ -302,7 +329,7 @@
         </div>
       </div>
 
-      <!-- Navegação em Abas Subdivididas (Destacada) -->
+      <!-- Navegação em Abas Subdivididas -->
       <section class="bg-slate-950/95 border border-emerald-500/35 rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-lg shadow-black/40 no-print">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -417,31 +444,36 @@
         </div>
       </div>
 
-      <!-- 2. Aba Produtos Cadastrados (Criar Produtos) -->
+      <!-- 2. Aba Produtos Cadastrados (Criar Produto com Pacote de Campanha) -->
       <div id="conteudo-aba-cadastrar-produto" class="hidden space-y-4 no-print">
         <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-sm text-emerald-400">Cadastrar Novo Produto (Rascunho ou Publicado)</h3>
-              <p class="text-[11px] text-slate-400">Cadastre seu produto aqui e gerencie seus itens publicados na aba "Produtos Publicados".</p>
+              <h3 class="font-bold text-sm text-emerald-400">Cadastrar Novo Produto / Campanha</h3>
+              <p class="text-[11px] text-slate-400">Escolha o pacote da campanha (30, 60 ou 90 dias). O prazo conta a partir da data de lançamento.</p>
             </div>
             <span class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded">
-              Atenção: depois de publicado, produto, quantidade de cotas e valores não poderão ser modificados.
+              Após publicado: produto, cotas e valores ficam bloqueados.
             </span>
           </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <input id="new-titulo" type="text" placeholder="Título do Produto" class="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
             <input id="new-valor" type="number" step="0.01" placeholder="Valor da cota (Ex: 10.00)" class="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
             <input id="new-qtd" type="number" placeholder="Qtd de números (Ex: 100)" class="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
             <div>
-              <label class="block text-[10px] text-slate-400 mb-1">Data de Encerramento (opcional)</label>
-              <input id="new-encerramento" type="date" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-slate-200">
+              <label class="block text-[10px] text-emerald-300 font-semibold mb-1">Prazo da Campanha (a partir do lançamento)</label>
+              <select id="new-pacote-dias" onchange="atualizarPreviaPrazoNovoProduto()" class="w-full bg-slate-900 border border-emerald-500/40 rounded-lg p-2 text-sm text-white font-semibold">
+                <option value="30">30 dias — R$ 40,00</option>
+                <option value="60">60 dias — R$ 60,00</option>
+                <option value="90">90 dias — R$ 80,00</option>
+              </select>
             </div>
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">Modo Inicial</label>
-              <select id="new-status" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
-                <option value="rascunho">Rascunho (editável, só você vê)</option>
-                <option value="ativo">Publicado (trava produto, cotas e valor)</option>
+              <select id="new-status" onchange="atualizarPreviaPrazoNovoProduto()" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
+                <option value="rascunho">Rascunho (prazo inicia ao lançar)</option>
+                <option value="ativo">Lançar Agora (inicia contagem hoje)</option>
               </select>
             </div>
             <div class="sm:col-span-2 lg:col-span-3">
@@ -449,14 +481,19 @@
               <input id="new-img-files" type="file" accept="image/*" multiple class="w-full bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white">
             </div>
           </div>
+
+          <div id="previa-prazo-novo-produto" class="bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300">
+            Pacote selecionado: <strong class="text-emerald-400">30 dias (R$ 40,00)</strong> • Término estimado a partir do lançamento de hoje: <strong id="texto-termino-previsto" class="text-white">—</strong>
+          </div>
+
           <input id="new-desc" type="text" placeholder="Descrição do produto" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm">
           <div>
-            <label class="block text-[10px] text-slate-400 mb-1">Mensagem de Encerramento (exibida na vitrine abaixo dos números quando encerrar)</label>
+            <label class="block text-[10px] text-slate-400 mb-1">Mensagem de Encerramento (exibida na vitrine abaixo dos números quando encerrar ou expirar)</label>
             <textarea id="new-msg-encerramento" rows="2" placeholder="Ex: Campanha encerrada! O resultado será divulgado hoje às 20h no Instagram..." class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white"></textarea>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <button id="btn-criar-produto" onclick="criarProduto()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-xs font-bold">
-              Salvar Produto
+              Salvar Produto / Campanha
             </button>
             <button type="button" onclick="alternarAbaOperador('produtos_publicados')" class="text-xs text-emerald-400 hover:text-emerald-300 underline font-semibold">
               Ver Meus Produtos Publicados / Rascunhos →
@@ -465,13 +502,13 @@
         </div>
       </div>
 
-      <!-- 3. Aba Produtos Publicados (Meus Produtos) -->
+      <!-- 3. Aba Produtos Publicados (Meus Produtos + Prazos + Prorrogação) -->
       <div id="conteudo-aba-produtos-publicados" class="hidden space-y-4 no-print">
         <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
             <div>
-              <h3 class="font-bold text-sm text-slate-200">Meus Produtos</h3>
-              <p class="text-[11px] text-slate-400">Produtos publicados, concluídos e rascunhos salvos na sua conta</p>
+              <h3 class="font-bold text-sm text-slate-200">Meus Produtos e Prazos de Campanha</h3>
+              <p class="text-[11px] text-slate-400">Acompanhe lançamento, término, alerta de 24h e prorrogações (+15 dias R$ 20 / +30 dias R$ 30)</p>
             </div>
             <div class="flex items-center gap-3">
               <button type="button" onclick="alternarAbaOperador('cadastrar_produto')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
@@ -480,18 +517,17 @@
               <button onclick="carregarProdutos()" class="text-xs text-emerald-400 underline">Atualizar</button>
             </div>
           </div>
-          <div id="lista-produtos-admin" class="space-y-2.5 max-h-[28rem] overflow-y-auto pr-1"></div>
+          <div id="lista-produtos-admin" class="space-y-2.5 max-h-[30rem] overflow-y-auto pr-1"></div>
         </div>
       </div>
 
-      <!-- 4. Aba Pagamentos (Serviço + Reservas e Pagamentos por Cliente) -->
+      <!-- 4. Aba Pagamentos (Planos, Prorrogações + Reservas e Pagamentos por Cliente) -->
       <div id="conteudo-aba-pagamentos" class="hidden space-y-4 no-print">
-        <!-- Pagamento do Serviço ao Master Admin + Envio Direto via WhatsApp -->
         <div class="bg-slate-950/80 p-4 rounded-xl border border-amber-500/30 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-sm text-amber-400">Pagamento do Serviço & Solicitação ao Master Admin (WhatsApp)</h3>
-              <p class="text-[11px] text-slate-400">Após pagar o serviço, envie o aviso e a solicitação diretamente para o número indicado pelo Master Admin</p>
+              <h3 class="font-bold text-sm text-amber-400">Contratação por Campanha, Prorrogação & Solicitação ao Master Admin (WhatsApp)</h3>
+              <p class="text-[11px] text-slate-400">Gere o QR Code Pix do pacote ou prorrogação (+15 dias R$ 20 / +30 dias R$ 30) e envie no WhatsApp do Master Admin</p>
             </div>
             <span id="status-whats-master-admin" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-slate-900 text-slate-300 border border-slate-800">
               WhatsApp Master Admin: verificando...
@@ -499,40 +535,41 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <!-- Situação 1: Primeiro Anúncio / Adesão Inicial -->
+            <!-- Situação 1: Adesão Inicial -->
             <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5 text-xs">
               <div class="flex items-center justify-between gap-2">
-                <strong class="text-white text-sm">1. Primeiro Anúncio (Adesão Inicial)</strong>
+                <strong class="text-white text-sm">1. Adesão Inicial da Conta</strong>
                 <span id="badge-status-adesao-aba" class="px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300">Pendente</span>
               </div>
               <p class="text-slate-400 leading-relaxed">
-                Valor: <strong id="valor-adesao-aba" class="text-emerald-400">R$ 0,00</strong> • Inclui 1 lançamento inicial após liberação do Master Admin.
+                Valor: <strong id="valor-adesao-aba" class="text-emerald-400">R$ 0,00</strong> • Libera a conta para lançar campanhas de 30, 60 ou 90 dias.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
                 <button type="button" onclick="abrirModalPixServico('adesao')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
                   Ver Pix Adesão
                 </button>
                 <button type="button" onclick="enviarAvisoSolicitacaoWhatsApp('adesao')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
-                  Enviar Aviso / Solicitação WhatsApp
+                  Enviar Aviso WhatsApp
                 </button>
               </div>
             </div>
 
-            <!-- Situação 2: Novo Lançamento -->
+            <!-- Situação 2: Campanha (30/60/90 dias) ou Prorrogação (+15/+30 dias) -->
             <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5 text-xs">
               <div class="flex items-center justify-between gap-2">
-                <strong class="text-white text-sm">2. Novo Lançamento Adicional</strong>
-                <span id="badge-status-lancamento-aba" class="px-2 py-0.5 rounded font-bold bg-sky-500/15 text-sky-300">Taxa do Master Admin</span>
+                <strong class="text-white text-sm">2. Campanha ou Prorrogação</strong>
+                <span id="badge-status-lancamento-aba" class="px-2 py-0.5 rounded font-bold bg-sky-500/15 text-sky-300">30/60/90d • +15/+30d</span>
               </div>
               <p class="text-slate-400 leading-relaxed">
-                Taxa: <strong id="valor-lancamento-aba" class="text-sky-300">R$ 0,00</strong> • Registra a solicitação e envia o aviso direto no WhatsApp do Master Admin.
+                Campanhas: <strong class="text-emerald-400">30d R$ 40</strong> • <strong class="text-emerald-400">60d R$ 60</strong> • <strong class="text-emerald-400">90d R$ 80</strong><br>
+                Prorrogação: <strong class="text-sky-300">+15d R$ 20</strong> • <strong class="text-sky-300">+30d R$ 30</strong>
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" onclick="abrirModalPixServico('novo_lancamento')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
-                  Ver Pix Taxa Lançamento
+                <button type="button" onclick="abrirModalPixServico('novo_lancamento', { dias: 30, valor: 40, modo: 'campanha' })" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
+                  Abrir Opções Pix / Prorrogar
                 </button>
-                <button type="button" onclick="enviarAvisoSolicitacaoWhatsApp('novo_lancamento')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
-                  Solicitar Novo Lançamento WhatsApp
+                <button type="button" onclick="enviarAvisoSolicitacaoWhatsApp('novo_lancamento', null, { dias: 30, valor: 40, modo: 'campanha' })" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
+                  Solicitar no WhatsApp
                 </button>
               </div>
             </div>
@@ -551,7 +588,7 @@
         </div>
       </div>
 
-      <!-- 5. Aba Comunicação / Cotistas (Recados aos Cotistas WhatsApp) -->
+      <!-- 5. Aba Comunicação / Cotistas -->
       <div id="conteudo-aba-comunicacao" class="hidden space-y-4 no-print">
         <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
@@ -564,7 +601,7 @@
 
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Mensagem / Recado para os Cotistas</label>
-            <textarea id="recado-cotistas-texto" rows="3" placeholder="Escreva aqui o recado para os cotistas (ex: avisos sobre data, comprovante Pix, novidades da campanha)..." class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white"></textarea>
+            <textarea id="recado-cotistas-texto" rows="3" placeholder="Escreva aqui o recado para os cotistas..." class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white"></textarea>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -694,7 +731,7 @@
     </div>
   </main>
 
-  <!-- Modal Comprovante do Cotista (Imagem PNG + Texto + WhatsApp) -->
+  <!-- Modal Comprovante do Cotista -->
   <div id="modal-comprovante-cotista" class="hidden fixed inset-0 bg-black/85 flex items-end sm:items-center justify-center p-2 sm:p-4 z-50 no-print">
     <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-lg w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 px-5 py-4 shrink-0">
@@ -731,7 +768,7 @@
     </div>
   </div>
 
-  <!-- Modal Pagamento do Serviço (Adesão Inicial ou Taxa de Novo Lançamento) -->
+  <!-- Modal Pagamento do Serviço (Adesão, Pacote de Campanha 30/60/90d ou Prorrogação +15/+30d) -->
   <div id="modal-pix-servico" class="hidden fixed inset-0 bg-black/85 flex items-end sm:items-center justify-center p-2 sm:p-4 z-50 no-print">
     <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 px-5 py-4 shrink-0">
@@ -743,13 +780,50 @@
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Seletor de Pacote / Prorrogação por Campanha -->
+        <div id="srv-seletor-pacote-box" class="hidden bg-slate-950 rounded-xl p-3 border border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-400">Selecione a opção por campanha:</span>
+            <span id="srv-campanha-alvo-nome" class="text-[11px] text-slate-300 truncate max-w-[180px]"></span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-opcao-srv="campanha_30" onclick="selecionarOpcaoModalServico('campanha_30')" class="srv-opt-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 text-left">
+              <span class="block text-[10px] text-slate-400">Campanha</span>
+              <strong class="text-white block">30 dias</strong>
+              <span class="text-emerald-400 font-bold">R$ 40,00</span>
+            </button>
+            <button type="button" data-opcao-srv="campanha_60" onclick="selecionarOpcaoModalServico('campanha_60')" class="srv-opt-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 text-left">
+              <span class="block text-[10px] text-slate-400">Campanha</span>
+              <strong class="text-white block">60 dias</strong>
+              <span class="text-emerald-400 font-bold">R$ 60,00</span>
+            </button>
+            <button type="button" data-opcao-srv="campanha_90" onclick="selecionarOpcaoModalServico('campanha_90')" class="srv-opt-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 text-left">
+              <span class="block text-[10px] text-slate-400">Campanha</span>
+              <strong class="text-white block">90 dias</strong>
+              <span class="text-emerald-400 font-bold">R$ 80,00</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-opcao-srv="prorrogar_15" onclick="selecionarOpcaoModalServico('prorrogar_15')" class="srv-opt-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 text-left">
+              <span class="block text-[10px] text-sky-300">Prorrogar prazo</span>
+              <strong class="text-white block">+15 dias</strong>
+              <span class="text-sky-300 font-bold">R$ 20,00</span>
+            </button>
+            <button type="button" data-opcao-srv="prorrogar_30" onclick="selecionarOpcaoModalServico('prorrogar_30')" class="srv-opt-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 text-left">
+              <span class="block text-[10px] text-sky-300">Prorrogar prazo</span>
+              <strong class="text-white block">+30 dias</strong>
+              <span class="text-sky-300 font-bold">R$ 30,00</span>
+            </button>
+          </div>
+        </div>
+
         <div class="bg-slate-950 rounded-xl p-3.5 border border-slate-800 text-xs space-y-1">
           <div class="flex justify-between">
             <span class="text-slate-400">Recebedor:</span>
             <span id="srv-recebedor" class="font-bold text-white">—</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-400">Valor Estipulado (Master Admin):</span>
+            <span class="text-slate-400">Valor Selecionado:</span>
             <span id="srv-valor" class="font-extrabold text-emerald-400 text-sm">R$ 0,00</span>
           </div>
           <div class="flex justify-between">
@@ -828,7 +902,7 @@
   <div id="modal-editar-produto" class="hidden fixed inset-0 bg-black/85 flex items-end sm:items-center justify-center p-2 sm:p-4 z-50 no-print">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 px-5 py-4 shrink-0">
-        <h3 class="text-base font-bold text-sky-400">Editar Produto</h3>
+        <h3 class="text-base font-bold text-sky-400">Editar Produto / Prazo da Campanha</h3>
         <button type="button" onclick="fecharModalEditar()" class="text-slate-400 hover:text-white text-sm font-bold">Fechar [X]</button>
       </div>
 
@@ -836,7 +910,7 @@
         <input id="edit-prod-id" type="hidden">
 
         <div id="aviso-produto-publicado-bloqueado" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 text-xs text-amber-200 leading-relaxed">
-          <strong>Produto já publicado:</strong> Conforme a norma do CotaClick, depois de publicado, o <strong>produto (título e descrição), a quantidade de cotas e os valores não podem ser modificados</strong>. Você ainda pode ajustar a data de encerramento e a mensagem exibida após o encerramento.
+          <strong>Produto já publicado:</strong> Depois de publicado, o <strong>produto (título e descrição), a quantidade de cotas e os valores não podem ser modificados</strong>. O prazo é calculado a partir da data de lançamento conforme o pacote contratado e pode ser prorrogado (+15 ou +30 dias).
         </div>
 
         <div>
@@ -844,7 +918,7 @@
           <input id="edit-titulo" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs text-slate-300 mb-1">Valor da Cota (R$)</label>
             <input id="edit-valor" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
@@ -854,18 +928,31 @@
             <input id="edit-qtd" type="number" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
           </div>
           <div>
-            <label class="block text-xs text-slate-300 mb-1">Encerramento</label>
-            <input id="edit-encerramento" type="date" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
+            <label class="block text-xs text-slate-300 mb-1">Pacote da Campanha</label>
+            <select id="edit-pacote-dias" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+              <option value="30">30 dias (R$ 40,00)</option>
+              <option value="60">60 dias (R$ 60,00)</option>
+              <option value="90">90 dias (R$ 80,00)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Data de Lançamento (início da contagem)</label>
+            <input id="edit-lancamento" type="date" readonly class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-slate-400 cursor-not-allowed">
           </div>
           <div>
             <label class="block text-xs text-slate-300 mb-1">Modo do Produto</label>
             <select id="edit-status" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm">
               <option value="rascunho">Rascunho (só você vê)</option>
-              <option value="ativo">Publicado</option>
+              <option value="ativo">Publicado (inicia contagem)</option>
               <option value="concluido">Concluído</option>
             </select>
           </div>
         </div>
+
+        <div id="edit-resumo-prazo-box" class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-300"></div>
 
         <div>
           <label class="block text-xs text-slate-300 mb-1">Descrição</label>
@@ -873,7 +960,7 @@
         </div>
 
         <div>
-          <label class="block text-xs text-slate-300 mb-1">Mensagem de Encerramento (aparece abaixo dos números quando encerrar)</label>
+          <label class="block text-xs text-slate-300 mb-1">Mensagem de Encerramento (aparece abaixo dos números quando encerrar ou expirar)</label>
           <textarea id="edit-msg-encerramento" rows="3" placeholder="Ex: Campanha encerrada! O resultado será divulgado hoje às 20h no Instagram..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white"></textarea>
         </div>
 
@@ -900,8 +987,20 @@
     const SUPABASE_KEY = 'sb_publishable_oDvab4vThZNLle5PLBsWhg_XHFDvFM-';
     const STORAGE_BUCKET = 'produtos-imagens';
     const COTACLICK_BASE_URL = 'https://cotaclick.vercel.app/';
-    const TERMO_VERSAO = '1.1';
+    const TERMO_VERSAO = '1.2';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Tabela fixa de pacotes e prorrogações por campanha
+    const PACOTES_CAMPANHA = {
+      30: { dias: 30, valor: 40, label: 'Campanha 30 dias' },
+      60: { dias: 60, valor: 60, label: 'Campanha 60 dias' },
+      90: { dias: 90, valor: 80, label: 'Campanha 90 dias' }
+    };
+
+    const PRORROGACOES_CAMPANHA = {
+      15: { dias: 15, valor: 20, label: 'Prorrogação +15 dias' },
+      30: { dias: 30, valor: 30, label: 'Prorrogação +30 dias' }
+    };
 
     let usuarioLogado = null;
     let contratanteAtual = null;
@@ -915,7 +1014,16 @@
     let cotistasSelecionadosChaves = new Set();
     let solicitacoesLancamentoContratante = [];
     let solicitacoesExpandidas = false;
+
     let tipoModalServicoAtual = 'adesao';
+    let opcaoModalServicoAtual = {
+      chave: 'campanha_30',
+      modo: 'campanha',
+      dias: 30,
+      valor: 40,
+      produtoId: null,
+      produtoTitulo: ''
+    };
     let solicitacaoModalAtual = null;
     let emailPendenteConfirmacao = '';
     let abaAtivaOperador = 'pix';
@@ -929,6 +1037,168 @@
     let cadastroEmAndamento = false;
     let cooldownAteTimestamp = 0;
     let cooldownIntervalo = null;
+
+    // --- Helpers de Prazo por Campanha (a partir do lançamento + prorrogações) ---
+    function chaveMetaCampanhas() {
+      return `cotaclick_meta_campanhas_${contratanteAtual?.id || 'anon'}`;
+    }
+
+    function lerMetaCampanhas() {
+      try {
+        const raw = localStorage.getItem(chaveMetaCampanhas());
+        const obj = raw ? JSON.parse(raw) : {};
+        return obj && typeof obj === 'object' ? obj : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function salvarMetaCampanha(produtoId, patch) {
+      if (!produtoId) return;
+      const atual = lerMetaCampanhas();
+      atual[produtoId] = { ...(atual[produtoId] || {}), ...patch };
+      try {
+        localStorage.setItem(chaveMetaCampanhas(), JSON.stringify(atual));
+      } catch (_) {}
+    }
+
+    function enriquecerProdutoComPrazo(p) {
+      const meta = lerMetaCampanhas()[p.id] || {};
+      const pacoteDias = Number(p.pacote_dias || meta.pacote_dias || 30);
+      const diasProrrogados = Number(p.dias_prorrogados || meta.dias_prorrogados || 0);
+      const valorPacote = Number(p.valor_pacote || meta.valor_pacote || PACOTES_CAMPANHA[pacoteDias]?.valor || 40);
+
+      let dataLancamento = p.data_lancamento || meta.data_lancamento || null;
+      if (!dataLancamento && (p.status === 'ativo' || p.status === 'concluido')) {
+        dataLancamento = p.criado_em || new Date().toISOString();
+      }
+
+      const inicioMs = dataLancamento ? new Date(dataLancamento).getTime() : null;
+      const totalDiasVigencia = pacoteDias + diasProrrogados;
+      const dataTerminoMs = inicioMs ? (inicioMs + totalDiasVigencia * 24 * 60 * 60 * 1000) : null;
+      const dataTerminoIso = dataTerminoMs ? new Date(dataTerminoMs).toISOString() : null;
+
+      const agoraMs = Date.now();
+      const estaPublicado = p.status === 'ativo';
+      const restanteMs = dataTerminoMs ? (dataTerminoMs - agoraMs) : null;
+      const expiradaPorTempo = Boolean(estaPublicado && restanteMs !== null && restanteMs <= 0);
+      const alerta24h = Boolean(estaPublicado && restanteMs !== null && restanteMs > 0 && restanteMs <= 24 * 60 * 60 * 1000);
+
+      return {
+        ...p,
+        pacote_dias: pacoteDias,
+        dias_prorrogados: diasProrrogados,
+        valor_pacote: valorPacote,
+        data_lancamento: dataLancamento,
+        data_termino: dataTerminoIso,
+        data_termino_ms: dataTerminoMs,
+        restante_ms: restanteMs,
+        expirada_por_tempo: expiradaPorTempo,
+        alerta_24h: alerta24h
+      };
+    }
+
+    function formatarDataHoraCurta(isoOrDate) {
+      if (!isoOrDate) return '—';
+      const dt = new Date(isoOrDate);
+      if (Number.isNaN(dt.getTime())) return formatarDataEncerramento(isoOrDate);
+      return dt.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    }
+
+    function formatarTempoRestante(restanteMs) {
+      if (restanteMs === null || restanteMs === undefined) return '';
+      if (restanteMs <= 0) return 'Prazo expirado';
+      const totalHoras = Math.floor(restanteMs / (1000 * 60 * 60));
+      const dias = Math.floor(totalHoras / 24);
+      const horas = totalHoras % 24;
+      const minutos = Math.floor((restanteMs % (1000 * 60 * 60)) / (1000 * 60));
+      if (dias > 0) return `${dias}d ${horas}h restantes`;
+      if (horas > 0) return `${horas}h ${minutos}min restantes`;
+      return `${minutos}min restantes`;
+    }
+
+    function atualizarPreviaPrazoNovoProduto() {
+      const dias = Number(document.getElementById('new-pacote-dias')?.value || 30);
+      const modo = document.getElementById('new-status')?.value || 'rascunho';
+      const pacote = PACOTES_CAMPANHA[dias] || PACOTES_CAMPANHA[30];
+      const previa = document.getElementById('previa-prazo-novo-produto');
+      const elTermino = document.getElementById('texto-termino-previsto');
+      if (!previa || !elTermino) return;
+
+      const baseInicio = new Date();
+      const fimPrevisto = new Date(baseInicio.getTime() + dias * 24 * 60 * 60 * 1000);
+      const sufixoModo = modo === 'ativo'
+        ? ` (se lançar hoje, vence em ${formatarDataHoraCurta(fimPrevisto)})`
+        : ` (em rascunho: contará ${dias} dias a partir do lançamento)`;
+
+      previa.innerHTML = `Pacote selecionado: <strong class="text-emerald-400">${dias} dias (${formatarMoeda(pacote.valor)})</strong> • Prazo calculado a partir do lançamento<span id="texto-termino-previsto" class="text-slate-300">${sufixoModo}</span>`;
+    }
+
+    function renderizarAlertasPrazoCampanhas() {
+      const box = document.getElementById('box-alertas-prazo-campanhas');
+      if (!box) return;
+
+      const urgentes = produtos.filter(p => p.status === 'ativo' && (p.alerta_24h || p.expirada_por_tempo));
+      if (!urgentes.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      box.innerHTML = urgentes.map(p => {
+        if (p.expirada_por_tempo) {
+          return `
+            <div class="bg-rose-950/60 border border-rose-500/40 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div>
+                <span class="px-2 py-0.5 rounded font-extrabold bg-rose-600 text-white uppercase text-[10px]">Prazo Expirado</span>
+                <strong class="text-white text-sm ml-2">${p.titulo}</strong>
+                <p class="text-rose-200 mt-0.5">O prazo da campanha encerrou em ${formatarDataHoraCurta(p.data_termino)}. Prorrogue para estender o período (+15 dias por R$ 20 ou +30 dias por R$ 30).</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="abrirModalProrrogacaoCampanha('${p.id}', 15)" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
+                  +15 dias (R$ 20)
+                </button>
+                <button type="button" onclick="abrirModalProrrogacaoCampanha('${p.id}', 30)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
+                  +30 dias (R$ 30)
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-amber-500/15 border border-amber-400/50 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>
+              <span class="px-2 py-0.5 rounded font-extrabold bg-amber-400 text-slate-950 uppercase text-[10px]">Faltam 24h ou menos</span>
+              <strong class="text-white text-sm ml-2">${p.titulo}</strong>
+              <p class="text-amber-100 mt-0.5">Aviso de vencimento próximo (${formatarTempoRestante(p.restante_ms)} — encerra em ${formatarDataHoraCurta(p.data_termino)}). Deseja prorrogar o prazo?</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="abrirModalProrrogacaoCampanha('${p.id}', 15)" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
+                Prorrogar +15 dias (R$ 20)
+              </button>
+              <button type="button" onclick="abrirModalProrrogacaoCampanha('${p.id}', 30)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg">
+                Prorrogar +30 dias (R$ 30)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirModalProrrogacaoCampanha(produtoId, diasExtra = 15) {
+      const p = produtos.find(item => item.id === produtoId);
+      const prorr = PRORROGACOES_CAMPANHA[diasExtra] || PRORROGACOES_CAMPANHA[15];
+      abrirModalPixServico('novo_lancamento', {
+        chave: diasExtra === 30 ? 'prorrogar_30' : 'prorrogar_15',
+        modo: 'prorrogacao',
+        dias: prorr.dias,
+        valor: prorr.valor,
+        produtoId: p?.id || null,
+        produtoTitulo: p?.titulo || ''
+      });
+    }
 
     function gerarCodigoComprovante(prodId, nome, numeros) {
       const base = `${prodId || 'CC'}-${nome || 'COT'}-${(numeros || []).join(',')}`;
@@ -1031,106 +1301,27 @@
       ctx.fillRect(0, 0, W, H);
 
       desenharCaixaArredondada(ctx, 48, 48, W - 96, H - 96, 36, '#0f172a', '#1e293b');
-
-      // Cabeçalho
       desenharCaixaArredondada(ctx, 48, 48, W - 96, 150, 36, '#020617', '#1e293b');
-      desenharTextoTruncado(
-        ctx,
-        dados.operacao || 'COTACLICK',
-        92,
-        112,
-        620,
-        '900 26px sans-serif',
-        '#34d399'
-      );
-      desenharTextoTruncado(
-        ctx,
-        'COMPROVANTE DO COTISTA',
-        92,
-        158,
-        620,
-        '900 38px sans-serif',
-        '#ffffff'
-      );
+      desenharTextoTruncado(ctx, dados.operacao || 'COTACLICK', 92, 112, 620, '900 26px sans-serif', '#34d399');
+      desenharTextoTruncado(ctx, 'COMPROVANTE DO COTISTA', 92, 158, 620, '900 38px sans-serif', '#ffffff');
 
-      // Selo de Situação no topo direito
       const sit = dados.situacao;
       desenharCaixaArredondada(ctx, W - 340, 88, 248, 70, 20, sit.bgBadge, sit.bordaBadge);
-      desenharTextoTruncado(
-        ctx,
-        sit.curto,
-        W - 216,
-        134,
-        216,
-        '900 28px sans-serif',
-        sit.corBadge,
-        'center'
-      );
+      desenharTextoTruncado(ctx, sit.curto, W - 216, 134, 216, '900 28px sans-serif', sit.corBadge, 'center');
 
-      // Bloco 1: Situação do Pagamento
       desenharCaixaArredondada(ctx, 88, 232, W - 176, 136, 24, sit.bgBadge, sit.bordaBadge);
-      desenharTextoTruncado(
-        ctx,
-        'SITUAÇÃO DO PAGAMENTO',
-        124,
-        280,
-        W - 248,
-        '800 20px sans-serif',
-        '#cbd5e1'
-      );
-      desenharTextoTruncado(
-        ctx,
-        `${sit.curto} — ${sit.descricao.toUpperCase()}`,
-        124,
-        332,
-        W - 248,
-        '900 32px sans-serif',
-        sit.corBadge
-      );
+      desenharTextoTruncado(ctx, 'SITUAÇÃO DO PAGAMENTO', 124, 280, W - 248, '800 20px sans-serif', '#cbd5e1');
+      desenharTextoTruncado(ctx, `${sit.curto} — ${sit.descricao.toUpperCase()}`, 124, 332, W - 248, '900 32px sans-serif', sit.corBadge);
 
-      // Bloco 2: Nome do Cotista
       desenharCaixaArredondada(ctx, 88, 398, W - 176, 172, 24, '#020617', '#1e293b');
-      desenharTextoTruncado(
-        ctx,
-        'NOME DO COTISTA',
-        124,
-        448,
-        W - 248,
-        '800 20px sans-serif',
-        '#94a3b8'
-      );
-      desenharTextoTruncado(
-        ctx,
-        dados.nome || 'Cotista',
-        124,
-        504,
-        W - 248,
-        '900 42px sans-serif',
-        '#ffffff'
-      );
+      desenharTextoTruncado(ctx, 'NOME DO COTISTA', 124, 448, W - 248, '800 20px sans-serif', '#94a3b8');
+      desenharTextoTruncado(ctx, dados.nome || 'Cotista', 124, 504, W - 248, '900 42px sans-serif', '#ffffff');
       if (dados.whatsapp) {
-        desenharTextoTruncado(
-          ctx,
-          `WhatsApp: ${dados.whatsapp}`,
-          124,
-          546,
-          W - 248,
-          '700 22px sans-serif',
-          '#38bdf8'
-        );
+        desenharTextoTruncado(ctx, `WhatsApp: ${dados.whatsapp}`, 124, 546, W - 248, '700 22px sans-serif', '#38bdf8');
       }
 
-      // Bloco 3: Número(s) da(s) Cota(s)
       desenharCaixaArredondada(ctx, 88, 600, W - 176, 260, 24, '#020617', '#1e293b');
-      desenharTextoTruncado(
-        ctx,
-        `NÚMERO(S) DA(S) COTA(S) (${dados.numerosFmt.length} ${dados.numerosFmt.length === 1 ? 'COTA' : 'COTAS'})`,
-        124,
-        650,
-        W - 248,
-        '800 20px sans-serif',
-        '#94a3b8'
-      );
+      desenharTextoTruncado(ctx, `NÚMERO(S) DA(S) COTA(S) (${dados.numerosFmt.length} ${dados.numerosFmt.length === 1 ? 'COTA' : 'COTAS'})`, 124, 650, W - 248, '800 20px sans-serif', '#94a3b8');
 
       const cotasTexto = dados.numerosFmt.map(n => `#${n}`).join(', ') || '—';
       ctx.save();
@@ -1157,7 +1348,6 @@
       }
       ctx.restore();
 
-      // Bloco 4: Campanha, Valor e Código
       desenharCaixaArredondada(ctx, 88, 890, W - 176, 224, 24, '#020617', '#1e293b');
       desenharTextoTruncado(ctx, 'CAMPANHA / PRODUTO:', 124, 938, 300, '700 20px sans-serif', '#94a3b8');
       desenharTextoTruncado(ctx, dados.produtoTitulo || 'Campanha', W - 124, 938, 560, '800 22px sans-serif', '#f8fafc', 'right');
@@ -1171,17 +1361,7 @@
       desenharTextoTruncado(ctx, 'EMISSÃO:', 124, 1086, 300, '700 20px sans-serif', '#94a3b8');
       desenharTextoTruncado(ctx, dados.emitidoEm, W - 124, 1086, 560, '700 20px sans-serif', '#cbd5e1', 'right');
 
-      // Rodapé
-      desenharTextoTruncado(
-        ctx,
-        'CotaClick — Comprovante digital gerado no Painel do Operador',
-        W / 2,
-        1182,
-        W - 160,
-        '700 20px sans-serif',
-        '#64748b',
-        'center'
-      );
+      desenharTextoTruncado(ctx, 'CotaClick — Comprovante digital gerado no Painel do Operador', W / 2, 1182, W - 160, '700 20px sans-serif', '#64748b', 'center');
     }
 
     function abrirComprovanteCotista(nome, whatsapp, itens, produtoRef = null) {
@@ -1234,9 +1414,7 @@
       }
 
       const txtArea = document.getElementById('cmp-cotista-texto');
-      if (txtArea) {
-        txtArea.value = textoResumo;
-      }
+      if (txtArea) txtArea.value = textoResumo;
 
       const btnWhats = document.getElementById('btn-cmp-enviar-whats');
       if (btnWhats) {
@@ -1273,14 +1451,12 @@
     function baixarComprovantePNG() {
       const canvas = document.getElementById('canvas-comprovante-cotista');
       if (!canvas || !comprovanteAtualObj) return;
-
       const slugCotista = String(comprovanteAtualObj.nome || 'cotista')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '') || 'cotista';
-
       const link = document.createElement('a');
       link.download = `comprovante-${slugCotista}-${comprovanteAtualObj.codigo.toLowerCase()}.png`;
       link.href = canvas.toDataURL('image/png');
@@ -1326,7 +1502,6 @@
       const badgeMaster = document.getElementById('status-whats-master-admin');
       const modalMaster = document.getElementById('srv-whats-master');
       const valorAdesaoEl = document.getElementById('valor-adesao-aba');
-      const valorLancEl = document.getElementById('valor-lancamento-aba');
       const badgeAdesao = document.getElementById('badge-status-adesao-aba');
 
       if (badgeMaster) {
@@ -1339,9 +1514,6 @@
       }
       if (valorAdesaoEl) {
         valorAdesaoEl.innerText = formatarMoeda(obterValorAdesaoInicial());
-      }
-      if (valorLancEl) {
-        valorLancEl.innerText = formatarMoeda(obterValorTaxaNovoLancamento());
       }
       if (badgeAdesao) {
         const paga = adesaoInicialJaPaga();
@@ -1438,23 +1610,9 @@
       return Number.isNaN(num) ? 69.90 : num;
     }
 
-    function obterValorTaxaNovoLancamento() {
-      const candidatos = [
-        configPlataforma?.valor_taxa_lancamento,
-        configPlataforma?.valor_taxa_novo_lancamento,
-        configPlataforma?.valor_novo_lancamento,
-        configPlataforma?.taxa_novo_lancamento,
-        configPlataforma?.taxa_lancamento
-      ];
-
-      for (const cand of candidatos) {
-        const num = normalizarValorNumerico(cand);
-        if (!Number.isNaN(num) && num >= 0) {
-          return num;
-        }
-      }
-
-      return 0;
+    function obterValorOpcaoCampanhaAtual() {
+      if (tipoModalServicoAtual === 'adesao') return obterValorAdesaoInicial();
+      return Number(opcaoModalServicoAtual?.valor || 40);
     }
 
     function adesaoInicialJaPaga() {
@@ -1470,40 +1628,22 @@
       );
     }
 
-    function obterLimiteLancamentosContratante() {
-      const baseInicial = 1;
-      const extrasLiberados = Number(contratanteAtual?.lancamentos_extras_liberados || 0);
-      const totalCustom = Number(contratanteAtual?.lancamentos_liberados || 0);
-      return totalCustom > 0 ? totalCustom : (baseInicial + extrasLiberados);
-    }
-
-    function contarLancamentosUtilizados() {
-      return produtos.filter(p => p.status === 'ativo' || p.status === 'concluido').length;
-    }
-
     function atualizarIndicadorFranquiaLancamentos() {
       const infoEl = document.getElementById('info-franquia-lancamentos');
       const badgeEl = document.getElementById('badge-saldo-lancamentos');
       if (!infoEl || !badgeEl) return;
 
-      if (!adesaoInicialJaPaga()) {
-        infoEl.innerText = 'Disponível após a confirmação da adesão inicial (1 lançamento incluído)';
+      const ativas = produtos.filter(p => p.status === 'ativo').length;
+      const alertaOuExp = produtos.filter(p => p.status === 'ativo' && (p.alerta_24h || p.expirada_por_tempo)).length;
+
+      infoEl.innerText = 'O prazo é contado a partir da data de lançamento (30d R$ 40, 60d R$ 60, 90d R$ 80). Faltando 24h para expirar, você recebe aviso para prorrogar (+15d R$ 20 ou +30d R$ 30).';
+
+      if (alertaOuExp > 0) {
         badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        badgeEl.innerText = 'Aguardando adesão inicial';
-        return;
-      }
-
-      const limite = obterLimiteLancamentosContratante();
-      const usados = contarLancamentosUtilizados();
-      const disponiveis = Math.max(0, limite - usados);
-
-      infoEl.innerText = `${usados} de ${limite} lançamento(s) utilizado(s) (adesão inicial dá direito a 1 lançamento)`;
-      if (disponiveis > 0) {
-        badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        badgeEl.innerText = `Disponível: ${disponiveis}`;
+        badgeEl.innerText = `${alertaOuExp} campanha(s) em 24h / expirada`;
       } else {
-        badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        badgeEl.innerText = `Saldo esgotado — pague a taxa de ${formatarMoeda(obterValorTaxaNovoLancamento())} para novo lançamento`;
+        badgeEl.className = 'px-2.5 py-1 rounded font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        badgeEl.innerText = `${ativas} ativa(s) • 30 / 60 / 90 dias`;
       }
     }
 
@@ -1527,17 +1667,20 @@
       } catch (_) {}
     }
 
+    function montarDescricaoOpcaoServico(opt) {
+      if (!opt) return 'Campanha 30 dias (R$ 40,00)';
+      const alvo = opt.produtoTitulo ? ` — ${opt.produtoTitulo}` : '';
+      if (opt.modo === 'prorrogacao') {
+        return `Prorrogação +${opt.dias} dias (${formatarMoeda(opt.valor)})${alvo}`;
+      }
+      return `Campanha ${opt.dias} dias (${formatarMoeda(opt.valor)})${alvo}`;
+    }
+
     async function registrarSolicitacaoNovoLancamento() {
       if (!contratanteAtual) return null;
-      const valorTaxa = obterValorTaxaNovoLancamento();
-      const pendenteExistente = solicitacoesLancamentoContratante.find(
-        s => String(s.status || '').toLowerCase() === 'pendente'
-      );
-      if (pendenteExistente) {
-        solicitacaoModalAtual = pendenteExistente;
-        atualizarStatusSolicitacaoModal(pendenteExistente);
-        return pendenteExistente;
-      }
+      const opt = opcaoModalServicoAtual;
+      const valorTaxa = Number(opt?.valor || 40);
+      const descricaoOpcao = montarDescricaoOpcaoServico(opt);
 
       const novaSolicitacao = {
         id: `sol-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -1546,6 +1689,10 @@
         contratante_email: contratanteAtual.email || usuarioLogado?.email || '',
         contratante_whatsapp: contratanteAtual.whatsapp_operador || contratanteAtual.telefone || '',
         contratante_slug: contratanteAtual.slug || '',
+        produto_id: opt?.produtoId || null,
+        tipo_acao: opt?.modo || 'campanha',
+        prazo_dias: opt?.dias || 30,
+        descricao_opcao: descricaoOpcao,
         valor_taxa: valorTaxa,
         status: 'pendente',
         criado_em: new Date().toISOString()
@@ -1568,7 +1715,7 @@
           .maybeSingle();
 
         if (!error && data) {
-          salvaNoBanco = data;
+          salvaNoBanco = { ...data, descricao_opcao: descricaoOpcao, prazo_dias: opt?.dias || 30, produto_id: opt?.produtoId || null };
         }
       } catch (_) {}
 
@@ -1623,7 +1770,7 @@
         const chave = String(item.id || item.criado_em);
         const anterior = mapa.get(chave);
         if (!anterior || (bancoLista.includes(item) && !bancoLista.includes(anterior))) {
-          mapa.set(chave, item);
+          mapa.set(chave, { ...anterior, ...item });
         }
       });
 
@@ -1649,7 +1796,7 @@
 
       if (!solicitacoesLancamentoContratante.length) {
         if (resumoEl) resumoEl.innerText = 'Nenhuma solicitação enviada até o momento';
-        box.innerHTML = '<span class="text-slate-400">Nenhuma solicitação de taxa de novo lançamento enviada até o momento.</span>';
+        box.innerHTML = '<span class="text-slate-400">Nenhuma solicitação de campanha ou prorrogação enviada até o momento.</span>';
         return;
       }
 
@@ -1663,17 +1810,18 @@
         const st = String(s.status || 'pendente').toLowerCase();
         let badge = '<span class="px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300">Pendente (Master Admin)</span>';
         if (st === 'aprovado' || st === 'aprovada') {
-          badge = '<span class="px-2 py-0.5 rounded font-bold bg-emerald-500/15 text-emerald-300">Aprovado (+1 Lançamento)</span>';
+          badge = '<span class="px-2 py-0.5 rounded font-bold bg-emerald-500/15 text-emerald-300">Aprovado</span>';
         } else if (st === 'recusado' || st === 'recusada') {
           badge = '<span class="px-2 py-0.5 rounded font-bold bg-rose-500/15 text-rose-300">Recusado</span>';
         }
+        const descItem = s.descricao_opcao || `Valor ${formatarMoeda(s.valor_taxa)}`;
         const dataFmt = s.criado_em ? new Date(s.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
         const motivoHtml = s.motivo_recusa ? `<div class="text-[11px] text-rose-300 mt-0.5">Motivo: ${s.motivo_recusa}</div>` : '';
 
         return `
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2">
             <div>
-              <span class="font-semibold text-white">Taxa ${formatarMoeda(s.valor_taxa)}</span>
+              <span class="font-semibold text-white">${descItem}</span>
               ${dataFmt ? `<span class="text-slate-400 ml-2">${dataFmt}</span>` : ''}
               ${motivoHtml}
             </div>
@@ -1697,7 +1845,7 @@
       const st = String(solicitacao.status || 'pendente').toLowerCase();
       if (st === 'aprovado' || st === 'aprovada') {
         el.className = 'font-bold text-emerald-400';
-        el.innerText = 'Aprovada — lançamento liberado';
+        el.innerText = 'Aprovada pelo Master Admin';
       } else if (st === 'recusado' || st === 'recusada') {
         el.className = 'font-bold text-rose-400';
         el.innerText = 'Recusada pelo Master Admin';
@@ -1707,10 +1855,11 @@
       }
     }
 
-    async function enviarAvisoSolicitacaoWhatsApp(tipo = 'adesao', solRef = null) {
+    async function enviarAvisoSolicitacaoWhatsApp(tipo = 'adesao', solRef = null, optOverride = null) {
       await carregarConfigPlataforma();
 
       const isNovoLancamento = tipo === 'novo_lancamento';
+      const optAtiva = optOverride || opcaoModalServicoAtual;
       let solicitacaoAtiva = solRef || solicitacaoModalAtual;
 
       if (isNovoLancamento && !solicitacaoAtiva) {
@@ -1718,17 +1867,19 @@
         solicitacaoAtiva = await registrarSolicitacaoNovoLancamento();
       }
 
-      const valor = formatarMoeda(isNovoLancamento ? obterValorTaxaNovoLancamento() : obterValorAdesaoInicial());
+      const valor = formatarMoeda(isNovoLancamento ? Number(optAtiva?.valor || 40) : obterValorAdesaoInicial());
       const nomeContr = contratanteAtual?.nome_completo || contratanteAtual?.nome_operacao || usuarioLogado?.email || 'Contratante';
       const foneContr = contratanteAtual?.whatsapp_operador || contratanteAtual?.telefone || 'Não informado';
       const vitrineLink = obterUrlVitrineContratante();
       const codigoSol = solicitacaoAtiva?.id ? `\n• Código da solicitação: ${solicitacaoAtiva.id}` : '';
       const tipoLabel = isNovoLancamento
-        ? 'Novo Lançamento (+1 lançamento adicional)'
-        : 'Primeiro Anúncio / Adesão Inicial (inclui 1 lançamento)';
+        ? montarDescricaoOpcaoServico(optAtiva)
+        : 'Adesão Inicial da Conta';
       const acaoSolicitada = isNovoLancamento
-        ? 'Solicito a confirmação do pagamento da taxa e a liberação de *+1 novo lançamento* na minha conta.'
-        : 'Solicito a confirmação do pagamento da adesão inicial e a *liberação da minha conta e do 1º lançamento* na plataforma.';
+        ? (optAtiva?.modo === 'prorrogacao'
+            ? `Solicito a confirmação do pagamento e a prorrogação de *+${optAtiva.dias} dias* no prazo da campanha.`
+            : `Solicito a confirmação do pagamento e a liberação da campanha de *${optAtiva?.dias || 30} dias* (prazo contado a partir do lançamento).`)
+        : 'Solicito a confirmação do pagamento da adesão inicial e a *liberação da minha conta* na plataforma.';
 
       const msg =
         `Olá Master Admin! Segue o *aviso de pagamento e solicitação* no *CotaClick*:\n\n` +
@@ -1736,7 +1887,7 @@
         `• Operador/Contratante: *${nomeContr}*\n` +
         `• WhatsApp do Operador: ${foneContr}\n` +
         (vitrineLink ? `• Vitrine: ${vitrineLink}\n` : '') +
-        `• Valor do serviço: *${valor}*${codigoSol}\n\n` +
+        `• Valor: *${valor}*${codigoSol}\n\n` +
         `${acaoSolicitada}\n` +
         `Em seguida envio o comprovante Pix.`;
 
@@ -1753,7 +1904,7 @@
     }
 
     async function comunicarPagamentoServicoWhatsApp() {
-      await enviarAvisoSolicitacaoWhatsApp(tipoModalServicoAtual, solicitacaoModalAtual);
+      await enviarAvisoSolicitacaoWhatsApp(tipoModalServicoAtual, solicitacaoModalAtual, opcaoModalServicoAtual);
     }
 
     function extrairSegundosErroLimite(mensagem) {
@@ -1829,7 +1980,6 @@
       });
       const timestampIso = dataHoraReferencia.toISOString();
       const valorAdesaoFmt = formatarMoeda(obterValorAdesaoInicial());
-      const valorTaxaLancFmt = formatarMoeda(obterValorTaxaNovoLancamento());
 
       return [
         `TERMO DE ADESÃO E PRESTAÇÃO DE SERVIÇOS DE ORGANIZAÇÃO DE COTAS (LEITURA PRÉVIA E ACEITE ELETRÔNICO) — VERSÃO ${TERMO_VERSAO}`,
@@ -1852,31 +2002,21 @@
         `Fica expressamente acordado que o PRESTADOR:`,
         `a) Não realiza, não promove e não executa sorteios, cabendo exclusivamente ao CONTRATANTE definir, conduzir e apurar qualquer sorteio ou critério de definição;`,
         `b) Não oferta, não custeia e não entrega prêmios, sendo de responsabilidade integral e exclusiva do CONTRATANTE a existência, a entrega e a regularidade de qualquer bem, vantagem ou premiação prometida;`,
-        `c) Não recebe, não administra e não intermedeia valores pagos pelas cotas, sendo a cobrança, o recebimento e a gestão financeira das cotas de responsabilidade exclusiva do CONTRATANTE (ou de meio de pagamento por ele diretamente indicado/operado).`,
+        `c) Não recebe, não administra e não intermedeia valores pagos pelas cotas, sendo a cobrança, o recebimento e a gestão financeira das cotas de responsabilidade exclusiva do CONTRATANTE.`,
         ``,
         `Cláusula 3ª — Da Responsabilidade do Contratante`,
-        `O CONTRATANTE declara ser o único responsável pela legalidade da campanha, pela veracidade das informações divulgadas aos participantes, pela realização do sorteio, pela entrega dos prêmios e pelo atendimento a eventuais participantes ou autoridades. O CONTRATANTE compromete-se a manter o PRESTADOR indene de quaisquer reclamações, demandas judiciais, administrativas ou multas decorrentes da ação promovida pelo CONTRATANTE.`,
+        `O CONTRATANTE declara ser o único responsável pela legalidade da campanha, pela veracidade das informações divulgadas aos participantes, pela realização do sorteio, pela entrega dos prêmios e pelo atendimento a eventuais participantes ou autoridades.`,
         ``,
-        `Cláusula 4ª — Da Adesão Inicial, Franquia de 1 (Um) Lançamento e Taxa de Novos Lançamentos`,
-        `Parágrafo 1º — Adesão Inicial e Direito a 1 (Um) Lançamento: O ingresso do CONTRATANTE na plataforma CotaClick está condicionado à realização do cadastro, ao aceite eletrônico deste Termo e ao pagamento da taxa de adesão inicial estipulada pelo Master Admin (atualmente ${valorAdesaoFmt}), conforme o valor vigente no momento da contratação. Após a confirmação e a liberação da conta pelo Master Admin, o CONTRATANTE terá acesso ao painel operacional e o direito a 1 (um) lançamento inicial de campanha/ação.`,
-        `Parágrafo 2º — Encerramento do Ciclo Inicial: Uma vez concluído o cadastro, efetivado o pagamento da adesão inicial e realizado o primeiro lançamento, considera-se consumida a franquia inicial de lançamento vinculada à adesão. A execução ou o encerramento desse primeiro lançamento não invalida o cadastro ativo do CONTRATANTE nem impede o acesso ao seu histórico, aos registros e aos relatórios disponíveis no sistema.`,
-        `Parágrafo 3º — Contratação de Novos Lançamentos: O CONTRATANTE já cadastrado que desejar publicar ou ativar novos lançamentos adicionais poderá fazê-lo mediante o pagamento de taxa específica por novo lançamento, cujo valor é fixado e atualizado exclusivamente pelo Master Admin (atualmente ${valorTaxaLancFmt}). A liberação de cada novo lançamento ficará sujeita ao pagamento e à confirmação da taxa vigente no momento da solicitação.`,
-        `Parágrafo 4º — Vigência dos Valores: Os valores da adesão inicial e da taxa por novo lançamento são definidos e revisados livremente pelo Master Admin, aplicando-se às novas adesões ou solicitações de lançamento realizadas a partir da atualização do respectivo valor na plataforma, sem efeito retroativo sobre lançamentos já pagos e confirmados.`,
+        `Cláusula 4ª — Da Contratação por Campanha, Contagem a Partir do Lançamento e Prorrogações`,
+        `Parágrafo 1º — Adesão Inicial: A adesão inicial da conta (${valorAdesaoFmt}) habilita o CONTRATANTE no painel operacional após liberação do Master Admin.`,
+        `Parágrafo 2º — Pacotes por Campanha: As campanhas são contratadas por prazo contado a partir da data de lançamento: 30 dias (R$ 40,00), 60 dias (R$ 60,00) ou 90 dias (R$ 80,00).`,
+        `Parágrafo 3º — Prorrogação de Prazo: Faltando 24 horas ou menos para o término do prazo da campanha, o CONTRATANTE recebe aviso e opções de prorrogação por campanha: +15 dias (R$ 20,00) ou +30 dias (R$ 30,00), somados ao prazo vigente após confirmação.`,
         ``,
-        `Cláusula 5ª — Da Imutabilidade do Produto, Quantidade de Cotas e Valores Após a Publicação`,
-        `Fica expressamente estabelecido que, enquanto o item estiver em modo Rascunho, o CONTRATANTE poderá editar livremente seus dados. Contudo, imediatamente após a publicação da ação/campanha na plataforma, o produto (título e descrição), a quantidade de cotas e os respectivos valores tornar-se-ão definitivos e imutáveis, não podendo ser alterados pelo CONTRATANTE durante ou após a divulgação pública, garantindo a transparência e a segurança dos participantes.`,
+        `Cláusula 5ª — Da Imutabilidade Após a Publicação`,
+        `Enquanto em modo Rascunho, o CONTRATANTE pode editar livremente. Após publicado, produto (título e descrição), quantidade de cotas e valores tornam-se definitivos e imutáveis.`,
         ``,
-        `Cláusula 6ª — Opção de Leitura Prévia, Confirmação e Adesão Automática`,
-        `Antes da confirmação definitiva do cadastro, é disponibilizada ao CONTRATANTE a opção de leitura integral deste Termo de Adesão. A adesão ocorre de forma eletrônica, livre e inequívoca no ato do cadastro na plataforma, mediante confirmação expressa de que leu e aceitou integralmente as cláusulas aqui dispostas. Após essa confirmação, o cadastro é concluído e ativado automaticamente, vinculando o CONTRATANTE às regras deste termo com plena validade entre as partes, dispensando assinatura física ou envio de via impressa. O registro eletrônico da leitura/aceite (contendo identificação do usuário, versão do termo, data e hora e demais evidências técnicas disponíveis no sistema) servirá como comprovante da contratação.`,
-        ``,
-        `Cláusula 7ª — Confidencialidade`,
-        `As partes obrigam-se a manter sob sigilo e confidencialidade todas as informações não públicas, credenciais, dados operacionais, estratégias, listas, comunicações e informações técnicas ou comerciais a que tiverem acesso em razão deste termo, abstendo-se de utilizá-las para fins estranhos à execução do objeto aqui previsto ou divulgá-las a terceiros sem autorização prévia, salvo quando a divulgação for exigida por lei, ordem judicial ou autoridade competente. A obrigação de confidencialidade subsistirá mesmo após o encerramento da relação entre as partes.`,
-        ``,
-        `Cláusula 8ª — Proteção de Dados Pessoais (LGPD)`,
-        `As partes comprometem-se a cumprir a Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais — LGPD) no tratamento dos dados pessoais relacionados a este termo e às operações realizadas na plataforma. Cada parte responsabiliza-se pelos dados pessoais que inserir, coletar, acessar ou administrar no âmbito de sua atuação, devendo adotar medidas de segurança técnicas e administrativas aptas a proteger os dados contra acessos não autorizados e situações ilícitas de destruição, perda, alteração ou comunicação. O CONTRATANTE declara ser o único responsável pela base legal e pela transparência perante os titulares dos dados dos participantes da sua campanha.`,
-        ``,
-        `Cláusula 9ª — Foro`,
-        `Fica eleito o foro da comarca de Campo Grande, Estado de Mato Grosso do Sul, para dirimir quaisquer dúvidas ou controvérsias oriundas deste termo, com renúncia a qualquer outro, por mais privilegiado que seja.`
+        `Cláusula 6ª — Foro`,
+        `Fica eleito o foro da comarca de Campo Grande, Estado de Mato Grosso do Sul.`
       ].join('\n');
     }
 
@@ -1974,6 +2114,7 @@
 
     window.onload = async () => {
       await carregarConfigPlataforma();
+      atualizarPreviaPrazoNovoProduto();
       atualizarTermoComDados();
       atualizarUIEstadoCadastro();
 
@@ -2005,7 +2146,6 @@
 
     function alternarModoAcesso(modo) {
       limparFeedbacksAcesso();
-
       const boxes = {
         login: document.getElementById('box-login'),
         cadastro: document.getElementById('box-cadastro'),
@@ -2013,7 +2153,6 @@
         nova_senha: document.getElementById('box-nova-senha'),
         confirmar_email: document.getElementById('box-confirmar-email')
       };
-
       Object.entries(boxes).forEach(([chave, el]) => {
         if (el) el.classList.toggle('hidden', chave !== modo);
       });
@@ -2032,16 +2171,12 @@
       if (modo === 'recuperar') {
         const emailLogin = (document.getElementById('login-email')?.value || '').trim();
         const recInput = document.getElementById('rec-email');
-        if (emailLogin && recInput && !recInput.value) {
-          recInput.value = emailLogin;
-        }
+        if (emailLogin && recInput && !recInput.value) recInput.value = emailLogin;
       }
 
       if (modo === 'confirmar_email') {
         const spanEmail = document.getElementById('confirm-email-endereco');
-        if (spanEmail) {
-          spanEmail.innerText = emailPendenteConfirmacao || 'Informe seu e-mail para reenviar o link';
-        }
+        if (spanEmail) spanEmail.innerText = emailPendenteConfirmacao || 'Informe seu e-mail para reenviar o link';
       }
 
       if (isCadastro) {
@@ -2052,9 +2187,7 @@
 
     function abrirConfirmacaoComEmailDigitado() {
       const emailDigitado = (document.getElementById('login-email')?.value || document.getElementById('cad-email')?.value || '').trim();
-      if (emailDigitado) {
-        emailPendenteConfirmacao = emailDigitado;
-      }
+      if (emailDigitado) emailPendenteConfirmacao = emailDigitado;
       alternarModoAcesso('confirmar_email');
       if (!emailPendenteConfirmacao) {
         exibirFeedback('confirm-email-feedback', 'aviso', 'Digite o seu e-mail na tela de login antes de clicar em reenviar.');
@@ -2063,24 +2196,15 @@
 
     async function solicitarRecuperacaoSenha() {
       const email = (document.getElementById('rec-email')?.value || '').trim();
-      if (!email) {
-        return exibirFeedback('rec-feedback', 'erro', 'Digite o seu e-mail cadastrado.');
-      }
-
+      if (!email) return exibirFeedback('rec-feedback', 'erro', 'Digite o seu e-mail cadastrado.');
       const btn = document.getElementById('btn-enviar-recuperacao');
       btn.disabled = true;
       btn.innerText = 'Enviando...';
-
       try {
         const redirectTo = `${window.location.origin}${window.location.pathname}`;
         const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
         if (error) throw error;
-
-        exibirFeedback(
-          'rec-feedback',
-          'sucesso',
-          `Enviamos um link de recuperação para ${email}. Confira sua caixa de entrada e a pasta Spam.`
-        );
+        exibirFeedback('rec-feedback', 'sucesso', `Enviamos um link de recuperação para ${email}. Confira sua caixa de entrada e a pasta Spam.`);
       } catch (err) {
         exibirFeedback('rec-feedback', 'erro', formatarErroCadastro(err));
       } finally {
@@ -2092,30 +2216,19 @@
     async function confirmarNovaSenha() {
       const s1 = document.getElementById('nova-senha-1')?.value || '';
       const s2 = document.getElementById('nova-senha-2')?.value || '';
-
-      if (s1.length < 6) {
-        return exibirFeedback('nova-senha-feedback', 'erro', 'A nova senha deve ter pelo menos 6 caracteres.');
-      }
-      if (s1 !== s2) {
-        return exibirFeedback('nova-senha-feedback', 'erro', 'As senhas digitadas não são iguais.');
-      }
+      if (s1.length < 6) return exibirFeedback('nova-senha-feedback', 'erro', 'A nova senha deve ter pelo menos 6 caracteres.');
+      if (s1 !== s2) return exibirFeedback('nova-senha-feedback', 'erro', 'As senhas digitadas não são iguais.');
 
       const btn = document.getElementById('btn-salvar-nova-senha');
       btn.disabled = true;
       btn.innerText = 'Salvando...';
-
       try {
         const { data, error } = await sb.auth.updateUser({ password: s1 });
         if (error) throw error;
-
         exibirFeedback('nova-senha-feedback', 'sucesso', 'Nova senha salva com sucesso! Abrindo seu painel...');
         document.getElementById('nova-senha-1').value = '';
         document.getElementById('nova-senha-2').value = '';
-
-        if (window.history.replaceState) {
-          window.history.replaceState(null, '', window.location.pathname);
-        }
-
+        if (window.history.replaceState) window.history.replaceState(null, '', window.location.pathname);
         if (data?.user) {
           usuarioLogado = data.user;
           setTimeout(() => mostrarPainelLogado(), 600);
@@ -2132,23 +2245,14 @@
 
     async function reenviarEmailConfirmacao() {
       const email = (emailPendenteConfirmacao || document.getElementById('cad-email')?.value || document.getElementById('login-email')?.value || '').trim();
-      if (!email) {
-        return exibirFeedback('confirm-email-feedback', 'erro', 'Informe seu e-mail no login ou cadastro para reenviar a confirmação.');
-      }
-
+      if (!email) return exibirFeedback('confirm-email-feedback', 'erro', 'Informe seu e-mail no login ou cadastro para reenviar a confirmação.');
       const btn = document.getElementById('btn-reenviar-confirmacao');
       btn.disabled = true;
       btn.innerText = 'Reenviando...';
-
       try {
         const emailRedirectTo = `${window.location.origin}${window.location.pathname}`;
-        const { error } = await sb.auth.resend({
-          type: 'signup',
-          email,
-          options: { emailRedirectTo }
-        });
+        const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo } });
         if (error) throw error;
-
         emailPendenteConfirmacao = email;
         document.getElementById('confirm-email-endereco').innerText = email;
         exibirFeedback('confirm-email-feedback', 'sucesso', `Link de confirmação reenviado para ${email}.`);
@@ -2190,25 +2294,13 @@
         .maybeSingle();
 
       configPlataforma = {
-        valor_servico: 69.90,
-        valor_taxa_lancamento: null,
-        descricao_servico: 'Adesão inicial ao CotaClick (inclui 1 lançamento)',
+        valor_servico: 40.00,
+        descricao_servico: 'Adesão inicial ao CotaClick',
         pix_chave: '',
         pix_recebedor: '',
         pix_cidade: 'CAMPO GRANDE',
         ...(data || {})
       };
-
-      const taxaAtual = obterValorTaxaNovoLancamento();
-      if (taxaAtual === 0 && (data?.valor_taxa_lancamento === null || data?.valor_taxa_lancamento === undefined)) {
-        for (const tabelaTaxa of ['config_taxas', 'taxas_plataforma']) {
-          const { data: taxaRow, error } = await sb.from(tabelaTaxa).select('*').limit(1).maybeSingle();
-          if (!error && taxaRow) {
-            configPlataforma = { ...taxaRow, ...configPlataforma };
-            break;
-          }
-        }
-      }
 
       atualizarResumoAbaPagamentosServico();
     }
@@ -2227,30 +2319,15 @@
     function formatarChavePix(chaveBruta) {
       const raw = String(chaveBruta || '').trim();
       if (!raw) return '';
-
-      if (raw.includes('@')) {
-        return raw.toLowerCase().replace(/\s+/g, '').slice(0, 77);
-      }
-
+      if (raw.includes('@')) return raw.toLowerCase().replace(/\s+/g, '').slice(0, 77);
       const uuidMatch = raw.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);
-      if (uuidMatch) {
-        return uuidMatch[0].toLowerCase();
-      }
-
+      if (uuidMatch) return uuidMatch[0].toLowerCase();
       const somenteDigitos = raw.replace(/\D/g, '');
       if (raw.startsWith('+') || (somenteDigitos.length >= 10 && somenteDigitos.length <= 11 && !raw.includes('.') && !raw.includes('/'))) {
-        if (somenteDigitos.startsWith('55') && somenteDigitos.length >= 12) {
-          return `+${somenteDigitos}`;
-        }
-        if (somenteDigitos.length === 10 || somenteDigitos.length === 11) {
-          return `+55${somenteDigitos}`;
-        }
+        if (somenteDigitos.startsWith('55') && somenteDigitos.length >= 12) return `+${somenteDigitos}`;
+        if (somenteDigitos.length === 10 || somenteDigitos.length === 11) return `+55${somenteDigitos}`;
       }
-
-      if (somenteDigitos.length === 11 || somenteDigitos.length === 14) {
-        return somenteDigitos;
-      }
-
+      if (somenteDigitos.length === 11 || somenteDigitos.length === 14) return somenteDigitos;
       return raw.replace(/\s+/g, '').slice(0, 77);
     }
 
@@ -2275,15 +2352,13 @@
     function gerarPayloadPixServico(tipo = 'adesao') {
       const chave = formatarChavePix(configPlataforma?.pix_chave);
       if (!chave) return '';
-
       const nome = limparTextoPix(configPlataforma?.pix_recebedor, 25) || 'COTACLICK';
       const cidade = limparTextoPix(configPlataforma?.pix_cidade, 15) || 'CAMPO GRANDE';
-      const valorNumerico = tipo === 'novo_lancamento' ? obterValorTaxaNovoLancamento() : obterValorAdesaoInicial();
+      const valorNumerico = tipo === 'novo_lancamento' ? obterValorOpcaoCampanhaAtual() : obterValorAdesaoInicial();
       if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) return '';
 
       const valorStr = Number(valorNumerico).toFixed(2);
       const txid = '***';
-
       const gui = emvField('00', 'br.gov.bcb.pix');
       const keyField = emvField('01', chave);
       const merchantAccountInfo = emvField('26', `${gui}${keyField}`);
@@ -2305,39 +2380,24 @@
       return `${semCrc}${crc16Ccitt(semCrc)}`;
     }
 
-    async function abrirModalPixServico(tipo = 'adesao') {
-      const adesaoPaga = adesaoInicialJaPaga();
-      if (tipo === 'novo_lancamento' && !adesaoPaga) {
-        alert('Conclua primeiro o pagamento da adesão inicial para liberar a taxa de novo lançamento.');
-        tipo = 'adesao';
-      }
+    function atualizarDestaqueBotoesModalServico() {
+      document.querySelectorAll('.srv-opt-btn').forEach(btn => {
+        const ativa = btn.dataset.opcaoSrv === opcaoModalServicoAtual.chave;
+        btn.className = ativa
+          ? 'srv-opt-btn bg-emerald-500/20 border-2 border-emerald-400 rounded-lg p-2 text-left'
+          : 'srv-opt-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 text-left';
+      });
+    }
 
-      tipoModalServicoAtual = tipo;
-      solicitacaoModalAtual = null;
-
-      await carregarConfigPlataforma();
-      const isNovoLancamento = tipo === 'novo_lancamento';
-      const payload = gerarPayloadPixServico(tipo);
+    function renderizarQrEValorModalServico() {
+      const payload = gerarPayloadPixServico(tipoModalServicoAtual);
       const temChaveValida = Boolean(payload);
+      const isNovoLancamento = tipoModalServicoAtual === 'novo_lancamento';
 
-      document.getElementById('srv-titulo-modal').innerText = isNovoLancamento
-        ? 'Taxa para Novo Lançamento'
-        : 'Pagamento da Adesão Inicial';
-      document.getElementById('srv-desc').innerText = isNovoLancamento
-        ? 'Pagamento de taxa para liberar +1 lançamento adicional na sua conta já cadastrada'
-        : (configPlataforma?.descricao_servico || 'Adesão inicial ao CotaClick (direito a 1 lançamento)');
-      document.getElementById('srv-recebedor').innerText = configPlataforma?.pix_recebedor || 'Não configurado';
       document.getElementById('srv-valor').innerText = formatarMoeda(
-        isNovoLancamento ? obterValorTaxaNovoLancamento() : obterValorAdesaoInicial()
+        isNovoLancamento ? obterValorOpcaoCampanhaAtual() : obterValorAdesaoInicial()
       );
       document.getElementById('srv-aviso-chave').classList.toggle('hidden', temChaveValida);
-
-      if (isNovoLancamento) {
-        await carregarSolicitacoesContratante();
-        await registrarSolicitacaoNovoLancamento();
-      } else {
-        atualizarStatusSolicitacaoModal(null);
-      }
 
       const qrBox = document.getElementById('srv-qr-box');
       const qrContainer = document.getElementById('srv-qrcode-container');
@@ -2358,7 +2418,73 @@
         document.getElementById('srv-pix-copia-cola').value = '';
         qrBox.classList.add('hidden');
       }
+    }
 
+    async function selecionarOpcaoModalServico(chaveOpcao) {
+      const mapa = {
+        campanha_30: { chave: 'campanha_30', modo: 'campanha', dias: 30, valor: 40 },
+        campanha_60: { chave: 'campanha_60', modo: 'campanha', dias: 60, valor: 60 },
+        campanha_90: { chave: 'campanha_90', modo: 'campanha', dias: 90, valor: 80 },
+        prorrogar_15: { chave: 'prorrogar_15', modo: 'prorrogacao', dias: 15, valor: 20 },
+        prorrogar_30: { chave: 'prorrogar_30', modo: 'prorrogacao', dias: 30, valor: 30 }
+      };
+      const escolhido = mapa[chaveOpcao] || mapa.campanha_30;
+      opcaoModalServicoAtual = {
+        ...opcaoModalServicoAtual,
+        ...escolhido
+      };
+      atualizarDestaqueBotoesModalServico();
+      renderizarQrEValorModalServico();
+      solicitacaoModalAtual = await registrarSolicitacaoNovoLancamento();
+    }
+
+    async function abrirModalPixServico(tipo = 'adesao', optInicial = null) {
+      tipoModalServicoAtual = tipo;
+      solicitacaoModalAtual = null;
+
+      await carregarConfigPlataforma();
+      const isNovoLancamento = tipo === 'novo_lancamento';
+      const seletorBox = document.getElementById('srv-seletor-pacote-box');
+      const alvoNomeEl = document.getElementById('srv-campanha-alvo-nome');
+
+      if (isNovoLancamento) {
+        const baseOpt = optInicial || {
+          chave: 'campanha_30',
+          modo: 'campanha',
+          dias: 30,
+          valor: 40,
+          produtoId: produtoAtual?.id || null,
+          produtoTitulo: produtoAtual?.titulo || ''
+        };
+        opcaoModalServicoAtual = {
+          chave: baseOpt.chave || (baseOpt.modo === 'prorrogacao' ? `prorrogar_${baseOpt.dias}` : `campanha_${baseOpt.dias}`),
+          modo: baseOpt.modo || 'campanha',
+          dias: Number(baseOpt.dias || 30),
+          valor: Number(baseOpt.valor || 40),
+          produtoId: baseOpt.produtoId || produtoAtual?.id || null,
+          produtoTitulo: baseOpt.produtoTitulo || produtoAtual?.titulo || ''
+        };
+        seletorBox?.classList.remove('hidden');
+        if (alvoNomeEl) {
+          alvoNomeEl.innerText = opcaoModalServicoAtual.produtoTitulo ? `Campanha: ${opcaoModalServicoAtual.produtoTitulo}` : '';
+        }
+        atualizarDestaqueBotoesModalServico();
+        await carregarSolicitacoesContratante();
+        await registrarSolicitacaoNovoLancamento();
+      } else {
+        seletorBox?.classList.add('hidden');
+        atualizarStatusSolicitacaoModal(null);
+      }
+
+      document.getElementById('srv-titulo-modal').innerText = isNovoLancamento
+        ? 'Campanha ou Prorrogação por Campanha'
+        : 'Pagamento da Adesão Inicial';
+      document.getElementById('srv-desc').innerText = isNovoLancamento
+        ? 'Escolha 30, 60 ou 90 dias a partir do lançamento, ou prorrogue com +15 dias (R$ 20) / +30 dias (R$ 30)'
+        : (configPlataforma?.descricao_servico || 'Adesão inicial ao CotaClick');
+      document.getElementById('srv-recebedor').innerText = configPlataforma?.pix_recebedor || 'Não configurado';
+
+      renderizarQrEValorModalServico();
       document.getElementById('modal-pix-servico').classList.remove('hidden');
     }
 
@@ -2427,12 +2553,7 @@
       const momentoAceite = new Date();
       dataHoraAceiteCapturada = momentoAceite;
       const termoIncorporado = montarTextoTermoContratacao({
-        nome_completo,
-        cpf,
-        rg,
-        telefone,
-        email,
-        endereco: endereco || '[Não informado]'
+        nome_completo, cpf, rg, telefone, email, endereco: endereco || '[Não informado]'
       }, momentoAceite);
 
       try {
@@ -2450,11 +2571,7 @@
         if (!authData.session) {
           emailPendenteConfirmacao = email;
           alternarModoAcesso('confirmar_email');
-          exibirFeedback(
-            'confirm-email-feedback',
-            'sucesso',
-            `Cadastro criado! Enviamos o link de confirmação para ${email}.`
-          );
+          exibirFeedback('confirm-email-feedback', 'sucesso', `Cadastro criado! Enviamos o link de confirmação para ${email}.`);
           return;
         }
 
@@ -2488,35 +2605,15 @@
 
         if (contrError) {
           const payloadBase = {
-            auth_user_id: user.id,
-            slug,
-            email,
-            nome_completo,
-            cpf,
-            rg,
-            telefone,
-            endereco,
-            nome_operacao: nome_completo,
-            status_autorizacao: 'pendente_pagamento',
-            autorizado_publico: false
+            auth_user_id: user.id, slug, email, nome_completo, cpf, rg, telefone, endereco,
+            nome_operacao: nome_completo, status_autorizacao: 'pendente_pagamento', autorizado_publico: false
           };
-          const retry = await sb
-            .from('contratantes')
-            .insert([payloadBase])
-            .select()
-            .single();
+          const retry = await sb.from('contratantes').insert([payloadBase]).select().single();
           if (retry.error) throw retry.error;
-          contrCriado = {
-            ...retry.data,
-            termo_aceito: true,
-            termo_versao: TERMO_VERSAO,
-            termo_aceito_em: momentoAceite.toISOString(),
-            termo_texto_snapshot: termoIncorporado
-          };
+          contrCriado = { ...retry.data, termo_aceito: true, termo_versao: TERMO_VERSAO, termo_aceito_em: momentoAceite.toISOString(), termo_texto_snapshot: termoIncorporado };
         }
 
         contratanteAtual = contrCriado;
-
         await mostrarPainelLogado();
         await abrirModalPixServico('adesao');
       } catch (err) {
@@ -2531,10 +2628,7 @@
       limparFeedbacksAcesso();
       const email = (document.getElementById('login-email')?.value || '').trim();
       const password = document.getElementById('login-pass')?.value || '';
-
-      if (!email || !password) {
-        return exibirFeedback('login-feedback', 'erro', 'Preencha seu e-mail e senha.');
-      }
+      if (!email || !password) return exibirFeedback('login-feedback', 'erro', 'Preencha seu e-mail e senha.');
 
       const btn = document.getElementById('btn-entrar');
       btn.disabled = true;
@@ -2547,11 +2641,7 @@
           if (msgLower.includes('email not confirmed')) {
             emailPendenteConfirmacao = email;
             alternarModoAcesso('confirmar_email');
-            exibirFeedback(
-              'confirm-email-feedback',
-              'aviso',
-              'Seu e-mail ainda não foi confirmado. Clique em "Reenviar Link de Confirmação" para receber um novo link.'
-            );
+            exibirFeedback('confirm-email-feedback', 'aviso', 'Seu e-mail ainda não foi confirmado. Clique em "Reenviar Link de Confirmação" para receber um novo link.');
             return;
           }
           return exibirFeedback('login-feedback', 'erro', error.message || 'E-mail ou senha inválidos.');
@@ -2600,10 +2690,7 @@
           }])
           .select()
           .maybeSingle();
-
-        if (!errCriar && criado) {
-          contratanteAtual = criado;
-        }
+        if (!errCriar && criado) contratanteAtual = criado;
       }
 
       if (!contratanteAtual) {
@@ -2639,19 +2726,15 @@
       const btnPixAdesao = document.getElementById('btn-pix-adesao-inicial');
       const btnTaxaLancamento = document.getElementById('btn-taxa-novo-lancamento');
 
-      if (btnPixAdesao) {
-        btnPixAdesao.classList.toggle('hidden', adesaoPaga);
-      }
-      if (btnTaxaLancamento) {
-        btnTaxaLancamento.classList.toggle('hidden', !adesaoPaga);
-      }
+      if (btnPixAdesao) btnPixAdesao.classList.toggle('hidden', adesaoPaga);
+      if (btnTaxaLancamento) btnTaxaLancamento.classList.remove('hidden');
 
       if (autorizado) {
         banner.className = 'rounded-xl p-4 border border-emerald-500/40 bg-emerald-500/10 space-y-4 no-print';
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-emerald-500 text-slate-950';
         badge.innerText = 'AUTORIZADO PARA O PÚBLICO';
         titulo.innerText = 'Sua vitrine CotaClick está liberada para o público';
-        desc.innerText = 'Sua adesão inicial inclui 1 lançamento. Para novos lançamentos, pague a taxa estipulada pelo Master Admin.';
+        desc.innerText = 'Campanhas de 30d (R$ 40), 60d (R$ 60) ou 90d (R$ 80) contadas a partir do lançamento, com prorrogação de +15d (R$ 20) ou +30d (R$ 30).';
       } else if (suspenso) {
         banner.className = 'rounded-xl p-4 border border-rose-500/40 bg-rose-500/10 space-y-4 no-print';
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-rose-600 text-white';
@@ -2663,7 +2746,7 @@
         badge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-1 rounded bg-amber-400 text-slate-950';
         badge.innerText = 'MODO RASCUNHO (AGUARDANDO AUTORIZAÇÃO)';
         titulo.innerText = 'Apenas você pode visualizar seus rascunhos no momento';
-        desc.innerText = `Realize o pagamento da adesão inicial (${formatarMoeda(obterValorAdesaoInicial())}) via QR Code Pix para liberar sua conta e seu 1º lançamento.`;
+        desc.innerText = `Realize o pagamento da adesão inicial (${formatarMoeda(obterValorAdesaoInicial())}) via QR Code Pix para liberar sua conta e campanhas.`;
       }
     }
 
@@ -2696,9 +2779,7 @@
         }
       }
       const partes = str.split('T')[0].split('-');
-      if (partes.length === 3) {
-        return `${partes[2]}/${partes[1]}/${partes[0]}`;
-      }
+      if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
       return str;
     }
 
@@ -2709,7 +2790,7 @@
       const linkVitrine = obterUrlVitrineContratante();
       const valorCota = formatarMoeda(p.valor_numero);
       const totalNumeros = Number(p.total_numeros || 0);
-      const encerramentoFmt = formatarDataEncerramento(p.data_encerramento);
+      const encerramentoFmt = p.data_termino ? formatarDataHoraCurta(p.data_termino) : '';
 
       let msg = `🚨 *CHEGOU A SUA CHANCE DE PARTICIPAR!* 🚨\n\n` +
         `Garanta já a sua *cota* no *CotaClick* e concorra a *${p.titulo}*!\n\n` +
@@ -2718,21 +2799,20 @@
         `💰 *Valor por cota:* ${valorCota}\n`;
 
       if (encerramentoFmt) {
-        msg += `⏳ *Encerramento:* ${encerramentoFmt}\n`;
+        msg += `⏳ *Término do prazo:* ${encerramentoFmt}\n`;
       }
 
       msg += `\n⚡ *Não deixe para a última hora — os melhores números saem rápido!*\n` +
         `👉 *Escolha sua cota e participe agora:*\n${linkVitrine}`;
 
-      const urlWhats = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
-      window.open(urlWhats, '_blank');
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function montarLegendaInstagramProduto(p) {
       const linkVitrine = obterUrlVitrineContratante() || 'https://cotaclick.vercel.app/';
       const valorCota = formatarMoeda(p?.valor_numero);
       const totalNumeros = Number(p?.total_numeros || 0);
-      const encerramentoFmt = formatarDataEncerramento(p?.data_encerramento);
+      const encerramentoFmt = p?.data_termino ? formatarDataHoraCurta(p.data_termino) : '';
 
       const linhas = [
         `✨ ${p?.titulo || 'Campanha CotaClick'} ✨`,
@@ -2742,9 +2822,7 @@
         `💰 Valor por cota: ${valorCota}`
       ];
 
-      if (encerramentoFmt) {
-        linhas.push(`⏳ Encerramento: ${encerramentoFmt}`);
-      }
+      if (encerramentoFmt) linhas.push(`⏳ Prazo até: ${encerramentoFmt}`);
 
       linhas.push(
         `✅ Escolha seus números direto pelo celular`,
@@ -2794,12 +2872,8 @@
       ctx.shadowOffsetY = 3;
 
       let str = String(texto || '');
-      while (str.length > 1 && ctx.measureText(str).width > maxWidth) {
-        str = str.slice(0, -1);
-      }
-      if (str !== String(texto || '') && str.length > 3) {
-        str = `${str.slice(0, -3)}...`;
-      }
+      while (str.length > 1 && ctx.measureText(str).width > maxWidth) str = str.slice(0, -1);
+      if (str !== String(texto || '') && str.length > 3) str = `${str.slice(0, -3)}...`;
 
       ctx.strokeText(str, x, y);
       ctx.fillStyle = corTexto;
@@ -2814,7 +2888,6 @@
 
       const ctx = canvas.getContext('2d');
       const size = 1080;
-
       ctx.clearRect(0, 0, size, size);
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(0, 0, size, size);
@@ -2845,7 +2918,6 @@
         grad.addColorStop(1, '#1e293b');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, size, size);
-
         ctx.fillStyle = '#94a3b8';
         ctx.font = 'bold 34px sans-serif';
         ctx.textAlign = 'center';
@@ -2869,7 +2941,6 @@
         const lw = 230;
         const aspect = (logoImg.naturalHeight || logoImg.height || 1) / (logoImg.naturalWidth || logoImg.width || 1);
         const lh = Math.max(60, Math.min(150, lw * aspect));
-
         for (let y = -820; y <= 820; y += Math.max(195, lh + 90)) {
           for (let x = -820; x <= 820; x += 330) {
             ctx.drawImage(logoImg, x - lw / 2, y - lh / 2, lw, lh);
@@ -2890,35 +2961,9 @@
       const valorFmt = formatarMoeda(produto.valor_numero);
       const linkVitrine = obterUrlVitrineContratante() || 'https://cotaclick.vercel.app/';
 
-      desenharTextoSobreposto(
-        ctx,
-        produto.titulo || 'Campanha CotaClick',
-        44,
-        935,
-        size - 88,
-        '900 42px sans-serif',
-        '#ffffff'
-      );
-
-      desenharTextoSobreposto(
-        ctx,
-        `Cota: ${valorFmt} • ${Number(produto.total_numeros || 0)} cotas`,
-        44,
-        985,
-        size - 88,
-        '800 32px sans-serif',
-        '#34d399'
-      );
-
-      desenharTextoSobreposto(
-        ctx,
-        linkVitrine,
-        44,
-        1032,
-        size - 88,
-        '700 24px sans-serif',
-        '#f8fafc'
-      );
+      desenharTextoSobreposto(ctx, produto.titulo || 'Campanha CotaClick', 44, 935, size - 88, '900 42px sans-serif', '#ffffff');
+      desenharTextoSobreposto(ctx, `Cota: ${valorFmt} • ${Number(produto.total_numeros || 0)} cotas`, 44, 985, size - 88, '800 32px sans-serif', '#34d399');
+      desenharTextoSobreposto(ctx, linkVitrine, 44, 1032, size - 88, '700 24px sans-serif', '#f8fafc');
 
       if (statusEl) {
         statusEl.innerText = fotoDesenhada
@@ -2930,18 +2975,13 @@
     async function abrirDivulgacaoInstagram(produtoId) {
       const p = produtos.find(item => item.id === produtoId);
       if (!p) return;
-
       produtoInstagramAtual = p;
       const legenda = montarLegendaInstagramProduto(p);
       const txtArea = document.getElementById('ig-legenda-texto');
       if (txtArea) txtArea.value = legenda;
-
       document.getElementById('modal-divulgar-instagram').classList.remove('hidden');
       await desenharArteInstagram(p);
-
-      try {
-        await navigator.clipboard?.writeText(legenda);
-      } catch (_) {}
+      try { await navigator.clipboard?.writeText(legenda); } catch (_) {}
     }
 
     function fecharModalInstagram() {
@@ -2961,16 +3001,12 @@
     function baixarArteInstagramPNG() {
       const canvas = document.getElementById('canvas-arte-instagram');
       if (!canvas || !produtoInstagramAtual) return;
-
       try {
         const dataUrl = canvas.toDataURL('image/png');
         const link = document.createElement('a');
         const slugNome = String(produtoInstagramAtual.titulo || 'campanha')
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-+|-+$/g, '') || 'campanha';
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'campanha';
         link.download = `cotaclick-instagram-${slugNome}.png`;
         link.href = dataUrl;
         link.click();
@@ -2990,7 +3026,6 @@
     async function carregarCotistasRecados() {
       const box = document.getElementById('lista-cotistas-recados');
       if (!box) return;
-
       if (!produtoAtual) {
         cotistasRecadosLista = [];
         cotistasSelecionadosChaves.clear();
@@ -3019,15 +3054,7 @@
         const foneLimpo = normalizarFoneWhatsApp(whats);
         const chave = `${nome.toLowerCase()}__${foneLimpo || whats.toLowerCase()}`;
         if (!mapa.has(chave)) {
-          mapa.set(chave, {
-            chave,
-            nome,
-            whatsapp: whats,
-            foneLimpo,
-            numeros: [],
-            temPago: false,
-            temReservado: false
-          });
+          mapa.set(chave, { chave, nome, whatsapp: whats, foneLimpo, numeros: [], temPago: false, temReservado: false });
         }
         const entry = mapa.get(chave);
         entry.numeros.push(formatarNumeroComTotal(item.numero, produtoAtual.total_numeros));
@@ -3095,16 +3122,13 @@
 
     function alternarSelecaoTodosCotistas(marcarTodos) {
       cotistasSelecionadosChaves.clear();
-      if (marcarTodos) {
-        cotistasRecadosLista.forEach(c => cotistasSelecionadosChaves.add(c.chave));
-      }
+      if (marcarTodos) cotistasRecadosLista.forEach(c => cotistasSelecionadosChaves.add(c.chave));
       renderizarListaCotistasRecados();
     }
 
     function atualizarContadorCotistasSelecionados() {
       const el = document.getElementById('contador-cotistas-selecionados');
-      if (!el) return;
-      el.innerText = `${cotistasSelecionadosChaves.size} selecionado(s)`;
+      if (el) el.innerText = `${cotistasSelecionadosChaves.size} selecionado(s)`;
     }
 
     function montarTextoRecadoParaCotista(cotista, textoBase) {
@@ -3116,8 +3140,7 @@
     function abrirLinkWhatsAppCotista(cotista, textoRecado) {
       if (!cotista.foneLimpo) return false;
       const corpo = montarTextoRecadoParaCotista(cotista, textoRecado);
-      const url = `https://api.whatsapp.com/send?phone=${cotista.foneLimpo}&text=${encodeURIComponent(corpo)}`;
-      window.open(url, '_blank');
+      window.open(`https://api.whatsapp.com/send?phone=${cotista.foneLimpo}&text=${encodeURIComponent(corpo)}`, '_blank');
       return true;
     }
 
@@ -3144,25 +3167,19 @@
       }
 
       const validos = destinos.filter(c => Boolean(c.foneLimpo));
-      if (!validos.length) {
-        return alert('Nenhum dos cotistas escolhidos possui número de WhatsApp válido.');
-      }
+      if (!validos.length) return alert('Nenhum dos cotistas escolhidos possui número de WhatsApp válido.');
 
       if (validos.length > 1 && !confirm(`Abrir o WhatsApp para ${validos.length} cotista(s)? O navegador pode pedir permissão para abrir múltiplas abas.`)) {
         return;
       }
 
       validos.forEach((cotista, idx) => {
-        setTimeout(() => {
-          abrirLinkWhatsAppCotista(cotista, texto);
-        }, idx * 350);
+        setTimeout(() => abrirLinkWhatsAppCotista(cotista, texto), idx * 350);
       });
     }
 
     async function salvarConfiguracaoContratante() {
-      if (!contratanteAtual) {
-        return alert('Perfil de contratante não encontrado para este login.');
-      }
+      if (!contratanteAtual) return alert('Perfil de contratante não encontrado para este login.');
       const btn = document.getElementById('btn-salvar-pix');
       btn.disabled = true;
       btn.innerText = 'Salvando...';
@@ -3176,13 +3193,7 @@
         subtitulo: document.getElementById('cfg-subtitulo').value.trim()
       };
 
-      const { data, error } = await sb
-        .from('contratantes')
-        .update(payload)
-        .eq('id', contratanteAtual.id)
-        .select()
-        .single();
-
+      const { data, error } = await sb.from('contratantes').update(payload).eq('id', contratanteAtual.id).select().single();
       btn.disabled = false;
       btn.innerText = 'Salvar Meu Pix e Vitrine';
 
@@ -3217,9 +3228,7 @@
       };
 
       const indicador = document.getElementById('indicador-aba-atual');
-      if (indicador) {
-        indicador.innerText = `Aba atual: ${rotulosAbas[aba] || 'Minha Conta Pix'}`;
-      }
+      if (indicador) indicador.innerText = `Aba atual: ${rotulosAbas[aba] || 'Minha Conta Pix'}`;
 
       const mapaConteudos = {
         pix: document.getElementById('conteudo-aba-pix'),
@@ -3250,9 +3259,7 @@
         btn.className = ativa
           ? 'min-h-[40px] bg-emerald-500 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-extrabold ring-2 ring-emerald-300/60 shadow-md shadow-emerald-950/60 transition flex items-center justify-center gap-1.5'
           : 'min-h-[40px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/40 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5';
-        btn.innerHTML = ativa
-          ? `<span>●</span><span>${tituloAba}</span>`
-          : `<span>${tituloAba}</span>`;
+        btn.innerHTML = ativa ? `<span>●</span><span>${tituloAba}</span>` : `<span>${tituloAba}</span>`;
       });
 
       const boxFoco = document.getElementById('box-seletor-foco');
@@ -3262,6 +3269,7 @@
         boxFoco.classList.toggle('flex', precisaFoco);
       }
 
+      if (aba === 'cadastrar_produto') atualizarPreviaPrazoNovoProduto();
       if (aba === 'pix') atualizarResumoContaPixSalva();
       if (aba === 'pagamentos') {
         await carregarConfigPlataforma();
@@ -3280,7 +3288,7 @@
         .order('criado_em', { ascending: false });
 
       if (error) return console.error(error);
-      produtos = data || [];
+      produtos = (data || []).map(enriquecerProdutoComPrazo);
 
       if (produtos.length > 0) {
         produtoAtual = produtoAtual ? (produtos.find(p => p.id === produtoAtual.id) || produtos[0]) : produtos[0];
@@ -3288,6 +3296,7 @@
         produtoAtual = null;
       }
 
+      renderizarAlertasPrazoCampanhas();
       atualizarIndicadorFranquiaLancamentos();
       preencherSeletorFoco();
       preencherFiltroCampanhasRelatorio();
@@ -3305,7 +3314,7 @@
       produtos.forEach(p => {
         const opt = document.createElement('option');
         opt.value = p.id;
-        opt.textContent = `${p.titulo} (${p.status === 'rascunho' ? 'Rascunho' : p.status === 'ativo' ? 'Publicado' : 'Concluído'})`;
+        opt.textContent = `${p.titulo} (${p.status === 'rascunho' ? 'Rascunho' : p.expirada_por_tempo ? 'Expirado' : p.status === 'ativo' ? 'Publicado' : 'Concluído'})`;
         if (produtoAtual && produtoAtual.id === p.id) opt.selected = true;
         select.appendChild(opt);
       });
@@ -3337,50 +3346,17 @@
       return urls;
     }
 
-    function verificarPermissaoNovoLancamento() {
-      if (!adesaoInicialJaPaga()) {
-        alert('Conclua primeiro o pagamento da adesão inicial para liberar seu 1º lançamento.');
-        abrirModalPixServico('adesao');
-        return false;
-      }
-      const limite = obterLimiteLancamentosContratante();
-      const usados = contarLancamentosUtilizados();
-      if (usados >= limite) {
-        alert(
-          `Você já utilizou ${usados} de ${limite} lançamento(s) liberado(s). ` +
-          `Para publicar um novo lançamento, realize o pagamento da taxa de ${formatarMoeda(obterValorTaxaNovoLancamento())} estipulada pelo Master Admin.`
-        );
-        abrirModalPixServico('novo_lancamento');
-        return false;
-      }
-      return true;
-    }
-
     async function inserirProdutoComFallbackColunas(payloadBase, extras = {}) {
       const candidato1 = { ...payloadBase, ...extras };
       let res = await sb.from('produtos').insert([candidato1]).select().single();
       if (!res.error) return res;
 
-      const msg = String(res.error.message || '').toLowerCase();
-      if (msg.includes('mensagem_encerramento') || msg.includes('data_encerramento')) {
-        const semExtras = { ...payloadBase };
-        if (extras.data_encerramento && !msg.includes('data_encerramento')) {
-          semExtras.data_encerramento = extras.data_encerramento;
-        }
-        if (extras.mensagem_encerramento && !msg.includes('mensagem_encerramento')) {
-          semExtras.mensagem_encerramento = extras.mensagem_encerramento;
-        }
-        const retry = await sb.from('produtos').insert([semExtras]).select().single();
-        if (!retry.error && retry.data) {
-          return {
-            data: { ...retry.data, ...extras },
-            error: null
-          };
-        }
-        return retry;
+      const semExtras = { ...payloadBase };
+      const retry = await sb.from('produtos').insert([semExtras]).select().single();
+      if (!retry.error && retry.data) {
+        return { data: { ...retry.data, ...extras }, error: null };
       }
-
-      return res;
+      return retry;
     }
 
     async function atualizarProdutoComFallbackColunas(id, payloadBase, extras = {}) {
@@ -3388,38 +3364,23 @@
       let res = await sb.from('produtos').update(candidato1).eq('id', id).select().single();
       if (!res.error) return res;
 
-      const msg = String(res.error.message || '').toLowerCase();
-      if (msg.includes('mensagem_encerramento') || msg.includes('data_encerramento')) {
-        const semExtras = { ...payloadBase };
-        if (extras.data_encerramento && !msg.includes('data_encerramento')) {
-          semExtras.data_encerramento = extras.data_encerramento;
-        }
-        if (extras.mensagem_encerramento && !msg.includes('mensagem_encerramento')) {
-          semExtras.mensagem_encerramento = extras.mensagem_encerramento;
-        }
-        const retry = await sb.from('produtos').update(semExtras).eq('id', id).select().single();
-        if (!retry.error && retry.data) {
-          return {
-            data: { ...retry.data, ...extras },
-            error: null
-          };
-        }
-        return retry;
+      const semExtras = { ...payloadBase };
+      const retry = await sb.from('produtos').update(semExtras).eq('id', id).select().single();
+      if (!retry.error && retry.data) {
+        return { data: { ...retry.data, ...extras }, error: null };
       }
-
-      return res;
+      return retry;
     }
 
     async function criarProduto() {
-      if (!contratanteAtual) {
-        return alert('Perfil de contratante não encontrado para este login.');
-      }
+      if (!contratanteAtual) return alert('Perfil de contratante não encontrado para este login.');
 
       const titulo = document.getElementById('new-titulo').value.trim();
       const arquivos = document.getElementById('new-img-files').files;
       const valor_numero = parseFloat(document.getElementById('new-valor').value);
-      const total_numeros = parseInt(document.getElementById('new-qtd').value);
-      const data_encerramento = document.getElementById('new-encerramento').value || null;
+      const total_numeros = parseInt(document.getElementById('new-qtd').value, 10);
+      const pacote_dias = Number(document.getElementById('new-pacote-dias')?.value || 30);
+      const pacoteObj = PACOTES_CAMPANHA[pacote_dias] || PACOTES_CAMPANHA[30];
       const mensagem_encerramento = (document.getElementById('new-msg-encerramento')?.value || '').trim() || null;
       const status = document.getElementById('new-status').value;
       const descricao = document.getElementById('new-desc').value.trim();
@@ -3429,9 +3390,8 @@
       }
 
       if (status === 'ativo') {
-        if (!verificarPermissaoNovoLancamento()) return;
         const confirmouPublicacao = confirm(
-          'Atenção: Depois de publicado, o produto (título e descrição), a quantidade de cotas e os valores NÃO poderão mais ser modificados. Deseja publicar agora?'
+          `Lançar campanha de ${pacote_dias} dias (${formatarMoeda(pacoteObj.valor)}) agora? O prazo contará ${pacote_dias} dias a partir do lançamento, e produto, cotas e valores ficarão bloqueados.`
         );
         if (!confirmouPublicacao) return;
       }
@@ -3442,6 +3402,11 @@
 
       try {
         const urlsFotos = await uploadMultiplasImagens(arquivos);
+        const agoraIso = new Date().toISOString();
+        const dataLancamento = status === 'ativo' ? agoraIso : null;
+        const dataTerminoMs = status === 'ativo' ? (Date.now() + pacote_dias * 24 * 60 * 60 * 1000) : null;
+        const data_encerramento = dataTerminoMs ? new Date(dataTerminoMs).toISOString().split('T')[0] : null;
+
         const payloadBase = {
           contratante_id: contratanteAtual.id,
           titulo,
@@ -3454,25 +3419,38 @@
           ativo: status === 'ativo'
         };
 
-        const extras = {};
-        if (data_encerramento) extras.data_encerramento = data_encerramento;
-        if (mensagem_encerramento) extras.mensagem_encerramento = mensagem_encerramento;
+        const extras = {
+          pacote_dias,
+          valor_pacote: pacoteObj.valor,
+          data_lancamento: dataLancamento,
+          data_encerramento,
+          mensagem_encerramento
+        };
 
         const { data: inserido, error } = await inserirProdutoComFallbackColunas(payloadBase, extras);
         if (error) throw error;
+
+        if (inserido?.id) {
+          salvarMetaCampanha(inserido.id, {
+            pacote_dias,
+            valor_pacote: pacoteObj.valor,
+            data_lancamento: dataLancamento,
+            dias_prorrogados: 0
+          });
+        }
 
         document.getElementById('new-titulo').value = '';
         document.getElementById('new-img-files').value = '';
         document.getElementById('new-valor').value = '';
         document.getElementById('new-qtd').value = '';
-        document.getElementById('new-encerramento').value = '';
-        if (document.getElementById('new-msg-encerramento')) {
-          document.getElementById('new-msg-encerramento').value = '';
-        }
+        if (document.getElementById('new-msg-encerramento')) document.getElementById('new-msg-encerramento').value = '';
         document.getElementById('new-desc').value = '';
 
-        if (inserido) produtoAtual = inserido;
-        alert(status === 'rascunho' ? 'Rascunho salvo (visível apenas para você)!' : 'Produto publicado! Produto, quantidade de cotas e valores agora estão bloqueados para alteração.');
+        if (inserido) produtoAtual = enriquecerProdutoComPrazo({ ...inserido, ...extras });
+        alert(status === 'rascunho'
+          ? `Rascunho salvo com pacote de ${pacote_dias} dias! A contagem começará quando você lançar.`
+          : `Campanha de ${pacote_dias} dias lançada! Vencimento em ${formatarDataHoraCurta(dataTerminoMs)}.`
+        );
         await carregarProdutos();
         await carregarReservasAdmin();
         await carregarCotistasRecados();
@@ -3481,7 +3459,7 @@
         alert('Erro ao salvar produto: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerText = 'Salvar Produto';
+        btn.innerText = 'Salvar Produto / Campanha';
       }
     }
 
@@ -3500,18 +3478,30 @@
       produtos.forEach(p => {
         const fotos = obterFotosProduto(p);
         const isRascunho = p.status === 'rascunho';
-        let badgeTexto = 'RASCUNHO (EDITÁVEL)';
+        const totalDias = Number(p.pacote_dias || 30) + Number(p.dias_prorrogados || 0);
+
+        let badgeTexto = `RASCUNHO (${p.pacote_dias}d — inicia ao lançar)`;
         let badgeCor = 'text-sky-400';
 
-        if (p.status === 'ativo') {
-          badgeTexto = vitrinePublicaAtiva ? 'PUBLICADO (BLOQUEADO P/ EDIÇÃO)' : 'PUBLICADO (AGUARDA AUTORIZAÇÃO)';
-          badgeCor = vitrinePublicaAtiva ? 'text-emerald-400' : 'text-amber-400';
+        if (p.expirada_por_tempo) {
+          badgeTexto = 'PRAZO EXPIRADO';
+          badgeCor = 'text-rose-400';
+        } else if (p.alerta_24h) {
+          badgeTexto = `VENCE EM 24H (${formatarTempoRestante(p.restante_ms)})`;
+          badgeCor = 'text-amber-300';
+        } else if (p.status === 'ativo') {
+          badgeTexto = vitrinePublicaAtiva
+            ? `ATIVO (${totalDias}d • ${formatarTempoRestante(p.restante_ms)})`
+            : `ATIVO (${totalDias}d • AGUARDA AUTORIZAÇÃO)`;
+          badgeCor = 'text-emerald-400';
         } else if (p.status === 'concluido') {
           badgeTexto = 'CONCLUÍDO';
           badgeCor = 'text-slate-400';
         }
 
-        const encFmt = formatarDataEncerramento(p.data_encerramento);
+        const prazoDetalhe = p.data_lancamento
+          ? ` • Início: ${formatarDataHoraCurta(p.data_lancamento)} • Término: ${formatarDataHoraCurta(p.data_termino)}`
+          : ` • Prazo: ${p.pacote_dias} dias a partir do lançamento`;
 
         const row = document.createElement('div');
         row.className = 'flex flex-wrap justify-between items-center bg-slate-900 p-2.5 rounded-lg border border-slate-800 gap-2 text-xs';
@@ -3520,16 +3510,17 @@
             <img src="${fotos[0] || ''}" class="w-10 h-10 rounded object-cover">
             <div>
               <div class="font-bold text-white">${p.titulo}</div>
-              <div class="text-slate-400">${formatarMoeda(p.valor_numero)} • ${p.total_numeros} cotas${encFmt ? ` • Encerra: ${encFmt}` : ''}${p.mensagem_encerramento ? ' • Com msg encerramento' : ''} • <span class="${badgeCor} font-semibold">${badgeTexto}</span></div>
+              <div class="text-slate-400">${formatarMoeda(p.valor_numero)} • ${p.total_numeros} cotas${prazoDetalhe} • <span class="${badgeCor} font-semibold">${badgeTexto}</span></div>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button onclick="compartilharCotaWhatsApp('${p.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-2.5 py-1 rounded font-extrabold">WhatsApp Cota</button>
             <button onclick="abrirDivulgacaoInstagram('${p.id}')" class="bg-pink-600 hover:bg-pink-500 text-white px-2.5 py-1 rounded font-bold">Instagram</button>
-            <button onclick="abrirModalEditar('${p.id}')" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded font-bold">${isRascunho ? 'Editar' : 'Encerramento / Fotos'}</button>
-            ${isRascunho
-              ? `<button onclick="alterarStatusProduto('${p.id}', 'ativo')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold">Publicar</button>`
-              : `<span class="bg-slate-800 text-slate-400 px-2.5 py-1 rounded font-semibold border border-slate-700">Publicado (Fixo)</span>`
+            <button onclick="abrirModalEditar('${p.id}')" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded font-bold">${isRascunho ? 'Editar' : 'Prazo / Fotos'}</button>
+            ${!isRascunho
+              ? `<button onclick="abrirModalProrrogacaoCampanha('${p.id}', 15)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1 rounded font-extrabold">+15d (R$20)</button>
+                 <button onclick="abrirModalProrrogacaoCampanha('${p.id}', 30)" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-2.5 py-1 rounded font-extrabold">+30d (R$30)</button>`
+              : `<button onclick="alterarStatusProduto('${p.id}', 'ativo')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-bold">Lançar (${p.pacote_dias}d)</button>`
             }
             ${isRascunho ? `<button onclick="excluirProduto('${p.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded font-bold">Excluir</button>` : ''}
           </div>
@@ -3547,17 +3538,32 @@
       }
 
       if (novoStatus === 'ativo') {
-        if (!verificarPermissaoNovoLancamento()) return;
+        const dias = Number(prodAlvo.pacote_dias || 30);
         const confirmarPub = confirm(
-          'Atenção: Depois de publicado, o produto (título e descrição), a quantidade de cotas e os valores NÃO poderão mais ser modificados. Confirmar publicação?'
+          `Lançar "${prodAlvo.titulo}" com prazo de ${dias} dias a partir de agora? Produto, cotas e valores ficarão bloqueados.`
         );
         if (!confirmarPub) return;
+
+        const agoraIso = new Date().toISOString();
+        const dataTerminoMs = Date.now() + (dias + Number(prodAlvo.dias_prorrogados || 0)) * 24 * 60 * 60 * 1000;
+        const data_encerramento = new Date(dataTerminoMs).toISOString().split('T')[0];
+
+        const { error } = await atualizarProdutoComFallbackColunas(
+          id,
+          { status: 'ativo', ativo: true },
+          { data_lancamento: agoraIso, data_encerramento }
+        );
+        if (error) return alert('Erro ao lançar produto: ' + error.message);
+
+        salvarMetaCampanha(id, {
+          pacote_dias: dias,
+          data_lancamento: agoraIso
+        });
+        await carregarProdutos();
+        return;
       }
 
-      const { error } = await sb
-        .from('produtos')
-        .update({ status: novoStatus, ativo: novoStatus === 'ativo' })
-        .eq('id', id);
+      const { error } = await sb.from('produtos').update({ status: novoStatus, ativo: novoStatus === 'ativo' }).eq('id', id);
       if (error) return alert('Erro ao atualizar status: ' + error.message);
       await carregarProdutos();
     }
@@ -3596,7 +3602,8 @@
       document.getElementById('edit-titulo').value = p.titulo || '';
       document.getElementById('edit-valor').value = p.valor_numero || 0;
       document.getElementById('edit-qtd').value = p.total_numeros || 0;
-      document.getElementById('edit-encerramento').value = p.data_encerramento ? String(p.data_encerramento).split('T')[0] : '';
+      document.getElementById('edit-pacote-dias').value = String(p.pacote_dias || 30);
+      document.getElementById('edit-lancamento').value = p.data_lancamento ? String(p.data_lancamento).split('T')[0] : '';
       document.getElementById('edit-status').value = p.status || 'rascunho';
       document.getElementById('edit-desc').value = p.descricao || '';
       document.getElementById('edit-msg-encerramento').value = p.mensagem_encerramento || '';
@@ -3605,8 +3612,18 @@
       document.getElementById('edit-titulo').disabled = jaPublicado;
       document.getElementById('edit-valor').disabled = jaPublicado;
       document.getElementById('edit-qtd').disabled = jaPublicado;
+      document.getElementById('edit-pacote-dias').disabled = jaPublicado;
       document.getElementById('edit-desc').disabled = jaPublicado;
       document.getElementById('aviso-produto-publicado-bloqueado').classList.toggle('hidden', !jaPublicado);
+
+      const resumoPrazo = document.getElementById('edit-resumo-prazo-box');
+      if (resumoPrazo) {
+        if (p.data_lancamento) {
+          resumoPrazo.innerHTML = `Lançamento: <strong>${formatarDataHoraCurta(p.data_lancamento)}</strong> • Pacote: <strong>${p.pacote_dias}d</strong>${p.dias_prorrogados ? ` + <strong>${p.dias_prorrogados}d</strong> prorrogados` : ''} • Término: <strong class="text-emerald-400">${formatarDataHoraCurta(p.data_termino)}</strong>`;
+        } else {
+          resumoPrazo.innerHTML = `Rascunho com pacote de <strong>${p.pacote_dias} dias</strong> (${formatarMoeda(PACOTES_CAMPANHA[p.pacote_dias]?.valor || 40)}). A contagem começa ao lançar.`;
+        }
+      }
 
       const selectStatus = document.getElementById('edit-status');
       Array.from(selectStatus.options).forEach(opt => {
@@ -3632,8 +3649,9 @@
       const titulo = jaPublicado ? prodOriginal.titulo : document.getElementById('edit-titulo').value.trim();
       const valor_numero = jaPublicado ? Number(prodOriginal.valor_numero) : parseFloat(document.getElementById('edit-valor').value);
       const total_numeros = jaPublicado ? Number(prodOriginal.total_numeros) : parseInt(document.getElementById('edit-qtd').value, 10);
+      const pacote_dias = jaPublicado ? Number(prodOriginal.pacote_dias || 30) : Number(document.getElementById('edit-pacote-dias')?.value || 30);
+      const pacoteObj = PACOTES_CAMPANHA[pacote_dias] || PACOTES_CAMPANHA[30];
       const descricao = jaPublicado ? (prodOriginal.descricao || '') : document.getElementById('edit-desc').value.trim();
-      const data_encerramento = document.getElementById('edit-encerramento').value || null;
       const mensagem_encerramento = (document.getElementById('edit-msg-encerramento')?.value || '').trim() || null;
       const status = document.getElementById('edit-status').value;
       const arquivosNovos = document.getElementById('edit-img-files').files;
@@ -3643,9 +3661,8 @@
       }
 
       if (!jaPublicado && prodOriginal.status === 'rascunho' && status === 'ativo') {
-        if (!verificarPermissaoNovoLancamento()) return;
         const confirmarPub = confirm(
-          'Atenção: Depois de publicado, o produto (título e descrição), a quantidade de cotas e os valores NÃO poderão mais ser modificados. Confirmar publicação?'
+          `Lançar "${titulo}" com prazo de ${pacote_dias} dias a partir de agora? Produto, cotas e valores ficarão bloqueados.`
         );
         if (!confirmarPub) return;
       }
@@ -3662,6 +3679,13 @@
         const urlsNovas = arquivosNovos && arquivosNovos.length > 0 ? await uploadMultiplasImagens(arquivosNovos) : [];
         const listaFinalFotos = [...fotosEdicaoAtuais, ...urlsNovas].filter(Boolean);
         if (listaFinalFotos.length === 0) throw new Error('O produto precisa de ao menos uma foto.');
+
+        const agoraIso = new Date().toISOString();
+        const dataLancamento = prodOriginal.data_lancamento || (status === 'ativo' ? agoraIso : null);
+        const dataTerminoMs = dataLancamento
+          ? (new Date(dataLancamento).getTime() + (pacote_dias + Number(prodOriginal.dias_prorrogados || 0)) * 24 * 60 * 60 * 1000)
+          : null;
+        const data_encerramento = dataTerminoMs ? new Date(dataTerminoMs).toISOString().split('T')[0] : null;
 
         const payloadBase = jaPublicado
           ? {
@@ -3682,6 +3706,9 @@
             };
 
         const extras = {
+          pacote_dias,
+          valor_pacote: pacoteObj.valor,
+          data_lancamento: dataLancamento,
           data_encerramento,
           mensagem_encerramento
         };
@@ -3689,8 +3716,15 @@
         const { error } = await atualizarProdutoComFallbackColunas(id, payloadBase, extras);
         if (error) throw error;
 
+        salvarMetaCampanha(id, {
+          pacote_dias,
+          valor_pacote: pacoteObj.valor,
+          data_lancamento: dataLancamento,
+          dias_prorrogados: Number(prodOriginal.dias_prorrogados || 0)
+        });
+
         fecharModalEditar();
-        alert(jaPublicado ? 'Atualizações salvas (produto, cotas e valores mantidos bloqueados).' : 'Produto atualizado!');
+        alert('Alterações salvas!');
         await carregarProdutos();
         await carregarReservasAdmin();
         await carregarCotistasRecados();
