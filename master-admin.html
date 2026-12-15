@@ -36,7 +36,7 @@
           </span>
           <h1 class="text-xl font-bold text-white tracking-tight">Controle Geral — CotaClick</h1>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Configure taxas e Pix, aprove solicitações de novo lançamento e gerencie publicações</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Contratação por pacote de dias para novos lançamentos, avaliação de prorrogações e gestão geral</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="master-usuario-badge" class="hidden text-[11px] text-slate-400 bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-lg"></span>
@@ -158,7 +158,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 no-print">
         <div class="flex flex-wrap gap-2">
           <button id="tab-master-operacao" onclick="alternarAbaMaster('operacao')" class="bg-amber-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold">
-            Operação, Taxas e Publicações
+            Contratação, Prorrogações e Publicações
           </button>
           <button id="tab-master-contratantes" onclick="alternarAbaMaster('contratantes')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-bold">
             Contratantes Cadastrados
@@ -176,33 +176,33 @@
         <!-- Resumo / KPIs -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4">
-            <span class="text-[11px] text-amber-400 uppercase font-bold block">Solicitações Pendentes</span>
+            <span class="text-[11px] text-amber-400 uppercase font-bold block">Novos Lançamentos Pend.</span>
             <span id="kpi-sol-pendentes" class="text-2xl font-extrabold text-white mt-1 block">0</span>
             <span id="kpi-taxa-lanc-atual" class="text-[11px] text-slate-400 mt-0.5 block">Taxa lançamento: R$ 0,00</span>
+          </div>
+          <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4">
+            <span class="text-[11px] text-sky-400 uppercase font-bold block">Prorrogações Pend.</span>
+            <span id="kpi-prorrog-pendentes" class="text-2xl font-extrabold text-white mt-1 block">0</span>
+            <span id="kpi-pacote-padrao-dias" class="text-[11px] text-slate-400 mt-0.5 block">Pacote padrão: 30 dias</span>
           </div>
           <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4">
             <span class="text-[11px] text-emerald-400 uppercase font-bold block">Contratantes Autorizados</span>
             <span id="kpi-contr-autorizados" class="text-2xl font-extrabold text-white mt-1 block">0</span>
             <span id="kpi-contr-total" class="text-[11px] text-slate-400 mt-0.5 block">Total cadastrados: 0</span>
           </div>
-          <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4">
-            <span class="text-[11px] text-sky-400 uppercase font-bold block">Produtos Publicados</span>
-            <span id="kpi-prod-ativos" class="text-2xl font-extrabold text-white mt-1 block">0</span>
-            <span id="kpi-prod-rascunhos" class="text-[11px] text-slate-400 mt-0.5 block">Rascunhos: 0</span>
-          </div>
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <span class="text-[11px] text-slate-400 uppercase font-bold block">Adesão Inicial Atual</span>
-            <span id="kpi-adesao-atual" class="text-2xl font-extrabold text-emerald-400 mt-1 block">R$ 0,00</span>
-            <span class="text-[11px] text-slate-400 mt-0.5 block">Inclui 1º lançamento</span>
+            <span class="text-[11px] text-slate-400 uppercase font-bold block">Produtos / Adesão</span>
+            <span id="kpi-prod-ativos" class="text-2xl font-extrabold text-emerald-400 mt-1 block">0</span>
+            <span id="kpi-adesao-atual" class="text-[11px] text-slate-400 mt-0.5 block">Adesão: R$ 0,00</span>
           </div>
         </section>
 
-        <!-- Solicitações de Taxa de Novo Lançamento -->
+        <!-- 1) Contratação para Lançamento de Novas Campanhas (por Pacote de Dias) -->
         <section class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h2 class="text-base font-bold text-amber-400">Solicitações de Novo Lançamento</h2>
-              <p class="text-[11px] text-slate-400">Contratantes que solicitaram/pagaram a taxa de novo lançamento aguardam aqui para aprovar (+1 anúncio) ou recusar.</p>
+              <h2 class="text-base font-bold text-amber-400">Contratação de Novo Lançamento (Pacote de Dias)</h2>
+              <p class="text-[11px] text-slate-400">Avalie solicitações de novas campanhas conforme o pacote de dias escolhido no operador, liberando crédito (+1 anúncio) e o pacote contratado.</p>
             </div>
             <div class="flex items-center gap-2">
               <select id="filtro-status-solicitacao" onchange="renderizarSolicitacoesMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
@@ -217,29 +217,53 @@
           <div id="lista-solicitacoes-master" class="space-y-2.5"></div>
         </section>
 
-        <!-- Configuração de Taxas, Recebimento Pix e WhatsApp do Master Admin -->
+        <!-- 2) Pedidos de Prorrogação de Campanha Já Lançada -->
+        <section class="bg-slate-900 border border-sky-500/30 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="text-base font-bold text-sky-400">Pedidos de Prorrogação (Campanha Já Lançada)</h2>
+              <p class="text-[11px] text-slate-400">Avalie pedidos de extensão de prazo para campanhas já lançadas e adicione dias extras sobre o pacote original.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="filtro-status-prorrogacao" onchange="renderizarProrrogacoesMaster()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
+                <option value="pendente">Pendentes</option>
+                <option value="todos">Todas</option>
+                <option value="aprovado">Aprovadas</option>
+                <option value="recusado">Recusadas</option>
+              </select>
+              <button onclick="carregarProrrogacoesMaster()" class="text-xs text-emerald-400 underline">Atualizar</button>
+            </div>
+          </div>
+          <div id="lista-prorrogacoes-master" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Configuração de Taxas, Pacote de Dias Padrão, Pix e WhatsApp do Master Admin -->
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h2 class="text-base font-bold text-emerald-400">Taxas do Serviço, Chave Pix e WhatsApp (Master Admin)</h2>
-              <p class="text-[11px] text-slate-400">Define valores, recebimento e o número de WhatsApp que receberá os avisos e solicitações dos operadores</p>
+              <h2 class="text-base font-bold text-emerald-400">Pacotes de Dias, Taxas, Chave Pix e WhatsApp (Master Admin)</h2>
+              <p class="text-[11px] text-slate-400">Define valores, pacote de dias padrão para novas campanhas e o número de WhatsApp do Master Admin</p>
             </div>
             <span id="badge-whats-master-salvo" class="text-[11px] font-bold px-2.5 py-1 rounded bg-slate-950 text-emerald-400 border border-slate-800">
               WhatsApp: não configurado
             </span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">Valor Adesão Inicial (R$)</label>
               <input id="cfg-valor-adesao" type="number" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Taxa por Novo Lançamento (R$)</label>
+              <label class="block text-[11px] text-slate-400 mb-1">Taxa Novo Lançamento (R$)</label>
               <input id="cfg-valor-taxa-lanc" type="number" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">WhatsApp Master Admin (DDI+DDD)</label>
+              <label class="block text-[11px] text-slate-400 mb-1">Pacote Padrão (Dias)</label>
+              <input id="cfg-pacote-dias" type="number" step="1" min="1" value="30" oninput="atualizarKPIs()" class="w-full bg-slate-950 border border-sky-500/40 rounded-lg p-2 text-sm text-white">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">WhatsApp Master Admin</label>
               <input id="cfg-whatsapp-admin" type="text" placeholder="Ex: 5567999999999" class="w-full bg-slate-950 border border-emerald-500/40 rounded-lg p-2 text-sm text-white">
             </div>
             <div>
@@ -258,8 +282,8 @@
               <input id="cfg-pix-cidade" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
             </div>
             <div class="sm:col-span-2 lg:col-span-3">
-              <label class="block text-[11px] text-slate-400 mb-1">Descrição do Serviço</label>
-              <input id="cfg-desc-servico" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
+              <label class="block text-[11px] text-slate-400 mb-1">Descrição do Serviço / Pacotes de Dias</label>
+              <input id="cfg-desc-servico" type="text" placeholder="Ex: Pacotes de 15, 30, 45 ou 60 dias a partir do lançamento" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm">
             </div>
           </div>
 
@@ -272,8 +296,8 @@
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h2 class="text-base font-bold text-amber-400">Todos os Produtos / Publicações (Análise, Autorização, Suspensão e Exclusão)</h2>
-              <p class="text-[11px] text-slate-400">Exibe todos os produtos lançados pelos contratantes para autorizar, suspender da vitrine ou apagar.</p>
+              <h2 class="text-base font-bold text-amber-400">Todos os Produtos / Publicações (Prazo, Prorrogação, Autorização e Exclusão)</h2>
+              <p class="text-[11px] text-slate-400">Exibe todas as campanhas lançadas com vigência calculada a partir do lançamento + dias prorrogados.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <input id="busca-produto-master" type="text" oninput="renderizarProdutosMaster()" placeholder="Buscar produto ou contratante..." class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs w-56">
@@ -324,7 +348,6 @@
           </div>
         </div>
 
-        <!-- Filtros do Relatório -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 no-print">
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Filtrar Contratante</label>
@@ -341,7 +364,6 @@
           </div>
         </div>
 
-        <!-- Cartões de Resumo do Relatório -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
             <span class="text-[11px] text-slate-400 uppercase font-bold block">Contratantes</span>
@@ -365,7 +387,6 @@
           </div>
         </div>
 
-        <!-- Tabela Detalhada por Contratante -->
         <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-2">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Detalhamento por Contratante</h3>
@@ -401,9 +422,15 @@
     let contratantes = [];
     let todosProdutosMaster = [];
     let solicitacoesMaster = [];
+    let prorrogacoesMaster = [];
     let acaoEmAndamento = false;
     let toastTimer = null;
     let colunasConfigDisponiveis = null;
+
+    function obterPacotePadraoDias() {
+      const n = parseInt(document.getElementById('cfg-pacote-dias')?.value || '30', 10);
+      return Number.isFinite(n) && n > 0 ? n : 30;
+    }
 
     function lerMetaCampanhasMaster(contratanteId) {
       try {
@@ -415,9 +442,36 @@
       }
     }
 
+    function salvarMetaCampanhasMaster(contratanteId, novoObj) {
+      try {
+        localStorage.setItem(`cotaclick_meta_campanhas_${contratanteId || 'anon'}`, JSON.stringify(novoObj));
+      } catch (_) {}
+    }
+
+    function salvarPacoteContratadoContratante(contratanteId, pacoteDias) {
+      if (!contratanteId || !pacoteDias) return;
+      const meta = lerMetaCampanhasMaster(contratanteId);
+      meta._pacote_proximo_lancamento = Number(pacoteDias);
+      salvarMetaCampanhasMaster(contratanteId, meta);
+    }
+
+    function aplicarProrrogacaoNaMeta(contratanteId, produtoId, diasExtras) {
+      if (!contratanteId || !produtoId) return;
+      const meta = lerMetaCampanhasMaster(contratanteId);
+      const atual = meta[produtoId] || {};
+      const diasAtuais = Number(atual.dias_prorrogados || 0);
+      meta[produtoId] = {
+        ...atual,
+        dias_prorrogados: diasAtuais + Number(diasExtras || 0)
+      };
+      salvarMetaCampanhasMaster(contratanteId, meta);
+    }
+
     function calcularInfoPrazoProduto(p) {
-      const meta = lerMetaCampanhasMaster(p?.contratante_id);
-      const pacoteDias = Number(p?.pacote_dias || meta.pacote_dias || 30);
+      const metaMap = lerMetaCampanhasMaster(p?.contratante_id);
+      const meta = metaMap[p?.id] || {};
+      const pacotePadrao = obterPacotePadraoDias();
+      const pacoteDias = Number(p?.pacote_dias || meta.pacote_dias || metaMap._pacote_proximo_lancamento || pacotePadrao);
       const diasProrrogados = Number(p?.dias_prorrogados || meta.dias_prorrogados || 0);
       const totalDias = pacoteDias + diasProrrogados;
       const dataLancamento = p?.data_lancamento || meta.data_lancamento || p?.criado_em || null;
@@ -612,6 +666,7 @@
         mostrarToast('Cadastro do contratante atualizado!', 'sucesso');
         await carregarContratantes();
         await carregarSolicitacoesMaster();
+        await carregarProrrogacoesMaster();
         await carregarProdutosMaster();
       } finally {
         acaoEmAndamento = false;
@@ -654,26 +709,29 @@
 
     function atualizarKPIs() {
       const pendentes = solicitacoesMaster.filter(s => String(s.status || 'pendente').toLowerCase() === 'pendente').length;
+      const prorrogPend = prorrogacoesMaster.filter(p => String(p.status || 'pendente').toLowerCase() === 'pendente').length;
       const autorizados = contratantes.filter(c => c.status_autorizacao === 'autorizado' && c.autorizado_publico === true).length;
       const ativos = todosProdutosMaster.filter(p => p.status === 'ativo').length;
-      const rascunhos = todosProdutosMaster.filter(p => p.status === 'rascunho').length;
       const { valorAdesao, valorTaxaLanc } = obterValoresConfigAtuais();
+      const pacotePadrao = obterPacotePadraoDias();
 
       const elPend = document.getElementById('kpi-sol-pendentes');
       const elTaxa = document.getElementById('kpi-taxa-lanc-atual');
+      const elProrrog = document.getElementById('kpi-prorrog-pendentes');
+      const elPacote = document.getElementById('kpi-pacote-padrao-dias');
       const elAut = document.getElementById('kpi-contr-autorizados');
       const elTotC = document.getElementById('kpi-contr-total');
       const elAtiv = document.getElementById('kpi-prod-ativos');
-      const elRasc = document.getElementById('kpi-prod-rascunhos');
       const elAdesao = document.getElementById('kpi-adesao-atual');
 
       if (elPend) elPend.innerText = pendentes;
       if (elTaxa) elTaxa.innerText = `Taxa lançamento: ${formatarMoeda(valorTaxaLanc)}`;
+      if (elProrrog) elProrrog.innerText = prorrogPend;
+      if (elPacote) elPacote.innerText = `Pacote padrão: ${pacotePadrao} dias`;
       if (elAut) elAut.innerText = autorizados;
       if (elTotC) elTotC.innerText = `Total cadastrados: ${contratantes.length}`;
-      if (elAtiv) elAtiv.innerText = ativos;
-      if (elRasc) elRasc.innerText = `Rascunhos: ${rascunhos}`;
-      if (elAdesao) elAdesao.innerText = formatarMoeda(valorAdesao);
+      if (elAtiv) elAtiv.innerText = `${ativos} ativos`;
+      if (elAdesao) elAdesao.innerText = `Adesão: ${formatarMoeda(valorAdesao)}`;
     }
 
     function renderizarRelatorioMaster() {
@@ -822,6 +880,49 @@
       } catch (_) {}
     }
 
+    function lerTodasProrrogacoesLocais() {
+      const resultado = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('cotaclick_solicitacoes_prorrogacao_') || k.startsWith('cotaclick_pedidos_prorrogacao_'))) {
+            const arr = JSON.parse(localStorage.getItem(k) || '[]');
+            if (Array.isArray(arr)) resultado.push(...arr);
+          }
+        }
+      } catch (_) {}
+      return resultado;
+    }
+
+    function atualizarProrrogacaoLocalPorId(prorrogId, novoStatus, motivoRecusa = null, diasAprovados = null) {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('cotaclick_solicitacoes_prorrogacao_') || k.startsWith('cotaclick_pedidos_prorrogacao_'))) {
+            const arr = JSON.parse(localStorage.getItem(k) || '[]');
+            if (!Array.isArray(arr)) continue;
+            let alterou = false;
+            const atualizada = arr.map(item => {
+              if (String(item.id) === String(prorrogId)) {
+                alterou = true;
+                return {
+                  ...item,
+                  status: novoStatus,
+                  motivo_recusa: motivoRecusa,
+                  dias_aprovados: diasAprovados !== null ? diasAprovados : (item.dias_aprovados ?? item.dias_solicitados ?? item.dias),
+                  atualizado_em: new Date().toISOString()
+                };
+              }
+              return item;
+            });
+            if (alterou) {
+              localStorage.setItem(k, JSON.stringify(atualizada));
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
     window.onload = async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
@@ -893,6 +994,7 @@
       await carregarConfigMaster();
       await carregarContratantes();
       await carregarSolicitacoesMaster();
+      await carregarProrrogacoesMaster();
       await carregarProdutosMaster();
       atualizarKPIs();
       if (!document.getElementById('area-relatorio-master')?.classList.contains('hidden')) {
@@ -938,6 +1040,7 @@
       if (!box) return;
       box.innerHTML = '';
 
+      const pacotePadrao = obterPacotePadraoDias();
       const mapaContr = new Map(contratantes.map(c => [String(c.id), c]));
       const lista = solicitacoesMaster.filter(s => {
         const st = String(s.status || 'pendente').toLowerCase();
@@ -948,7 +1051,7 @@
       });
 
       if (!lista.length) {
-        box.innerHTML = '<p class="text-xs text-slate-400">Nenhuma solicitação encontrada para este filtro.</p>';
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhuma solicitação de novo lançamento encontrada para este filtro.</p>';
         return;
       }
 
@@ -957,6 +1060,7 @@
         const nomeContr = s.contratante_nome || contr?.nome_completo || contr?.nome_operacao || s.contratante_email || 'Contratante';
         const whatsContr = s.contratante_whatsapp || contr?.whatsapp_operador || contr?.telefone || 'Sem WhatsApp';
         const extrasAtuais = Number(contr?.lancamentos_extras_liberados || 0);
+        const pacoteDias = Number(s.pacote_dias || s.dias || pacotePadrao);
         const st = String(s.status || 'pendente').toLowerCase();
         const jaAprovada = st === 'aprovado' || st === 'aprovada';
         const jaRecusada = st === 'recusado' || st === 'recusada';
@@ -975,8 +1079,9 @@
           <div>
             <div class="font-bold text-white text-sm">${escaparHtml(nomeContr)} <span class="text-slate-400 font-normal">(${escaparHtml(whatsContr)})</span></div>
             <div class="text-slate-400 mt-0.5">
-              Taxa: <strong class="text-emerald-400">${formatarMoeda(s.valor_taxa)}</strong>
-              • Anúncios extras atuais: <strong class="text-sky-300">${extrasAtuais}</strong>
+              Pacote: <strong class="text-sky-300">${pacoteDias} dia(s)</strong>
+              • Taxa: <strong class="text-emerald-400">${formatarMoeda(s.valor_taxa)}</strong>
+              • Anúncios extras atuais: <strong class="text-amber-300">${extrasAtuais}</strong>
               ${dataFmt ? `• Enviado em: ${escaparHtml(dataFmt)}` : ''}
             </div>
             <div class="mt-1">${badge} ${s.motivo_recusa ? `<span class="text-rose-300 ml-2">Motivo: ${escaparHtml(s.motivo_recusa)}</span>` : ''}</div>
@@ -984,10 +1089,10 @@
 
           <div class="flex flex-wrap gap-2">
             ${!jaAprovada
-              ? `<button onclick="aprovarSolicitacaoLancamento('${s.id}', '${s.contratante_id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
-                  Aprovar e Liberar (+1 Anúncio)
+              ? `<button onclick="aprovarSolicitacaoLancamento('${s.id}', '${s.contratante_id}', ${pacoteDias})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">
+                  Aprovar (+1 Anúncio • ${pacoteDias}d)
                 </button>`
-              : `<span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-300 font-bold border border-emerald-500/20">Crédito Liberado</span>`
+              : `<span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-300 font-bold border border-emerald-500/20">Crédito Liberado (${pacoteDias}d)</span>`
             }
             ${!jaRecusada && !jaAprovada
               ? `<button onclick="recusarSolicitacaoLancamento('${s.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
@@ -1001,11 +1106,13 @@
       });
     }
 
-    async function aprovarSolicitacaoLancamento(solicitacaoId, contratanteId) {
+    async function aprovarSolicitacaoLancamento(solicitacaoId, contratanteId, pacoteDias = null) {
       if (acaoEmAndamento) return;
       if (!contratanteId) {
         return mostrarToast('Solicitação sem contratante vinculado.', 'erro');
       }
+
+      const diasPacote = Number(pacoteDias || obterPacotePadraoDias());
 
       acaoEmAndamento = true;
       try {
@@ -1036,6 +1143,8 @@
           return mostrarToast('Nenhuma linha atualizada em contratantes (verifique RLS no Supabase).', 'erro');
         }
 
+        salvarPacoteContratadoContratante(contratanteId, diasPacote);
+
         try {
           await sb
             .from('solicitacoes_lancamento')
@@ -1044,7 +1153,7 @@
         } catch (_) {}
 
         atualizarSolicitacaoLocalPorId(solicitacaoId, 'aprovado', null);
-        mostrarToast(`Solicitação aprovada! Extras liberados agora: ${novoExtras}.`, 'sucesso');
+        mostrarToast(`Lançamento aprovado! +1 crédito e pacote de ${diasPacote} dia(s) liberados.`, 'sucesso');
         await carregarContratantes();
         await carregarSolicitacoesMaster();
       } finally {
@@ -1075,6 +1184,188 @@
       }
     }
 
+    async function carregarProrrogacoesMaster() {
+      const locais = lerTodasProrrogacoesLocais();
+      let banco = [];
+
+      try {
+        const { data, error } = await sb
+          .from('solicitacoes_prorrogacao')
+          .select('*')
+          .order('criado_em', { ascending: false });
+
+        if (!error && Array.isArray(data)) {
+          banco = data;
+        }
+      } catch (_) {}
+
+      const mapa = new Map();
+      [...banco, ...locais].forEach(item => {
+        if (!item) return;
+        const chave = String(item.id || `${item.produto_id}_${item.criado_em}`);
+        const existente = mapa.get(chave);
+        if (!existente || (banco.includes(item) && !banco.includes(existente))) {
+          mapa.set(chave, item);
+        }
+      });
+
+      prorrogacoesMaster = Array.from(mapa.values()).sort((a, b) =>
+        new Date(b.criado_em || 0) - new Date(a.criado_em || 0)
+      );
+      renderizarProrrogacoesMaster();
+      atualizarKPIs();
+    }
+
+    function renderizarProrrogacoesMaster() {
+      const box = document.getElementById('lista-prorrogacoes-master');
+      const filtro = document.getElementById('filtro-status-prorrogacao')?.value || 'pendente';
+      if (!box) return;
+      box.innerHTML = '';
+
+      const mapaContr = new Map(contratantes.map(c => [String(c.id), c]));
+      const mapaProd = new Map(todosProdutosMaster.map(p => [String(p.id), p]));
+
+      const lista = prorrogacoesMaster.filter(pr => {
+        const st = String(pr.status || 'pendente').toLowerCase();
+        if (filtro === 'todos') return true;
+        if (filtro === 'aprovado') return st === 'aprovado' || st === 'aprovada';
+        if (filtro === 'recusado') return st === 'recusado' || st === 'recusada';
+        return st === 'pendente';
+      });
+
+      if (!lista.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum pedido de prorrogação encontrado para este filtro.</p>';
+        return;
+      }
+
+      lista.forEach(pr => {
+        const prod = mapaProd.get(String(pr.produto_id));
+        const contrId = pr.contratante_id || prod?.contratante_id || '';
+        const contr = mapaContr.get(String(contrId));
+        const nomeContr = pr.contratante_nome || contr?.nome_completo || contr?.nome_operacao || contr?.slug || 'Contratante';
+        const tituloCamp = pr.produto_titulo || prod?.titulo || `Campanha ${pr.produto_id || ''}`;
+        const diasPed = Math.max(1, Number(pr.dias_solicitados || pr.dias || 7));
+        const st = String(pr.status || 'pendente').toLowerCase();
+        const jaAprovada = st === 'aprovado' || st === 'aprovada';
+        const jaRecusada = st === 'recusado' || st === 'recusada';
+        const dataFmt = pr.criado_em ? new Date(pr.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+
+        const infoPrazo = prod ? calcularInfoPrazoProduto(prod) : null;
+
+        let badge = '<span class="px-2 py-0.5 rounded font-bold bg-amber-500/15 text-amber-300">PENDENTE</span>';
+        if (jaAprovada) {
+          badge = '<span class="px-2 py-0.5 rounded font-bold bg-emerald-500/15 text-emerald-300">APROVADA</span>';
+        } else if (jaRecusada) {
+          badge = '<span class="px-2 py-0.5 rounded font-bold bg-rose-500/15 text-rose-300">RECUSADA</span>';
+        }
+
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap justify-between items-center bg-slate-950/90 border border-slate-800 rounded-xl p-3 gap-3 text-xs';
+        row.innerHTML = `
+          <div>
+            <div class="font-bold text-white text-sm">${escaparHtml(tituloCamp)} <span class="text-slate-400 font-normal">• ${escaparHtml(nomeContr)}</span></div>
+            <div class="text-slate-400 mt-0.5">
+              Prorrogação solicitada: <strong class="text-sky-300">+${diasPed} dia(s)</strong>
+              ${infoPrazo ? `• Vigência atual: <strong class="text-emerald-300">${infoPrazo.totalDias}d</strong> (prorrogados: ${infoPrazo.diasProrrogados}d)` : ''}
+              ${pr.valor_taxa !== undefined && pr.valor_taxa !== null ? `• Taxa: <strong class="text-emerald-400">${formatarMoeda(pr.valor_taxa)}</strong>` : ''}
+              ${dataFmt ? `• Enviado em: ${escaparHtml(dataFmt)}` : ''}
+            </div>
+            ${pr.justificativa || pr.motivo ? `<div class="text-[11px] text-slate-300 mt-1">Motivo do operador: "${escaparHtml(pr.justificativa || pr.motivo)}"</div>` : ''}
+            <div class="mt-1">${badge} ${pr.motivo_recusa ? `<span class="text-rose-300 ml-2">Recusa: ${escaparHtml(pr.motivo_recusa)}</span>` : ''}</div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${!jaAprovada
+              ? `<button onclick="aprovarProrrogacaoCampanha('${pr.id}', '${contrId}', '${pr.produto_id || ''}', ${diasPed})" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">
+                  Aprovar (+${diasPed}d)
+                </button>`
+              : `<span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-300 font-bold border border-emerald-500/20">Prorrogação Aplicada</span>`
+            }
+            ${!jaRecusada && !jaAprovada
+              ? `<button onclick="recusarProrrogacaoCampanha('${pr.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">
+                  Recusar
+                </button>`
+              : ''
+            }
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    async function aprovarProrrogacaoCampanha(prorrogId, contratanteId, produtoId, diasSolicitados) {
+      if (acaoEmAndamento) return;
+
+      const resposta = prompt('Quantos dias de prorrogação deseja aprovar para esta campanha?', String(diasSolicitados || 7));
+      if (resposta === null) return;
+      const diasAprovados = parseInt(resposta, 10);
+      if (!Number.isFinite(diasAprovados) || diasAprovados <= 0) {
+        return mostrarToast('Informe uma quantidade válida de dias (maior que zero).', 'erro');
+      }
+
+      acaoEmAndamento = true;
+      try {
+        const prodAtual = todosProdutosMaster.find(p => String(p.id) === String(produtoId));
+        const targetContrId = contratanteId || prodAtual?.contratante_id || '';
+
+        if (targetContrId && produtoId) {
+          aplicarProrrogacaoNaMeta(targetContrId, produtoId, diasAprovados);
+        }
+
+        if (produtoId) {
+          const prorrogAtual = Number(prodAtual?.dias_prorrogados || 0);
+          try {
+            await sb
+              .from('produtos')
+              .update({ dias_prorrogados: prorrogAtual + diasAprovados })
+              .eq('id', produtoId);
+          } catch (_) {}
+        }
+
+        try {
+          await sb
+            .from('solicitacoes_prorrogacao')
+            .update({
+              status: 'aprovado',
+              dias_aprovados: diasAprovados,
+              motivo_recusa: null,
+              atualizado_em: new Date().toISOString()
+            })
+            .eq('id', prorrogId);
+        } catch (_) {}
+
+        atualizarProrrogacaoLocalPorId(prorrogId, 'aprovado', null, diasAprovados);
+        mostrarToast(`Prorrogação de +${diasAprovados} dia(s) aprovada!`, 'sucesso');
+        await carregarProrrogacoesMaster();
+        await carregarProdutosMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
+
+    async function recusarProrrogacaoCampanha(prorrogId) {
+      if (acaoEmAndamento) return;
+      const motivo = prompt('Informe o motivo da recusa da prorrogação (opcional):');
+      if (motivo === null) return;
+
+      acaoEmAndamento = true;
+      try {
+        const motivoLimpo = motivo.trim() || null;
+        try {
+          await sb
+            .from('solicitacoes_prorrogacao')
+            .update({ status: 'recusado', motivo_recusa: motivoLimpo, atualizado_em: new Date().toISOString() })
+            .eq('id', prorrogId);
+        } catch (_) {}
+
+        atualizarProrrogacaoLocalPorId(prorrogId, 'recusado', motivoLimpo);
+        mostrarToast('Pedido de prorrogação recusado.', 'aviso');
+        await carregarProrrogacoesMaster();
+      } finally {
+        acaoEmAndamento = false;
+      }
+    }
+
     async function carregarConfigMaster() {
       const { data } = await sb.from('config_plataforma').select('*').eq('id', 1).maybeSingle();
       if (!data) {
@@ -1085,6 +1376,9 @@
       colunasConfigDisponiveis = Object.keys(data);
       document.getElementById('cfg-valor-adesao').value = data.valor_servico ?? 69.90;
       document.getElementById('cfg-valor-taxa-lanc').value = data.valor_taxa_lancamento ?? 0;
+      if (data.pacote_padrao_dias || data.dias_pacote) {
+        document.getElementById('cfg-pacote-dias').value = data.pacote_padrao_dias || data.dias_pacote;
+      }
       const whatsAtual = obterWhatsAppConfig(data);
       document.getElementById('cfg-whatsapp-admin').value = whatsAtual;
       atualizarBadgeWhatsMaster(whatsAtual);
@@ -1102,6 +1396,7 @@
 
       try {
         const whatsNormalizado = normalizarFoneWhatsApp(document.getElementById('cfg-whatsapp-admin')?.value || '');
+        const pacoteDias = obterPacotePadraoDias();
         const basePayload = {
           id: 1,
           valor_servico: parseFloat(document.getElementById('cfg-valor-adesao').value || '0'),
@@ -1112,14 +1407,16 @@
           descricao_servico: document.getElementById('cfg-desc-servico').value.trim()
         };
 
-        const camposWhats = ['whatsapp_admin', 'whatsapp_master', 'telefone_admin', 'celular_admin'];
         const payloadCompleto = { ...basePayload };
         if (colunasConfigDisponiveis && colunasConfigDisponiveis.length > 0) {
-          camposWhats.forEach(col => {
+          ['whatsapp_admin', 'whatsapp_master', 'telefone_admin', 'celular_admin'].forEach(col => {
             if (colunasConfigDisponiveis.includes(col)) payloadCompleto[col] = whatsNormalizado;
           });
-          if (!camposWhats.some(col => colunasConfigDisponiveis.includes(col))) {
+          if (!['whatsapp_admin', 'whatsapp_master', 'telefone_admin', 'celular_admin'].some(col => colunasConfigDisponiveis.includes(col))) {
             payloadCompleto.whatsapp_admin = whatsNormalizado;
+          }
+          if (colunasConfigDisponiveis.includes('pacote_padrao_dias')) {
+            payloadCompleto.pacote_padrao_dias = pacoteDias;
           }
         } else {
           payloadCompleto.whatsapp_admin = whatsNormalizado;
@@ -1131,7 +1428,8 @@
             const retry = await sb.from('config_plataforma').upsert(basePayload, { onConflict: 'id' });
             if (retry.error) return mostrarToast('Erro ao salvar configurações: ' + retry.error.message, 'erro');
             atualizarBadgeWhatsMaster(whatsNormalizado);
-            mostrarToast('Taxas e Pix salvos. Crie a coluna "whatsapp_admin" (text) em config_plataforma para salvar o WhatsApp.', 'aviso');
+            atualizarKPIs();
+            mostrarToast('Taxas e Pix salvos!', 'aviso');
             return;
           }
           return mostrarToast('Erro ao salvar configurações: ' + error.message, 'erro');
@@ -1142,7 +1440,7 @@
         if (!document.getElementById('area-relatorio-master')?.classList.contains('hidden')) {
           renderizarRelatorioMaster();
         }
-        mostrarToast('Configurações e WhatsApp do Master Admin salvos!', 'sucesso');
+        mostrarToast('Configurações e pacote de dias salvos!', 'sucesso');
       } finally {
         btn.disabled = false;
         btn.innerText = 'Salvar Configurações da Plataforma';
@@ -1264,6 +1562,7 @@
         mostrarToast(liberar ? 'Contratante autorizado para o público!' : 'Contratante suspenso.', liberar ? 'sucesso' : 'aviso');
         await carregarContratantes();
         await carregarSolicitacoesMaster();
+        await carregarProrrogacoesMaster();
         await carregarProdutosMaster();
       } finally {
         acaoEmAndamento = false;
@@ -1283,6 +1582,7 @@
 
       todosProdutosMaster = data || [];
       renderizarProdutosMaster();
+      renderizarProrrogacoesMaster();
       atualizarKPIs();
     }
 
